@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"hash/fnv"
-	"maps"
 	"slices"
 )
 
@@ -400,24 +399,6 @@ func (g *Game) move(id ObjectID, to Zone, controller PlayerID) ObjectID {
 		g.changes.moves = append(g.changes.moves, moveLeg{from: id, to: nid, fromZone: from, toZone: to, at: len(g.events)})
 	}
 	return nid
-}
-
-// Clone returns a deep copy of the game.
-func (g *Game) Clone() (*Game, error) {
-	data, err := json.Marshal(g)
-	if err != nil {
-		return nil, fmt.Errorf("clone: %w", err)
-	}
-	var c Game
-	if err := json.Unmarshal(data, &c); err != nil {
-		return nil, fmt.Errorf("clone: %w", err)
-	}
-	c.cards = g.cards // definitions are not part of the saved state
-	c.asks = maps.Clone(g.asks)
-	c.saved = g.saved
-	c.saved.since = slices.Clone(g.saved.since)
-	c.maxHP = maps.Clone(g.maxHP)
-	return &c, nil
 }
 
 // Checksum is a stable hash of the whole state (RP-12).
