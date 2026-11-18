@@ -21,26 +21,21 @@ func (g *Game) AddToDeck(d DeckKind, cards ...CardRef) {
 
 // ShuffleDeck puts a deck in random order. Every shuffle of a deck
 // with cards has its shuffled event, which names the deck (19.178).
+// Who remembers where its cards lie forgets them (ADR 033, Decision
+// 19.8); other reorders out of sight tell deck_order.
 func (g *Game) ShuffleDeck(d DeckKind) {
-	g.shuffleDeck(d)
-	g.emitDeckOrder(d)
-}
-
-// shuffleDeck puts a deck in random order with no event: for setup,
-// before anyone remembers a card.
-func (g *Game) shuffleDeck(d DeckKind) {
 	deck := g.Decks[d]
 	g.RNG.Shuffle(len(deck), func(i, j int) { deck[i], deck[j] = deck[j], deck[i] })
 	if g.changes != nil {
 		g.changes.shuffled[d] = true
 	}
 	if len(deck) > 0 {
-		g.emit(Event{Kind: EvShuffled, Player: NoPlayer, Text: d.String() + " deck"})
+		g.emit(Event{Kind: EvShuffled, Player: NoPlayer, Text: DeckText(d, "")})
 	}
 }
 
 // emitDeckOrder tells that deck d's cards changed places out of sight
-// (ADR 030, Decision 19.8).
+// (ADR 033, Decision 19.8).
 func (g *Game) emitDeckOrder(d DeckKind) {
 	g.emit(Event{Kind: EvDeckOrder, Player: NoPlayer, Text: DeckText(d, "")})
 }

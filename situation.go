@@ -471,7 +471,7 @@ func (s Situation) build(sets []CardSet) (*Game, error) {
 		}
 	}
 	for d := range deckCount {
-		g.shuffleDeck(d)
+		g.ShuffleDeck(d)
 	}
 	if err := g.setUpDecks(s.Setup.Decks); err != nil {
 		return nil, err

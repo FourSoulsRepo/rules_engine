@@ -252,7 +252,7 @@ type hpKey struct {
 // (R-DEATH-01). The last max HP is not saved: between Apply calls it is
 // always the current max HP.
 //
-// It runs before every automatic step, so it is kept cheap (21.10): the
+// It runs before every automatic step, so it is kept cheap (23.10): the
 // cards in play and their HP statics are listed once per check, not
 // once per player and monster, and the last max HP is updated in place.
 func (g *Game) checkMaxHP() {

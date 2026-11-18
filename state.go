@@ -423,7 +423,7 @@ func (g *Game) inPlay() []ObjectID {
 }
 
 // eachInPlay calls f for each object of inPlay, in its order, without
-// building the list: stats read it at every step (21.10).
+// building the list: stats read it at every step (23.10).
 func (g *Game) eachInPlay(f func(ObjectID)) {
 	for _, pl := range g.Players {
 		f(pl.Character)
@@ -484,7 +484,7 @@ func (g *Game) facesOf(id ObjectID) []CardRef {
 }
 
 // eachFace calls f for each card of facesOf, in its order, without
-// building the list (21.10).
+// building the list (23.10).
 func (g *Game) eachFace(id ObjectID, f func(CardRef)) {
 	card := g.CardOf(id)
 	f(card)
