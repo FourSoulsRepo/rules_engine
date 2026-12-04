@@ -667,6 +667,30 @@ func (g *Game) OrderOf(refs []string) ([]ObjectID, error) {
 	return order, nil
 }
 
+// answerIntent answers the open choose or order prompt w with the
+// first labels of choices, by option label (Game.Plain), and returns
+// the labels left. Steps and Explore's moves both answer this way.
+func (g *Game) answerIntent(w Prompt, choices []string) (Intent, []string, error) {
+	if w.Kind == PromptOrder {
+		if len(choices) < w.Count {
+			return Intent{}, choices, fmt.Errorf("situation: an order of %d cards is needed, %d choices left", w.Count, len(choices))
+		}
+		order, err := g.OrderOf(choices[:w.Count])
+		if err != nil {
+			return Intent{}, choices, err
+		}
+		return Intent{Player: w.Player, Kind: IntentOrder, Objects: order}, choices[w.Count:], nil
+	}
+	if len(choices) == 0 {
+		return Intent{}, choices, fmt.Errorf("situation: a choice is needed, options %v", g.PlainOptions())
+	}
+	i := g.OptionIndex(choices[0])
+	if i < 0 {
+		return Intent{}, choices, fmt.Errorf("situation: %q is not an option of %v", choices[0], g.PlainOptions())
+	}
+	return Intent{Player: w.Player, Kind: IntentChoose, Choice: i}, choices[1:], nil
+}
+
 // settle answers choices by label and lets everyone pass until the stack
 // is empty and the action is over. toAction (steps) also passes empty
 // windows until the open action phase (an end_turn runs to the next
@@ -682,26 +706,11 @@ func (g *Game) settle(choices []string, stop stopAt, toAction bool) ([]Event, er
 			return out, nil
 		case (w.Kind == PromptChoose || w.Kind == PromptOrder) && len(choices) == 0 && stop.question:
 			return out, nil
-		case w.Kind == PromptChoose:
-			if len(choices) == 0 {
-				return out, fmt.Errorf("situation: a choice is needed, options %v", g.PlainOptions())
-			}
-			i := g.OptionIndex(choices[0])
-			if i < 0 {
-				return out, fmt.Errorf("situation: %q is not an option of %v", choices[0], g.PlainOptions())
-			}
-			choices = choices[1:]
-			in = Intent{Player: w.Player, Kind: IntentChoose, Choice: i}
-		case w.Kind == PromptOrder:
-			if len(choices) < w.Count {
-				return out, fmt.Errorf("situation: an order of %d cards is needed, %d choices left", w.Count, len(choices))
-			}
-			order, err := g.OrderOf(choices[:w.Count])
-			if err != nil {
+		case w.Kind == PromptChoose || w.Kind == PromptOrder:
+			var err error
+			if in, choices, err = g.answerIntent(w, choices); err != nil {
 				return out, err
 			}
-			choices = choices[w.Count:]
-			in = Intent{Player: w.Player, Kind: IntentOrder, Objects: order}
 		case w.Kind == PromptThrow && stop.throw:
 			return out, nil
 		case w.Kind == PromptThrow:
