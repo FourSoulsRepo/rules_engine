@@ -40,6 +40,13 @@ On 2026-10-09 the owner parked every open decision for later.
    4. Who gets rewards and souls when a teammate kills a monster?
 3. Options: (a) design house rules; (b) park 2 vs 2 until later.
 4. Status: **Parked** until after the MVP (2026-10-09).
+5. Status: **Resolved** (2026-12-04): (a), R-WIN-05 to R-WIN-09; step 27, ADR 040.
+   1. Turn order: the host picks A A B B or A B A B.
+   2. Win: a player with 4 souls wins; the teammate wins too.
+   3. No giving between teammates.
+   4. Rewards and souls go to the killer, as usual; card text unchanged.
+   5. Teams: the host sets them in the lobby, or random seats.
+6. Basis: **House**.
 
 ### Q-04 Co-op timer on death
 
@@ -1016,3 +1023,4 @@ Every row of "Card rulings from Discord (S-DIS)" is Community too.
 | Q-54 | Trick/Treat | Every monster death counts; one removal per rewards gained | House |
 | Q-56 | ? Card, Friendly Ball | The copied catch puts the monster under ? Card; it is lost | House (open) |
 | Q-57 | Overflow!, The Beast!, any "each player rolls" | Rolls go on in turn order; the last player's resolves first | House (open) |
+| Q-03 | 2 vs 2 games | The teammate wins too; card text unchanged; nothing shared | House |
