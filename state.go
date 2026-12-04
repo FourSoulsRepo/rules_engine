@@ -362,6 +362,9 @@ type Game struct {
 	// Challenge is the co-op challenge being played; nil in a regular
 	// game (ADR 028).
 	Challenge *ChallengeState `json:"challenge,omitempty"`
+	// Teams is the team, 0 or 1, of each seat in a 2 vs 2 game (ADR
+	// 040, R-WIN-05); nil in a free-for-all game.
+	Teams []int `json:"teams,omitempty"`
 
 	// Sets lists the card sets in play; definitions are looked up by name
 	// when a saved game is loaded.

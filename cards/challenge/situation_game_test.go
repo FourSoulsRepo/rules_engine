@@ -145,9 +145,17 @@ func TestGameErrors(t *testing.T) {
 		sets []engine.CardSet
 		want string
 	}{
-		{"no type", func(s *engine.SituationSetup) { s.Game = &engine.SituationGame{} }, nil, "type is missing; options [regular challenge]"},
-		{"unknown type", func(s *engine.SituationSetup) { s.Game = &engine.SituationGame{Type: "coop"} }, nil, `type "coop" is no game type; options [regular challenge]`},
-		{"team", func(s *engine.SituationSetup) { s.Game = &engine.SituationGame{Type: "team"} }, nil, "type team is not in the game yet (Q-03, parked)"},
+		{"no type", func(s *engine.SituationSetup) { s.Game = &engine.SituationGame{} }, nil, "type is missing; options [regular challenge team]"},
+		{"unknown type", func(s *engine.SituationSetup) { s.Game = &engine.SituationGame{Type: "coop"} }, nil, `type "coop" is no game type; options [regular challenge team]`},
+		{"team without teams", func(s *engine.SituationSetup) { s.Game = &engine.SituationGame{Type: "team"} }, nil, "type team needs teams, one per seat (ADR 040)"},
+		{"team of 2", func(s *engine.SituationSetup) { s.Game = &engine.SituationGame{Type: "team", Teams: []int{0, 1}} }, nil, "2 vs 2 is for 4 players (R-WIN-05)"},
+		{"team id", func(s *engine.SituationSetup) {
+			s.Game = &engine.SituationGame{Type: "team", ID: "krampus", Teams: []int{0, 1}}
+		}, nil, "id fits only type challenge, not team"},
+		{"regular teams", func(s *engine.SituationSetup) {
+			s.Game = &engine.SituationGame{Type: "regular", Teams: []int{0, 0, 1, 1}}
+		}, nil, "teams fits only type team, not regular"},
+		{"challenge teams", func(s *engine.SituationSetup) { s.Game = kr(func(g *engine.SituationGame) { g.Teams = []int{0, 1} }) }, nil, "teams fits only type team, not challenge"},
 		{"regular id", func(s *engine.SituationSetup) { s.Game = &engine.SituationGame{Type: "regular", ID: "krampus"} }, nil, "id fits only type challenge, not regular"},
 		{"regular holidays", func(s *engine.SituationSetup) { s.Game = &engine.SituationGame{Type: "regular", Holidays: true} }, nil, "holidays fits only type challenge"},
 		{"regular rule card", func(s *engine.SituationSetup) { s.Game = &engine.SituationGame{Type: "regular", RuleCard: trickCard} }, nil, "rule_card fits only type challenge"},

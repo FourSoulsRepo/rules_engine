@@ -1,0 +1,27 @@
+{
+  "title": "2 vs 2, teams A B A B: Isaac kills Mom's Heart! and ties Cain at 2 souls; he picks Cain: do Cain and Judas, his teammate, win, and Isaac's team lose?",
+  "source": ["card moms_heart", "R-WIN-04", "R-WIN-07"],
+  "sets": ["b2", "fsp2"],
+  "setup": {
+    "game": {"type": "team", "teams": [0, 1, 0, 1]},
+    "players": [
+      {"character": "isaac"},
+      {"character": "cain", "souls": ["gurdy", "monstro"]},
+      {"character": "samson"},
+      {"character": "judas"}
+    ],
+    "active": 0,
+    "monsters": ["moms_heart", "fly"],
+    "monster_damage": {"moms_heart": 7},
+    "rolls": [6]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["moms_heart", "player 2 (cain)"]}
+  ],
+  "expect": {
+    "allowed": true,
+    "over": true,
+    "winners": [1, 3],
+    "after": [{"player": 0, "souls": 2, "soul_cards": ["moms_heart"]}]
+  }
+}

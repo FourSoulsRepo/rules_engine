@@ -10,18 +10,21 @@ import (
 const (
 	GameRegular   = "regular"
 	GameChallenge = "challenge"
-	// gameTeam is a 2 vs 2 game: not in the engine (Q-03, parked).
-	gameTeam = "team"
+	// GameTeam is a 2 vs 2 game (ADR 040, item 5): Teams names the
+	// team of each seat.
+	GameTeam = "team"
 )
 
 // gameTypes are the types setup.game takes, for errors.
-var gameTypes = []string{GameRegular, GameChallenge}
+var gameTypes = []string{GameRegular, GameChallenge, GameTeam}
 
 // SituationGame is the game type of a situation (24.34). Type
 // "regular", or no game at all, is a regular game. Type "challenge"
 // starts the challenge ID at Difficulty on the built table, as a real
 // game does (R-CHAL-01): its final boss, rule card, presents and timer.
-// The other fields fit a challenge only.
+// The other fields fit a challenge only, but Teams. Type "team" is a
+// 2 vs 2 game: Teams gives the team, 0 or 1, of each seat (ADR 040,
+// item 5).
 type SituationGame struct {
 	Type       string `json:"type"`
 	ID         string `json:"id,omitempty"`
@@ -36,6 +39,9 @@ type SituationGame struct {
 	// RuleCard names the rule card's side up, by its ref: a two-sided
 	// one (Trick/Treat) starts on its front (R-TRICK-04).
 	RuleCard CardRef `json:"rule_card,omitempty"`
+	// Teams is the team, 0 or 1, of each seat of a team game, as
+	// Setup.Teams (R-WIN-05).
+	Teams []int `json:"teams,omitempty"`
 }
 
 // SituationPresent is one present of a challenge in setup.game, by its
@@ -67,27 +73,41 @@ func (s SituationSetup) gameType() (*SituationGame, error) {
 	if gm == nil {
 		return nil, nil //nolint:nilnil // no game field: a regular game, no error
 	}
+	challenge := []struct {
+		name string
+		set  bool
+	}{
+		{"id", gm.ID != ""},
+		{"difficulty", gm.Difficulty != ""},
+		{"presents", gm.Presents != nil},
+		{"holidays", gm.Holidays},
+		{"rule_card", gm.RuleCard != ""},
+	}
 	switch gm.Type {
-	case GameRegular:
-		for _, f := range []struct {
-			name string
-			set  bool
-		}{
-			{"id", gm.ID != ""},
-			{"difficulty", gm.Difficulty != ""},
-			{"presents", gm.Presents != nil},
-			{"holidays", gm.Holidays},
-			{"rule_card", gm.RuleCard != ""},
-		} {
+	case GameRegular, GameTeam:
+		for _, f := range challenge {
 			if f.set {
-				return nil, fmt.Errorf("situation: game: %s fits only type %s, not %s", f.name, GameChallenge, GameRegular)
+				return nil, fmt.Errorf("situation: game: %s fits only type %s, not %s", f.name, GameChallenge, gm.Type)
 			}
+		}
+		if gm.Type == GameTeam {
+			if gm.Teams == nil {
+				return nil, fmt.Errorf("situation: game: type %s needs teams, one per seat (ADR 040)", GameTeam)
+			}
+			if err := checkTeams(gm.Teams, len(s.Players), false); err != nil {
+				return nil, fmt.Errorf("situation: game: %w", err)
+			}
+			return gm, nil
+		}
+		if gm.Teams != nil {
+			return nil, fmt.Errorf("situation: game: teams fits only type %s, not %s", GameTeam, GameRegular)
 		}
 		return nil, nil //nolint:nilnil // a regular game, as with no game field
 	case GameChallenge:
+		if gm.Teams != nil {
+			return nil, fmt.Errorf("situation: game: teams fits only type %s, not %s", GameTeam, GameChallenge)
+		}
 		return gm, nil
-	case gameTeam:
-		return nil, fmt.Errorf("situation: game: type %s is not in the game yet (Q-03, parked); options %v", gameTeam, gameTypes)
 	case "":
 		return nil, fmt.Errorf("situation: game: type is missing; options %v", gameTypes)
 	}
@@ -112,7 +132,8 @@ func findChallenge(sets []CardSet, id string) (*ChallengeDef, error) {
 	return nil, fmt.Errorf("situation: game: challenge %q is in none of the sets; options %v", id, ids)
 }
 
-// setUpGame starts setup.game's challenge on the table built so far,
+// setUpGame sets up setup.game's teams, or starts its challenge on the
+// table built so far,
 // as a game's setup does (R-COOP-02, R-CHAL-01): the timer, the rule
 // card, then the challenge's own setup (final boss, presents). The
 // treasure deck top, with setup.decks, gives the presents. The round
@@ -121,6 +142,10 @@ func (g *Game) setUpGame(s SituationSetup, sets []CardSet) error {
 	gm, err := s.gameType()
 	if err != nil || gm == nil {
 		return err
+	}
+	if gm.Type == GameTeam {
+		g.Teams = slices.Clone(gm.Teams) // checked by gameType (ADR 040, item 5.2)
+		return nil
 	}
 	c, err := findChallenge(sets, gm.ID)
 	if err != nil {

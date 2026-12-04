@@ -1,0 +1,20 @@
+{
+  "title": "2 vs 2, teams A B A B: players 1 and 2, of different teams, hold 4 souls at the same win check; do all four players tie?",
+  "source": ["R-WIN-02", "R-WIN-03", "R-WIN-07"],
+  "sets": ["test", "abilities"],
+  "setup": {
+    "game": {"type": "team", "teams": [0, 1, 0, 1]},
+    "players": [
+      {"character": "hero_a", "souls": ["boss", "boss", "boss", "boss"]},
+      {"character": "hero_b", "souls": ["boss", "boss", "boss", "boss"]},
+      {"character": "hero_c"},
+      {"character": "hero_d"}
+    ],
+    "active": 0,
+    "monsters": ["gaper", "gaper"]
+  },
+  "steps": [
+    {"player": 0, "kind": "end_turn"}
+  ],
+  "expect": {"allowed": true, "over": true, "winners": [0, 1, 2, 3]}
+}

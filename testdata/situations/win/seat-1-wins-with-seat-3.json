@@ -1,0 +1,22 @@
+{
+  "title": "2 vs 2, teams A B A B: player 2 kills a Boss for their 4th soul; does player 4, their teammate, win too?",
+  "source": ["R-WIN-01", "R-WIN-05", "R-WIN-07"],
+  "sets": ["test", "abilities"],
+  "setup": {
+    "game": {"type": "team", "teams": [0, 1, 0, 1]},
+    "players": [
+      {"character": "hero_a"},
+      {"character": "hero_b", "souls": ["boss", "boss", "boss"]},
+      {"character": "hero_c"},
+      {"character": "hero_d"}
+    ],
+    "active": 1,
+    "monsters": ["boss", "gaper"],
+    "monster_damage": {"boss": 3},
+    "rolls": [6]
+  },
+  "steps": [
+    {"player": 1, "kind": "attack", "choices": ["boss"]}
+  ],
+  "expect": {"allowed": true, "over": true, "winners": [1, 3], "after": [{"player": 1, "souls": 4}]}
+}

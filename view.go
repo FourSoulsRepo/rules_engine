@@ -161,6 +161,9 @@ type GameView struct {
 	Waiting      Prompt               `json:"waiting"`
 	Over         bool                 `json:"over,omitempty"`
 	Winners      []PlayerID           `json:"winners,omitempty"`
+	// Teams is the team, 0 or 1, of each seat in a 2 vs 2 game (ADR
+	// 040, item 4.7); every player sees it. None in a free-for-all game.
+	Teams []int `json:"teams,omitempty"`
 	// WinSouls is the soul value that wins the game (R-WIN-01), so a
 	// client can show how far each player still has to go (V-30).
 	WinSouls int `json:"win_souls"`
@@ -313,7 +316,7 @@ type ViewBase struct {
 
 // ViewBase builds the part of the view that does not depend on the viewer.
 func (g *Game) ViewBase() ViewBase {
-	out := GameView{Turn: g.Turn, Over: g.Over, Winners: g.Winners, WinSouls: g.WinSouls, Stack: append([]StackItem(nil), g.Stack...)}
+	out := GameView{Turn: g.Turn, Over: g.Over, Winners: g.Winners, Teams: slices.Clone(g.Teams), WinSouls: g.WinSouls, Stack: append([]StackItem(nil), g.Stack...)}
 	for i := range out.Stack {
 		out.Stack[i] = g.shown(out.Stack[i])
 	}

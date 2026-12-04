@@ -433,6 +433,9 @@ func observe(g *engine.Game) engine.SituationSetup {
 	if g.Challenge != nil {
 		s.Game, s.Bosses = observeChallenge(g), nil // the challenge puts its boss out
 	}
+	if g.Teams != nil {
+		s.Game = &engine.SituationGame{Type: engine.GameTeam, Teams: slices.Clone(g.Teams)} // ADR 040, item 5
+	}
 	loot, attacks, purchases := g.Turn.LootPlays, g.Turn.Attacks, g.Turn.Purchases
 	s.LootPlays, s.Attacks, s.Purchases = &loot, &attacks, &purchases
 	s.MustAttack = mustAttack(g)

@@ -471,7 +471,8 @@ func (g *Game) characterSouls(id ObjectID) int {
 
 // checkWin ends the game when players reach the soul target (R-WIN-01 to
 // R-WIN-03). It runs between resolutions, without the stack (R-WIN-02).
-// In a challenge only its goal wins (R-CHAL-14).
+// In a challenge only its goal wins (R-CHAL-14). In a 2 vs 2 game each
+// winner's teammate wins too (R-WIN-07).
 func (g *Game) checkWin() bool {
 	if g.Challenge != nil {
 		return false
@@ -485,6 +486,7 @@ func (g *Game) checkWin() bool {
 	if len(winners) == 0 {
 		return false
 	}
+	winners = g.withTeammates(winners)
 	g.Over, g.Winners = true, winners
 	g.Waiting = Prompt{Kind: PromptGameOver, Player: NoPlayer}
 	for _, w := range winners {
@@ -522,14 +524,17 @@ func (g *Game) maxHand(p PlayerID) int {
 }
 
 // WinGame ends the game with p as the winner: "That player wins." (Mom's
-// Heart). In a challenge it does nothing (R-CHAL-14).
+// Heart). In a 2 vs 2 game p's teammate wins too (R-WIN-07). In a
+// challenge it does nothing (R-CHAL-14).
 func (g *Game) WinGame(p PlayerID) {
 	if g.Over || g.Challenge != nil {
 		return
 	}
-	g.Over, g.Winners = true, []PlayerID{p}
+	g.Over, g.Winners = true, g.withTeammates([]PlayerID{p})
 	g.Waiting = Prompt{Kind: PromptGameOver, Player: NoPlayer}
-	g.emit(Event{Kind: EvGameWon, Player: p})
+	for _, w := range g.Winners {
+		g.emit(Event{Kind: EvGameWon, Player: w})
+	}
 }
 
 // askRoomStep lets the active player put a room into discard if a

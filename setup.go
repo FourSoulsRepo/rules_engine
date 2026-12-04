@@ -31,6 +31,10 @@ type Setup struct {
 	// challenge's card set among Sets.
 	Challenge  *ChallengeDef
 	Difficulty string
+	// Teams, when set, makes the game 2 vs 2 (ADR 040, R-WIN-05): the
+	// team, 0 or 1, of each seat. 4 players, two in each team, and no
+	// challenge. Nil is a free-for-all game.
+	Teams []int
 }
 
 // Defaults of the official rules.
@@ -52,6 +56,9 @@ func NewGame(s Setup) (*Game, []Event, error) {
 			return nil, nil, err
 		}
 	}
+	if err := checkTeams(s.Teams, s.Players, s.Challenge != nil); err != nil {
+		return nil, nil, fmt.Errorf("setup: %w", err)
+	}
 	idx, err := newCardIndex(s.Sets...)
 	if err != nil {
 		return nil, nil, fmt.Errorf("setup: %w", err)
@@ -71,6 +78,7 @@ func NewGame(s Setup) (*Game, []Event, error) {
 		}
 	}
 	g.Banned = slices.Clone(s.Banned)
+	g.Teams = slices.Clone(s.Teams)
 	for i := range s.Players {
 		g.Players = append(g.Players, Player{ID: PlayerID(i)})
 	}

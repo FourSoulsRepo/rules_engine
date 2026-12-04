@@ -66,6 +66,7 @@ func (g *Game) clone(keepSaved bool) *Game {
 	c.Waiting = g.Waiting.clone()
 	c.Winners = slices.Clone(g.Winners)
 	c.Challenge = clonePtr(g.Challenge, (*ChallengeState).clone)
+	c.Teams = slices.Clone(g.Teams)
 	c.Sets = slices.Clone(g.Sets)
 	c.Banned = slices.Clone(g.Banned)
 	c.asks = maps.Clone(g.asks) // an askEffect holds functions only

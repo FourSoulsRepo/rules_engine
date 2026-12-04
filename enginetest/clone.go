@@ -30,7 +30,7 @@ var CloneRules = map[string]string{
 		"Chain Applied Choice* StartChoices* Throw* FirstRoll* Activating* " +
 		"FreeLoot PendingTriggers* Compost CompostSource ExtraTurn ExtraTurnSource Boosts* Shields* " +
 		"Lingering* Markers* RewardChanges* ManyDice* Stack* StackSeq Turn* " +
-		"Priority Waiting* MaxHand WinSouls Over Winners* Challenge* Sets* " +
+		"Priority Waiting* MaxHand WinSouls Over Winners* Challenge* Teams* Sets* " +
 		"Banned* AskSeq asks! saved* maxHP* cards! events! forcedRolls! forcedPicks! pickCount! pickErr! changes!",
 	"tracking":   "origin! since* cleanAt off",
 	"ReplayStep": "Intent* Apply",
