@@ -24,4 +24,16 @@ Not in the official rules; the owner's house rules (Q-03, House).
 10. **R-WIN-06** Turn order follows the seats: A A B B or A B A B, as the host chooses (Q-03, House).
 11. **R-WIN-07** When a player wins (R-WIN-01, R-WIN-04), their teammate wins too, alive or dead; the other team loses (Q-03, House).
 12. **R-WIN-08** Card text is unchanged: "another player", "each other player" and "player to your left" include the teammate (Q-03, House).
-13. **R-WIN-09** Teammates share nothing: no ¢, loot or items pass between them (R-BARTER-02); souls count per player (Q-03, House).
+13. **R-WIN-09** Teammates share no loot or items (R-BARTER-02); they may give each other ¢ (R-BARTER-09); souls count per player (Q-03, Q-05, House).
+
+## Giving ¢
+
+Our way to barter in a digital game; the owner's house rules (Q-05, House).
+
+14. **R-BARTER-05** A player gives ¢ by offering n¢ to one other player; n is from 1 to their ¢ (Q-05, House).
+15. **R-BARTER-06** A player offers only while holding priority (Q-05, House).
+16. **R-BARTER-07** The receiver is asked first; the ¢ move only if they accept; a declined offer changes nothing (Q-05, House).
+17. **R-BARTER-08** An offer and its answer do not use the stack and do not pass priority: the giver still holds it (R-BARTER-03, Q-05, House).
+18. **R-BARTER-09** Teammates may give each other ¢; dead players may give and receive (Q-05, House).
+19. **R-BARTER-10** The host may turn giving off for a game; in a challenge it is always off (R-COOP-06, Q-05, House).
+20. **R-BARTER-11** An accepted offer is giving, not gaining (R-MECH-35): "give ¢" abilities trigger, "gain ¢" ones do not (Q-05, House).

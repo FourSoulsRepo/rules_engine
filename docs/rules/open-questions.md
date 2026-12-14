@@ -61,6 +61,11 @@ On 2026-10-09 the owner parked every open decision for later.
 1. Question: how do players barter (R-BARTER-01)?
 2. Proposal: a "give ¢" action usable any time, even without priority; promises stay in chat or voice, unenforced (R-BARTER-04).
 3. Status: **Resolved** (2026-10-09): no bartering for now; the engine keeps room for it (ADR 005).
+4. Reopened (owner, 2026-12-14): Social Goals! needs giving ¢.
+5. Status: **Resolved** (owner, 2026-12-14): R-BARTER-05 to R-BARTER-11; ADR 041.
+   1. Only while holding priority, not "any time".
+   2. The receiver accepts or declines.
+   3. A host option, on by default; off in challenges.
 
 ### Q-06 Official variants as host options
 
@@ -1024,3 +1029,4 @@ Every row of "Card rulings from Discord (S-DIS)" is Community too.
 | Q-56 | ? Card, Friendly Ball | The copied catch puts the monster under ? Card; it is lost | House (open) |
 | Q-57 | Overflow!, The Beast!, any "each player rolls" | Rolls go on in turn order; the last player's resolves first | House (open) |
 | Q-03 | 2 vs 2 games | The teammate wins too; card text unchanged; nothing shared | House |
+| Q-05 | Social Goals, any giving | Offer only with priority; the receiver must accept | House |
