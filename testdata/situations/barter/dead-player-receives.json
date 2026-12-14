@@ -1,0 +1,15 @@
+{
+  "title": "Player 2 is dead; player 1 offers them 2¢; are they asked, and may they accept?",
+  "source": ["R-BARTER-07", "R-BARTER-09"],
+  "sets": ["test", "abilities"],
+  "setup": {
+    "game": {"type": "regular", "give_cents": true},
+    "players": [{"character": "hero_a", "cents": 5}, {"character": "hero_b", "dead": true}],
+    "active": 0
+  },
+  "steps": [
+    {"player": 0, "kind": "give", "to": 1, "amount": 2, "expect": {"allowed": true, "prompt": {"player": 1, "options": ["ask.decline", "ask.accept"]}}},
+    {"kind": "choose", "choices": ["ask.accept"], "expect": {"allowed": true, "after": [{"player": 0, "cents": 3}, {"player": 1, "cents": 2, "dead": true}]}}
+  ],
+  "expect": {"allowed": true}
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Krampus challenge, Normal: Isaac offers Cain 2¢; may players give ¢ in a challenge?",
+  "source": ["card how_the_krampus_stole_christmas_norm", "R-BARTER-10", "R-COOP-06"],
+  "sets": ["b2", "challenge"],
+  "setup": {
+    "game": {"type": "challenge", "id": "krampus", "difficulty": "normal"},
+    "players": [{"character": "isaac", "cents": 4}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["leech", "fly"]
+  },
+  "action": {"player": 0, "kind": "give", "to": 1, "amount": 2},
+  "expect": {"allowed": false, "rule": "R-BARTER-10", "after": [{"player": 0, "cents": 4}, {"player": 1, "cents": 0}]}
+}

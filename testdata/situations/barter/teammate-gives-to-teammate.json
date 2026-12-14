@@ -1,0 +1,17 @@
+{
+  "title": "2 vs 2, teams A B A B: player 1 offers 3¢ to player 3, their teammate, who accepts; may teammates give ¢?",
+  "source": ["R-BARTER-07", "R-BARTER-09", "R-WIN-09"],
+  "sets": ["test", "abilities"],
+  "setup": {
+    "game": {"type": "team", "teams": [0, 1, 0, 1], "give_cents": true},
+    "players": [
+      {"character": "hero_a", "cents": 5},
+      {"character": "hero_b"},
+      {"character": "hero_c", "cents": 1},
+      {"character": "hero_d"}
+    ],
+    "active": 0
+  },
+  "action": {"player": 0, "kind": "give", "to": 2, "amount": 3, "choices": ["ask.accept"]},
+  "expect": {"allowed": true, "after": [{"player": 0, "cents": 2}, {"player": 2, "cents": 4}]}
+}

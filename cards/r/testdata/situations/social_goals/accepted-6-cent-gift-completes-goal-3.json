@@ -1,0 +1,21 @@
+{
+  "title": "Social Goals in play: Isaac offers Cain 6¢ and Cain accepts; does goal 3 count it?",
+  "source": ["card social_goals", "R-BARTER-07", "R-BARTER-11"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "game": {"type": "regular", "give_cents": true},
+    "players": [{"character": "isaac", "cents": 7}, {"character": "cain"}],
+    "active": 0,
+    "rooms": ["social_goals"]
+  },
+  "action": {"player": 0, "kind": "give", "to": 1, "amount": 6, "choices": ["ask.accept"]},
+  "expect": {
+    "allowed": true,
+    "events": [{"kind": "gave_cents", "player": 0}],
+    "counters": [
+      {"card": "social_goals", "name": "3. Give at least 6¢ to another player at one time.", "count": 1},
+      {"card": "social_goals", "name": "goals", "count": 1}
+    ],
+    "after": [{"player": 0, "cents": 1}, {"player": 1, "cents": 6}]
+  }
+}

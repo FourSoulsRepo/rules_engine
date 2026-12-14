@@ -35,6 +35,10 @@ type Setup struct {
 	// team, 0 or 1, of each seat. 4 players, two in each team, and no
 	// challenge. Nil is a free-for-all game.
 	Teams []int
+	// GiveCents lets players give ¢ to each other (ADR 041,
+	// R-BARTER-05); false refuses every offer. A challenge never has it
+	// (R-BARTER-10).
+	GiveCents bool
 }
 
 // Defaults of the official rules.
@@ -79,6 +83,7 @@ func NewGame(s Setup) (*Game, []Event, error) {
 	}
 	g.Banned = slices.Clone(s.Banned)
 	g.Teams = slices.Clone(s.Teams)
+	g.Giving = s.GiveCents && s.Challenge == nil // R-BARTER-10
 	for i := range s.Players {
 		g.Players = append(g.Players, Player{ID: PlayerID(i)})
 	}

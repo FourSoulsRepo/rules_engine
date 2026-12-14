@@ -75,6 +75,9 @@ const (
 	IntentActivate                   // use ability Choice of Objects[0] (R-ABIL-08)
 	IntentOrder                      // the cards of an order prompt in Objects, top first
 	IntentThrow                      // throw the die of a throw prompt (R-DICE-02)
+	// IntentGive offers Amount¢ to the player in Choice, a seat
+	// (R-BARTER-05, ADR 041); they accept or decline (ChooseGift).
+	IntentGive
 )
 
 // Intent is one player's request. The engine checks it against the
@@ -84,6 +87,8 @@ type Intent struct {
 	Kind    IntentKind `json:"kind"`
 	Objects []ObjectID `json:"objects,omitempty"`
 	Choice  int        `json:"choice,omitempty"`
+	// Amount is the ¢ an IntentGive offers (ADR 041, item 2.2).
+	Amount int `json:"amount,omitempty"`
 }
 
 // RuleError explains why an intent is not allowed, citing a rule ID.
@@ -153,6 +158,9 @@ func (g *Game) check(in Intent) error {
 	w := g.PromptFor(in.Player)
 	if g.Over {
 		return refuse("R-WIN-03", "the game is over")
+	}
+	if in.Kind == IntentGive {
+		return g.checkGift(in, w) // its own words for "no priority" (R-BARTER-06)
 	}
 	if in.Player != w.Player {
 		return refuse("R-PRIO-01", "player %d does not have priority; player %d does", in.Player, w.Player)
@@ -253,6 +261,7 @@ func (g *Game) check(in Intent) error {
 		if w.Kind != PromptThrow || g.Throw == nil {
 			return refuse("R-DICE-02", "no throw is asked for")
 		}
+	case IntentGive: // checked above
 	default:
 		return refuse("R-PRIO-01", "unknown intent")
 	}
@@ -332,6 +341,8 @@ func (g *Game) apply(in Intent) {
 		g.answerOrder(in.Objects)
 	case IntentThrow:
 		g.throw()
+	case IntentGive:
+		g.offerGift(in.Player, PlayerID(in.Choice), in.Amount)
 	case IntentAttack:
 		g.declareAttack(in.Player)
 	case IntentPurchase:

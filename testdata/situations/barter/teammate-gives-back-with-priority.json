@@ -1,0 +1,19 @@
+{
+  "title": "2 vs 2, teams A B A B: in player 1's end phase, player 3 holds priority and offers 2¢ to player 1, their teammate, who accepts",
+  "source": ["R-BARTER-06", "R-BARTER-07", "R-BARTER-09", "R-WIN-09"],
+  "sets": ["test", "abilities"],
+  "setup": {
+    "game": {"type": "team", "teams": [0, 1, 0, 1], "give_cents": true},
+    "players": [
+      {"character": "hero_a"},
+      {"character": "hero_b"},
+      {"character": "hero_c", "cents": 2},
+      {"character": "hero_d"}
+    ],
+    "active": 0,
+    "priority": 2,
+    "phase": "end"
+  },
+  "action": {"player": 2, "kind": "give", "to": 0, "amount": 2, "choices": ["ask.accept"]},
+  "expect": {"allowed": true, "after": [{"player": 0, "cents": 2}, {"player": 2, "cents": 0}]}
+}

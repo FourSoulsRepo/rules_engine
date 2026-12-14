@@ -92,6 +92,12 @@ const (
 	// EvShuffled: the deck Text, "<deck> deck", was shuffled; public, no
 	// card, Player NoPlayer (19.178).
 	EvShuffled EventKind = "shuffled"
+	// EvGiftOffered: Player offered Amount¢ to player By-1, who is asked
+	// to accept (R-BARTER-07, ADR 041). An accept is gave_cents.
+	EvGiftOffered EventKind = "gift_offered"
+	// EvGiftDeclined: player By-1 declined Player's offer of Amount¢;
+	// nothing else changed (R-BARTER-07).
+	EvGiftDeclined EventKind = "gift_declined"
 )
 
 // Event is one thing that happened, in order. Hidden cards (e.g. a looted

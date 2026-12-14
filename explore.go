@@ -24,11 +24,15 @@ const MaxExploreMoves = 100
 //     as a step's choices; it stops when they run out.
 //   - "play", "activate": a response by the priority holder, with Card,
 //     Ability and Choices, as a payload's action.
+//   - "give": the priority holder offers Amount¢ to the seat To (ADR
+//     041); Choices answer the receiver's question.
 type Move struct {
 	Kind    string   `json:"kind"`
 	Card    CardRef  `json:"card,omitempty"`
 	Ability int      `json:"ability,omitempty"`
 	Choices []string `json:"choices,omitempty"`
+	To      *int     `json:"to,omitempty"`
+	Amount  int      `json:"amount,omitempty"`
 }
 
 // label names a move in errors: its kind and card, "play bomb".
@@ -125,14 +129,14 @@ func (g *Game) explore(m Move) (MoveResult, error) {
 		return g.applyMove(Intent{Player: w.Player, Kind: IntentPass}, nil)
 	case "resolve":
 		return g.exploreResolve(w.Player)
-	case "play", "activate":
-		in, err := SituationAction{Player: int(w.Player), Kind: m.Kind, Card: m.Card, Ability: m.Ability}.intent(g)
+	case "play", "activate", "give":
+		in, err := SituationAction{Player: int(w.Player), Kind: m.Kind, Card: m.Card, Ability: m.Ability, To: m.To, Amount: m.Amount}.intent(g)
 		if err != nil {
 			return MoveResult{}, err
 		}
 		return g.applyMove(in, m.Choices)
 	}
-	return MoveResult{}, fmt.Errorf("unknown move kind %q (resolve, pass, throw, choose, play, activate)", m.Kind)
+	return MoveResult{}, fmt.Errorf("unknown move kind %q (resolve, pass, throw, choose, play, activate, give)", m.Kind)
 }
 
 // applyMove applies in; when allowed, choices answer the questions that

@@ -569,7 +569,7 @@ func (g *Game) optionViewsOf(c *Choice, n int) []OptionView {
 		for i, r := range c.Replacements {
 			set(i, func(o *OptionView) { o.Object, o.Outcome = r.Object, g.outcomeView(c, i) })
 		}
-	case ChooseTriggerOrder, ChooseMode, ChooseAnswer, ChooseCopyAbility, ChooseDie, ChooseOrder, ChooseMayReplace:
+	case ChooseTriggerOrder, ChooseMode, ChooseAnswer, ChooseCopyAbility, ChooseDie, ChooseOrder, ChooseMayReplace, ChooseGift:
 		// Text options.
 	}
 	return out

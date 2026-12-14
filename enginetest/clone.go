@@ -30,11 +30,11 @@ var CloneRules = map[string]string{
 		"Chain Applied Choice* StartChoices* Throw* FirstRoll* Activating* " +
 		"FreeLoot PendingTriggers* Compost CompostSource ExtraTurn ExtraTurnSource Boosts* Shields* " +
 		"Lingering* Markers* RewardChanges* ManyDice* Stack* StackSeq Turn* " +
-		"Priority Waiting* MaxHand WinSouls Over Winners* Challenge* Teams* Sets* " +
+		"Priority Waiting* MaxHand WinSouls Over Winners* Challenge* Teams* Giving Sets* " +
 		"Banned* AskSeq asks! saved* maxHP* cards! events! forcedRolls! forcedPicks! pickCount! pickErr! changes!",
 	"tracking":   "origin! since* cleanAt off",
 	"ReplayStep": "Intent* Apply",
-	"Intent":     "Player Kind Objects* Choice",
+	"Intent":     "Player Kind Objects* Choice Amount",
 	"RNG":        "State Inc",
 	"Player": "ID Character Cents Hand* InPlay* Damage Dead CopyNextLoot CopySource " +
 		"HelpSource SkipTurns SkipSources* Activations LootPlayed TimesDamaged ExtraLootPlays Rolls " +
@@ -61,7 +61,7 @@ var CloneRules = map[string]string{
 	"PurchaseState": "On",
 	"Choice": "Purpose Player Rule Replacements* Objects* Previews* Deck Random " +
 		"Slots* Targets* Indexes* Abilities* Ask* Question* Subject Look* " +
-		"Owner To",
+		"Owner To Amount",
 	"ReplacementPreview": "Actions* Unused* Again",
 	"Msg":                "Key Args*",
 	"Key":                "name",

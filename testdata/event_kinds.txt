@@ -41,6 +41,8 @@ game_started
 game_won
 gave_card
 gave_cents
+gift_declined
+gift_offered
 healed
 looked_at
 loot_done

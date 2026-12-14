@@ -1,0 +1,11 @@
+{
+  "title": "The host turned giving ¢ off (no give_cents in game); player 1 offers 2¢ to player 2; is the offer refused?",
+  "source": ["R-BARTER-10"],
+  "sets": ["test", "abilities"],
+  "setup": {
+    "players": [{"character": "hero_a", "cents": 4}, {"character": "hero_b"}],
+    "active": 0
+  },
+  "action": {"player": 0, "kind": "give", "to": 1, "amount": 2},
+  "expect": {"allowed": false, "rule": "R-BARTER-10", "after": [{"player": 0, "cents": 4}, {"player": 1, "cents": 0}]}
+}

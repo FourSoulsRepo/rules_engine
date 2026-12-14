@@ -20,7 +20,7 @@ const maxFuzzSteps = 2000
 // steps for a replay check.
 func playFuzz(t *testing.T, seed uint64, players uint8, choices []byte, focus []CardRef) {
 	t.Helper()
-	s := Setup{Seed: seed, Players: 2 + int(players%3), Sets: fuzzSets, BonusSouls: true}
+	s := Setup{Seed: seed, Players: 2 + int(players%3), Sets: fuzzSets, BonusSouls: true, GiveCents: seed%2 == 0}
 	g, _, err := NewGame(s)
 	if err != nil {
 		t.Fatal(err)
@@ -55,6 +55,9 @@ func playFuzz(t *testing.T, seed uint64, players uint8, choices []byte, focus []
 		in := allowed[int(c)%len(allowed)]
 		if in.Kind == IntentDiscard {
 			in.Objects = in.Objects[:p.Count]
+		}
+		if in.Kind == IntentGive {
+			in.Amount = 1 + int(c)%in.Amount // the template holds the most (ADR 041, item 4.1)
 		}
 		snap := g.TakeSnapshot()
 		st, err := g.Step(in)

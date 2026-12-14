@@ -3,6 +3,9 @@ package rulesengine
 // Allowed lists every intent player p may send right now (N-04). Each one
 // is accepted by Apply; anything else is refused with a rule ID.
 //
+// For priority it returns one IntentGive per other player whose Amount
+// is all the player's ¢; send any Amount from 1 to it (ADR 041).
+//
 // For a discard prompt it returns one template intent whose Objects are
 // the cards to pick from; send Prompt().Count of them. For an order
 // prompt it returns one intent with the cards in their order now; send
@@ -32,6 +35,11 @@ func (g *Game) Allowed(p PlayerID) []Intent {
 				try(Intent{Player: p, Kind: IntentActivate, Objects: []ObjectID{id}, Choice: i})
 			}
 		}
+		// One offer per other player, of all p's ¢: send any Amount
+		// from 1 to it (ADR 041, item 4.1).
+		for q := range g.Players {
+			try(Intent{Player: p, Kind: IntentGive, Choice: q, Amount: g.Players[p].Cents})
+		}
 	case PromptChoose:
 		for i := range w.Options {
 			try(Intent{Player: p, Kind: IntentChoose, Choice: i})
@@ -49,10 +57,12 @@ func (g *Game) Allowed(p PlayerID) []Intent {
 }
 
 // CanAct reports whether p has anything to do besides passing. The server
-// skips a player who cannot act (N-05, N-09).
+// skips a player who cannot act (N-05, N-09). An offer of ¢ does not
+// count: else every player with ¢ would stop each window (ADR 041, item
+// 4.2).
 func (g *Game) CanAct(p PlayerID) bool {
 	for _, in := range g.Allowed(p) {
-		if in.Kind != IntentPass {
+		if in.Kind != IntentPass && in.Kind != IntentGive {
 			return true
 		}
 	}

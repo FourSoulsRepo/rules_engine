@@ -1,0 +1,12 @@
+{
+  "title": "Player 1 has 4¢ and offers all 4¢ to player 2, who accepts; is that allowed?",
+  "source": ["R-BARTER-05", "R-BARTER-07"],
+  "sets": ["test", "abilities"],
+  "setup": {
+    "game": {"type": "regular", "give_cents": true},
+    "players": [{"character": "hero_a", "cents": 4}, {"character": "hero_b"}],
+    "active": 0
+  },
+  "action": {"player": 0, "kind": "give", "to": 1, "amount": 4, "choices": ["ask.accept"]},
+  "expect": {"allowed": true, "after": [{"player": 0, "cents": 0}, {"player": 1, "cents": 4}]}
+}

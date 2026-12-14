@@ -221,7 +221,7 @@ func TestCheckSituationStepUnknownField(t *testing.T) {
 	got := check(enginetest.CardTree, "razor_blade/hits-cain.json", data)
 	want := []string{
 		`steps[0]: unknown field "choises"; did you mean "choices"?`,
-		`steps[1]: unknown field "zzz"; fields: player, kind, card, ability, choices, expect`,
+		`steps[1]: unknown field "zzz"; fields: player, kind, card, ability, choices, to, amount, expect`,
 	}
 	if len(got) != 3 {
 		t.Fatalf("problems %q; want two fields and the field list", got)

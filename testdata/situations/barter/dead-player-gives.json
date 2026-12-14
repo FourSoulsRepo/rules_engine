@@ -1,0 +1,14 @@
+{
+  "title": "Player 2 is dead and holds priority with 3¢ in player 1's end phase; they offer 3¢ to player 1, who accepts; may a dead player give?",
+  "source": ["R-BARTER-06", "R-BARTER-09"],
+  "sets": ["test", "abilities"],
+  "setup": {
+    "game": {"type": "regular", "give_cents": true},
+    "players": [{"character": "hero_a"}, {"character": "hero_b", "cents": 3, "dead": true}],
+    "active": 0,
+    "priority": 1,
+    "phase": "end"
+  },
+  "action": {"player": 1, "kind": "give", "to": 0, "amount": 3, "choices": ["ask.accept"]},
+  "expect": {"allowed": true, "events": [{"kind": "gave_cents", "player": 1}], "after": [{"player": 0, "cents": 3}, {"player": 1, "cents": 0, "dead": true}]}
+}

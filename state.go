@@ -365,6 +365,9 @@ type Game struct {
 	// Teams is the team, 0 or 1, of each seat in a 2 vs 2 game (ADR
 	// 040, R-WIN-05); nil in a free-for-all game.
 	Teams []int `json:"teams,omitempty"`
+	// Giving: players may give ¢ to each other (Setup.GiveCents, ADR
+	// 041); off in a challenge and in games from before it.
+	Giving bool `json:"giving,omitempty"`
 
 	// Sets lists the card sets in play; definitions are looked up by name
 	// when a saved game is loaded.

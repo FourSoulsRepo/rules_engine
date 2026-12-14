@@ -36,6 +36,10 @@ var (
 	refuseCostDiscard     = NewKey("refuse.cost.discard")
 	refusePickGlowing     = NewKey("refuse.pick.glowing")
 	refusePickGlowingOnly = NewKey("refuse.pick.glowing.only")
+	refuseGiveOff         = NewKey("refuse.give.off")
+	refuseGiveOther       = NewKey("refuse.give.other")
+	refuseGiveNoCents     = NewKey("refuse.give.no_cents")
+	refuseGiveAmount      = NewKey("refuse.give.amount") // n: the giver's ¢
 )
 
 // What a wrong click shows: what the target may be (Aim.Reason). The
@@ -66,6 +70,9 @@ var (
 	promptDamageOrder      = NewKey("prompt.damage_order")
 	askRestInSlotOrder     = NewKey("ask.rest_in_slot_order")
 	askRollOf              = NewKey("ask.roll_of") // n: the roll
+	promptGift             = NewKey("prompt.gift") // player: the giver; n: the ¢
+	askDecline             = NewKey("ask.decline")
+	askAccept              = NewKey("ask.accept")
 )
 
 // What a stack item is (StackItem.Label), also on its events and on the

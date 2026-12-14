@@ -1,0 +1,18 @@
+{
+  "title": "Player 1 offers 3¢ to player 2, who declines; does anything change, and does player 1 still hold priority?",
+  "source": ["R-BARTER-07", "R-BARTER-08"],
+  "sets": ["test", "abilities"],
+  "setup": {
+    "game": {"type": "regular", "give_cents": true},
+    "players": [{"character": "hero_a", "cents": 5}, {"character": "hero_b", "cents": 1}],
+    "active": 0,
+    "monsters": ["gaper", "gaper"]
+  },
+  "steps": [
+    {"player": 0, "kind": "give", "to": 1, "amount": 3, "choices": ["ask.decline"],
+     "expect": {"allowed": true, "events": [{"kind": "gift_offered", "player": 0}, {"kind": "gift_declined", "player": 0}, {"kind": "gave_cents", "none": true}],
+       "after": [{"player": 0, "cents": 5}, {"player": 1, "cents": 1}]}},
+    {"player": 0, "kind": "attack", "choices": ["gaper"], "expect": {"allowed": true}}
+  ],
+  "expect": {"allowed": true}
+}

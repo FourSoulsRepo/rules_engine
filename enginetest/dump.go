@@ -43,6 +43,8 @@ type DumpStep struct {
 	Card    engine.CardRef `json:"card,omitempty"`
 	Ability int            `json:"ability,omitempty"`
 	Choices []string       `json:"choices,omitempty"`
+	To      *int           `json:"to,omitempty"`     // a give's receiver seat
+	Amount  int            `json:"amount,omitempty"` // a give's ¢
 }
 
 // recorder records one Table: its setup, the hand-set state the setup
@@ -242,6 +244,10 @@ func (r *recorder) intent(in engine.Intent, choices []string, live bool) {
 		r.add(step(p, "end_turn", "", choices))
 	case engine.IntentPass:
 		r.add(step(p, "pass", "", choices))
+	case engine.IntentGive:
+		s := step(p, "give", "", choices)
+		s.To, s.Amount = seatOf(in.Choice), in.Amount
+		r.add(s)
 	case engine.IntentThrow:
 		r.add(DumpStep{Kind: "throw", Choices: slices.Clone(choices)})
 	case engine.IntentChoose:
@@ -435,6 +441,12 @@ func observe(g *engine.Game) engine.SituationSetup {
 	}
 	if g.Teams != nil {
 		s.Game = &engine.SituationGame{Type: engine.GameTeam, Teams: slices.Clone(g.Teams)} // ADR 040, item 5
+	}
+	if g.Giving { // never in a challenge (R-BARTER-10)
+		if s.Game == nil {
+			s.Game = &engine.SituationGame{Type: engine.GameRegular}
+		}
+		s.Game.GiveCents = true // ADR 041, item 6.3
 	}
 	loot, attacks, purchases := g.Turn.LootPlays, g.Turn.Attacks, g.Turn.Purchases
 	s.LootPlays, s.Attacks, s.Purchases = &loot, &attacks, &purchases

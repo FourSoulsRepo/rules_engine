@@ -124,7 +124,8 @@ type SituationPlayer struct {
 }
 
 // SituationAction is the one thing a player tries. Kind is "play",
-// "activate", "attack", "purchase", "end_turn" or "pass"; "throw" throws
+// "activate", "attack", "purchase", "end_turn", "pass" or "give" (Amount¢
+// to the seat To, ADR 041); "throw" throws
 // the roll that waits, "choose" answers the open question, and "reveal"
 // puts Card on the monster deck and attacks the deck (24.4). Choices
 // answer the prompts that follow, by option label (e.g. a target's card
@@ -135,6 +136,9 @@ type SituationAction struct {
 	Card    CardRef  `json:"card,omitempty"`
 	Ability int      `json:"ability,omitempty"`
 	Choices []string `json:"choices,omitempty"`
+	// To and Amount are a give's receiver seat and ¢.
+	To     *int `json:"to,omitempty"`
+	Amount int  `json:"amount,omitempty"`
 }
 
 // SituationStep is one step of Situation.Steps: an action, and what
@@ -627,6 +631,11 @@ func (a SituationAction) intent(g *Game) (Intent, error) {
 		return Intent{Player: p, Kind: IntentAttack}, nil
 	case "purchase":
 		return Intent{Player: p, Kind: IntentPurchase}, nil
+	case "give":
+		if a.To == nil {
+			return Intent{}, errors.New("situation: give needs to, the receiver's seat")
+		}
+		return Intent{Player: p, Kind: IntentGive, Choice: *a.To, Amount: a.Amount}, nil
 	case "play":
 		for _, id := range g.Players[p].Hand {
 			if g.Object(id).Card == a.Card {
@@ -644,7 +653,7 @@ func (a SituationAction) intent(g *Game) (Intent, error) {
 		}
 		return Intent{}, fmt.Errorf("situation: player %d controls no %q, and no room slot holds it", a.Player, a.Card)
 	default:
-		return Intent{}, fmt.Errorf("situation: unknown action kind %q (play, activate, attack, purchase, end_turn, pass, throw, choose, reveal)", a.Kind)
+		return Intent{}, fmt.Errorf("situation: unknown action kind %q (play, activate, attack, purchase, end_turn, pass, give, throw, choose, reveal)", a.Kind)
 	}
 }
 

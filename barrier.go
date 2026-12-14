@@ -90,6 +90,8 @@ var barrierKinds = map[EventKind]bool{
 	EvGainedSoul:       false,
 	EvGaveCard:         false, // private when the card is hidden
 	EvGaveCents:        false,
+	EvGiftOffered:      false, // an offer and its answer hide nothing (ADR 041)
+	EvGiftDeclined:     false,
 	EvHealed:           false,
 	EvLootDone:         false,
 	EvLootPlayed:       false, // the player shows their own card

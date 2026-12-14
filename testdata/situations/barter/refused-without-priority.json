@@ -1,0 +1,12 @@
+{
+  "title": "In player 1's action phase, player 2, without priority, offers 2¢ to player 1; is the offer refused?",
+  "source": ["R-BARTER-06"],
+  "sets": ["test", "abilities"],
+  "setup": {
+    "game": {"type": "regular", "give_cents": true},
+    "players": [{"character": "hero_a"}, {"character": "hero_b", "cents": 4}],
+    "active": 0
+  },
+  "action": {"player": 1, "kind": "give", "to": 0, "amount": 2},
+  "expect": {"allowed": false, "rule": "R-BARTER-06", "after": [{"player": 0, "cents": 0}, {"player": 1, "cents": 4}]}
+}

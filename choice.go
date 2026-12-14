@@ -27,6 +27,7 @@ const (
 	ChoosePassCurse                         // who gets a curse passed on (Curse of the Soulless)
 	ChooseRoom                              // a room to put into discard, or keep (R-TURN-12)
 	ChooseMayReplace                        // yes or no: an optional replacement (Replacement.May)
+	ChooseGift                              // decline or accept an offer of ¢ (R-BARTER-07, ADR 041)
 )
 
 // Choice is an open question to one player. Options are listed in the
@@ -68,6 +69,8 @@ type Choice struct {
 	// NoPlayer, gains the discarded loot card instead (Shadow).
 	Owner PlayerID `json:"owner"`
 	To    PlayerID `json:"to"`
+	// Amount is the ¢ a ChooseGift offers; Owner is the giver.
+	Amount int `json:"amount,omitempty"`
 }
 
 // ask opens a choose prompt.
@@ -83,6 +86,8 @@ func (g *Game) answer(i int) {
 	switch c.Purpose {
 	case ChooseReplacement:
 		g.takeReplacement(c.Replacements[i])
+	case ChooseGift:
+		g.answerGift(c, i)
 	case ChooseMayReplace:
 		if i == 0 {
 			g.applyReplacement(c.Replacements[0])

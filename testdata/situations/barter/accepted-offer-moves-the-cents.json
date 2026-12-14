@@ -1,0 +1,21 @@
+{
+  "title": "Player 1 holds priority with 5¢ and offers 3¢ to player 2, who accepts; who has what, and who holds priority then?",
+  "source": ["R-BARTER-05", "R-BARTER-07", "R-BARTER-08", "R-BARTER-11"],
+  "sets": ["test", "abilities"],
+  "setup": {
+    "game": {"type": "regular", "give_cents": true},
+    "players": [{"character": "hero_a", "cents": 5}, {"character": "hero_b", "cents": 1}],
+    "active": 0,
+    "monsters": ["gaper", "gaper"]
+  },
+  "steps": [
+    {"player": 0, "kind": "give", "to": 1, "amount": 3,
+     "expect": {"allowed": true, "prompt": {"player": 1, "options": ["ask.decline", "ask.accept"]},
+       "events": [{"kind": "gift_offered", "player": 0}], "after": [{"player": 0, "cents": 5}, {"player": 1, "cents": 1}]}},
+    {"kind": "choose", "choices": ["ask.accept"],
+     "expect": {"allowed": true, "events": [{"kind": "gave_cents", "player": 0}, {"kind": "gained_cents", "none": true}],
+       "after": [{"player": 0, "cents": 2}, {"player": 1, "cents": 4}]}},
+    {"player": 0, "kind": "attack", "choices": ["gaper"], "expect": {"allowed": true}}
+  ],
+  "expect": {"allowed": true}
+}

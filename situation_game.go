@@ -42,6 +42,9 @@ type SituationGame struct {
 	// Teams is the team, 0 or 1, of each seat of a team game, as
 	// Setup.Teams (R-WIN-05).
 	Teams []int `json:"teams,omitempty"`
+	// GiveCents lets the players give ¢ (Setup.GiveCents, ADR 041); off
+	// when missing. Never in a challenge (R-BARTER-10).
+	GiveCents bool `json:"give_cents,omitempty"`
 }
 
 // SituationPresent is one present of a challenge in setup.game, by its
@@ -107,6 +110,9 @@ func (s SituationSetup) gameType() (*SituationGame, error) {
 		if gm.Teams != nil {
 			return nil, fmt.Errorf("situation: game: teams fits only type %s, not %s", GameTeam, GameChallenge)
 		}
+		if gm.GiveCents {
+			return nil, fmt.Errorf("situation: game: give_cents fits only types %s and %s: a challenge never gives (R-BARTER-10)", GameRegular, GameTeam)
+		}
 		return gm, nil
 	case "":
 		return nil, fmt.Errorf("situation: game: type is missing; options %v", gameTypes)
@@ -140,8 +146,12 @@ func findChallenge(sets []CardSet, id string) (*ChallengeDef, error) {
 // starts once the table is done (startRound).
 func (g *Game) setUpGame(s SituationSetup, sets []CardSet) error {
 	gm, err := s.gameType()
-	if err != nil || gm == nil {
+	if err != nil {
 		return err
+	}
+	g.Giving = s.Game != nil && s.Game.GiveCents // off when missing (ADR 041, item 6.3)
+	if gm == nil {
+		return nil
 	}
 	if gm.Type == GameTeam {
 		g.Teams = slices.Clone(gm.Teams) // checked by gameType (ADR 040, item 5.2)
