@@ -155,6 +155,9 @@ type DeckPlace struct {
 // and a seat's memory (internal/world) reads them, so both use these:
 // the client's history and its board read the same words.
 const (
+	// TextBecameSoul is the Text of EvGainedSoul for an item that became
+	// a soul: it is a soul now, but the player gained no soul (Q-60).
+	TextBecameSoul = "became"
 	// TextFromDiscard is the Text of EvLooted for a card taken from a
 	// discard pile into a hand, in sight of all.
 	TextFromDiscard = "from the discard"

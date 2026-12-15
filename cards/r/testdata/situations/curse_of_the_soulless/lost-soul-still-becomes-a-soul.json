@@ -1,0 +1,16 @@
+{
+  "title": "Isaac gets Curse of the Soulless, then plays Lost Soul: is it gained as an item and then becomes a soul, which the curse does not stop?",
+  "source": ["card curse_of_the_soulless", "card lost_soul", "S-DCR #26", "Q-60", "R-ABIL-19"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "hand": ["lost_soul"]}, {"character": "cain"}, {"character": "samson"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "decks": {"monster": ["clotty"]}
+  },
+  "steps": [
+    {"player": 0, "kind": "reveal", "card": "curse_of_the_soulless", "choices": ["player 1 (isaac)"]},
+    {"player": 0, "kind": "play", "card": "lost_soul"}
+  ],
+  "expect": {"allowed": true, "after": [{"player": 0, "souls": 1, "soul_cards": ["lost_soul"]}]}
+}

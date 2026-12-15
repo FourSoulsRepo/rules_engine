@@ -327,9 +327,10 @@ func (g *Game) DestroyObject(p PlayerID, id ObjectID) bool {
 	if f := g.def(id).InsteadOfDestroy; f != nil && f(g, id) {
 		return false // replaced (Bag Lunch)
 	}
-	if g.def(id).SoulWhenDestroyed && o.Role == RoleItem && g.CanGainSouls(p) {
-		o.Role, o.Charged, o.Counters, o.NoAbilities = RoleSoul, false, nil, true // The Chest
-		g.emit(Event{Kind: EvGainedSoul, Player: p, Object: id, Card: o.Card})
+	if g.def(id).SoulWhenDestroyed && o.Role == RoleItem {
+		// The Chest "becomes a soul": no gaining, the curse can't stop it (Q-60).
+		o.Role, o.Charged, o.Counters, o.NoAbilities = RoleSoul, false, nil, true
+		g.emit(Event{Kind: EvGainedSoul, Player: p, Object: id, Card: o.Card, Text: TextBecameSoul})
 		return false
 	}
 	g.Players[p].InPlay = remove(g.Players[p].InPlay, id)

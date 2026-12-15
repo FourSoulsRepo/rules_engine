@@ -511,11 +511,14 @@ func (becomeSoulEffect) apply(c *Ctx) {
 		g.RefillSlots()
 		return
 	}
-	if o.Zone.Kind != ZoneInPlay || o.Controller != c.Controller || !c.G.CanGainSouls(c.Controller) {
+	// An item the player controls that "becomes a soul" was gained as an
+	// item: that is no gaining a soul, so Curse of the Soulless doesn't
+	// stop it (S-DCR #26, Q-60).
+	if o.Zone.Kind != ZoneInPlay || o.Controller != c.Controller {
 		return
 	}
 	o.Role, o.Charged, o.Counters, o.NoAbilities = RoleSoul, false, nil, true
-	c.G.emit(Event{Kind: EvGainedSoul, Player: c.Controller, Object: c.Source, Card: o.Card})
+	c.G.emit(Event{Kind: EvGainedSoul, Player: c.Controller, Object: c.Source, Card: o.Card, Text: TextBecameSoul})
 }
 
 type stealCentsEffect struct{ n, target int }

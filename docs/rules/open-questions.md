@@ -875,6 +875,7 @@ On 2026-10-09 the owner parked every open decision for later.
 4. Options: (a) follow Yuggy; (b) keep it.
 5. Status: **Resolved** (owner, 2026-12-15): (a), follow Yuggy.
 6. Basis: **Official** (Yuggy).
+7. Fixed in 3.11: test curse_of_the_soulless/lost-soul-still-becomes-a-soul; The Bone, Cursed Soul, Ultra Flesh Kid, The Chest too; Haunted! skips them.
 
 ### Q-61 Placebo copies Pandora's Box
 
@@ -1151,7 +1152,7 @@ Requiem searched 2026-10-19 (14.2): 96 of his posts and tweets name a Requiem ca
 | 23 | Plan C, Eden | An eternal "Destroy this. If you do" item does nothing (as row 5) | Gold Box; test |
 | 24 | Euthanasia, 20/20 | "Same result twice in a row" uses final results | Four Souls+; test |
 | 25 | Mom's Heart, It Lives! | It triggers "when a player gains this soul" | Four Souls+; test |
-| 26 | Mom's Eye Shadow | Only attacks declared on a monster; attacks on the monster deck go through | Four Souls+; test |
+| 26 | Mom's Eye Shadow | Only attacks declared on a monster; attacks on the monster deck go through | Four Souls+; test; **fixed** (Q-60) |
 | 27 | Mutant Spider | The dice are rolled at once; only the chosen one is a roll | Four Souls+ (R-DICE-11); test |
 | 28 | Telepathy for Dummies | Roll at the start of the turn; the next roll may become that result | Four Souls+; test |
 | 29 | Distant Admiration | The given loot is played for free: no loot play is used | Four Souls+; test |
