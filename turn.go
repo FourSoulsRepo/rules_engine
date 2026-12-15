@@ -464,15 +464,16 @@ func (g *Game) SoulValue(p PlayerID) int {
 	return total
 }
 
-// soulsOf is the soul value of a soul card: at least one (R-CARD-18).
-// Other cards are no souls.
+// soulsOf is the soul value of a soul card: its printed value, 0
+// without a soul icon (R-CARD-18; a copier that became a soul, S-DCR
+// #27). Other cards are no souls.
 func (g *Game) soulsOf(id ObjectID) int {
 	o := g.Object(id)
 	if o.Role != RoleSoul {
 		return 0
 	}
 	if d, ok := g.cards.find(o.Card); ok {
-		return max(d.Soul, 1)
+		return d.Soul
 	}
 	return 0
 }

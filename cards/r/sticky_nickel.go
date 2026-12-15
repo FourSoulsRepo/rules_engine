@@ -17,13 +17,10 @@ var stickyNickel = engine.CardDef{
 		Effects: []engine.Effect{engine.Roll(engine.RollTable{}.
 			Results(1, 3, engine.EffectFunc(func(c *engine.Ctx) {
 				// The card went to the loot discard when it resolved; it goes
-				// from there to the left player's hand (S-YUG).
-				pile := c.G.Discards[engine.LootDeck]
-				for i := len(pile) - 1; i >= 0; i-- {
-					if c.G.Object(pile[i]).Card == "sticky_nickel" {
-						c.G.DiscardToHand(engine.LootDeck, pile[i], c.G.PlayerAfter(c.Controller))
-						return
-					}
+				// from there to the left player's hand (S-YUG). "This" is
+				// this card, never another Sticky Nickel there (19.256).
+				if id, d, ok := c.G.ThisInDiscard(c.Source); ok && d == engine.LootDeck {
+					c.G.DiscardToHand(d, id, c.G.PlayerAfter(c.Controller))
 				}
 			})).
 			Results(4, 6, engine.GainCents(5)))},

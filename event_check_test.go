@@ -192,7 +192,14 @@ func TestCheckEventsPlayerDamageAndSouls(t *testing.T) {
 	}
 	g.Players[0].Damage = 0
 	// 19.193: a soul stolen in place names the player it left.
-	id := giveItem(g, 0, g.Object(g.Decks[TreasureDeck][0]).Card)
+	var soul CardRef // a soul is worth its printed value (S-DCR #27)
+	for _, m := range g.Decks[MonsterDeck] {
+		if g.def(m).Soul == 1 {
+			soul = g.Object(m).Card
+			break
+		}
+	}
+	id := giveItem(g, 0, soul)
 	g.Object(id).Role = RoleSoul
 	snap = g.TakeSnapshot()
 	g.GainControl(1, id)

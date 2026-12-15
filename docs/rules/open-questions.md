@@ -886,6 +886,7 @@ On 2026-10-09 the owner parked every open decision for later.
 4. Options: (a) Placebo becomes a soul worth 0; (b) nothing happens.
 5. Status: **Resolved** (owner, 2026-12-15): (a); the bug is 19.256.
 6. Basis: **Official** (Sevenut).
+7. Fixed in 19.256: tests placebo/copies-pandoras-box-6-placebo-becomes-the-soul, pandoras_box/on-6-this-box-becomes-the-soul, experimental_treatment/copied-by-modeling-clay-6-the-clay-becomes-the-soul.
 
 ### Q-62 "Must make an additional attack" comes at once
 
@@ -1271,7 +1272,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 24 | 2022-06 | Keeper's Box | Passive abilities don't work in the shop; entering play is the exception | Holds (R-CARD-05) |
 | 25 | 2022-06 | My Little Unicorn | No window between an attack roll and its damage (unsure) | Superseded by row 89 |
 | 26 | 2022-07 | Lost Soul, Curse of the Soulless | Lost Soul is gained as an item, then becomes a soul: the curse doesn't stop it | **Resolved** (Q-60); fix in 3.11 |
-| 27 | 2022-08 | Placebo, Pandora's Box, The Bone | An item that becomes a soul is worth its printed value, else 0 | **Resolved** (Q-61); fix in 3.11 |
+| 27 | 2022-08 | Placebo, Pandora's Box, The Bone | An item that becomes a soul is worth its printed value, else 0 | **Fixed** in 19.256 (Q-61); test placebo/copies-pandoras-box-6-placebo-becomes-the-soul |
 | 28 | 2022-09 | The Mark, Satanic Bible, The Nail | — | Not a ruling: card texts |
 | 29 | 2022-09 | Soul of Pride | One counter per treasure gained, also several at once | Holds; test |
 | 30 | 2022-09 | XIV. Temperance | "Take damage" is not "when you take damage": triggers need damage taken | Holds (R-MECH-51) |

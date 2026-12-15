@@ -4,7 +4,7 @@
   "sets": ["b2", "g2", "challenge"],
   "setup": {
     "game": {"type": "challenge", "id": "krampus", "difficulty": "normal"},
-    "players": [{"character": "isaac", "souls": ["fly", "fly", "fly", "fly"]}, {"character": "the_lost"}],
+    "players": [{"character": "isaac", "souls": ["monstro", "monstro", "monstro", "monstro"]}, {"character": "the_lost"}],
     "active": 0,
     "monsters": ["leech", "fly"]
   },

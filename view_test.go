@@ -209,17 +209,18 @@ func TestViewSaysWhatEachSoulIsWorth(t *testing.T) {
 	for _, c := range v.Players[p].InPlay {
 		worth[c.ID] = c.Souls
 	}
-	// A soul without a printed value is still worth one (R-CARD-18).
-	if worth[boss] != 1 || worth[bonus] != 1 {
-		t.Errorf("souls boss %d, bonus %d; want 1 and 1", worth[boss], worth[bonus])
+	// A soul is worth its printed value, 0 without one (R-CARD-18,
+	// S-DCR #27: Placebo that became a soul is worth 0).
+	if worth[boss] != 1 || worth[bonus] != 0 {
+		t.Errorf("souls boss %d, bonus %d; want 1 and 0", worth[boss], worth[bonus])
 	}
 	for _, c := range v.Players[p].InPlay {
 		if c.ID != boss && c.ID != bonus && c.Souls != 0 {
 			t.Errorf("%s is no soul but worth %d", c.Card, c.Souls)
 		}
 	}
-	if v.Players[p].Souls != 2 || v.Players[p].Character.Souls != 0 {
-		t.Errorf("player souls %d, character %d; want 2 and 0", v.Players[p].Souls, v.Players[p].Character.Souls)
+	if v.Players[p].Souls != 1 || v.Players[p].Character.Souls != 0 {
+		t.Errorf("player souls %d, character %d; want 1 and 0", v.Players[p].Souls, v.Players[p].Character.Souls)
 	}
 }
 

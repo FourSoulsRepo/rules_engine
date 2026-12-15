@@ -4,7 +4,7 @@
   "sets": ["b2", "challenge", "krampus_trial"],
   "setup": {
     "game": {"type": "challenge", "id": "krampus", "difficulty": "hard"},
-    "players": [{"character": "isaac", "souls": ["fly", "fly", "fly", "fly"]}, {"character": "cain"}],
+    "players": [{"character": "isaac", "souls": ["monstro", "monstro", "monstro", "monstro"]}, {"character": "cain"}],
     "active": 0,
     "attacks": 2,
     "monsters": ["leech", "fly"],

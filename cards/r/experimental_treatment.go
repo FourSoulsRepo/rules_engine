@@ -27,8 +27,6 @@ var experimentalTreatment = engine.CardDef{
 			Results(4, 4, engine.GainTreasure(1)).
 			Results(5, 5, engine.GainTreasure(2)).
 			// As a soul it keeps this ability (R-CARD-38, S-YUG).
-			Results(6, 6, engine.EffectFunc(func(c *engine.Ctx) {
-				c.G.SoulFromDiscard(engine.TreasureDeck, "experimental_treatment", c.Controller)
-			})))},
+			Results(6, 6, engine.GainThisSoul()))},
 	}},
 }

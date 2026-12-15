@@ -188,7 +188,7 @@ func TestTrickWholeGames(t *testing.T) {
 		won    bool
 	}{
 		{7, engine.DifficultyNormal, true, true},
-		{20, engine.DifficultyHard, true, true},
+		{7, engine.DifficultyHard, true, true},
 		{7, engine.DifficultyUltra, true, true},
 		{1, engine.DifficultyNormal, false, false},
 		{2, engine.DifficultyHard, false, false},
@@ -215,7 +215,7 @@ func playTrick(t *testing.T, seed uint64, d string, greedy bool) *engine.Game {
 		for i := 0; i < 3; {
 			g.MillTop(engine.MonsterDeck)
 			pile := g.Discards[engine.MonsterDeck]
-			if top := pile[len(pile)-1]; g.Kind(top) == engine.MonsterCard {
+			if top := pile[len(pile)-1]; g.Kind(top) == engine.MonsterCard && g.Def(top).Soul == 1 { // a soul is worth its printed value (S-DCR #27)
 				g.SoulFromDiscard(engine.MonsterDeck, g.Object(top).Card, engine.PlayerID(i%2))
 				i++
 			}

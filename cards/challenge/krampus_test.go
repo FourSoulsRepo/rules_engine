@@ -62,7 +62,7 @@ func boost(tb *enginetest.Table, p engine.PlayerID, atk int) {
 func souls(n int) []engine.CardRef {
 	out := make([]engine.CardRef, n)
 	for i := range out {
-		out[i] = "fly"
+		out[i] = "monstro" // a soul worth 1; a soul has its printed value (S-DCR #27)
 	}
 	return out
 }
@@ -214,7 +214,7 @@ func playKrampus(t *testing.T, seed uint64, d string, souls int) *engine.Game {
 	for i := 0; i < souls; {
 		g.MillTop(engine.MonsterDeck)
 		pile := g.Discards[engine.MonsterDeck]
-		if top := pile[len(pile)-1]; g.Kind(top) == engine.MonsterCard {
+		if top := pile[len(pile)-1]; g.Kind(top) == engine.MonsterCard && g.Def(top).Soul == 1 { // a soul is worth its printed value (S-DCR #27)
 			g.SoulFromDiscard(engine.MonsterDeck, g.Object(top).Card, engine.PlayerID(i%2))
 			i++
 		}

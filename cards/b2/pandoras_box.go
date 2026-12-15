@@ -28,9 +28,7 @@ var pandorasBox = engine.CardDef{
 				Results(3, 3, killAMonster).
 				Results(4, 4, engine.Loot(3)).
 				Results(5, 5, engine.GainCents(9)).
-				Results(6, 6, engine.EffectFunc(func(c *engine.Ctx) {
-					c.G.SoulFromDiscard(engine.TreasureDeck, "pandoras_box", c.Controller)
-				}))))},
+				Results(6, 6, engine.GainThisSoul())))},
 		},
 	},
 }

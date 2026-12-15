@@ -507,18 +507,10 @@ func BecomeSoul() Effect { return becomeSoulEffect{} }
 
 func (becomeSoulEffect) apply(c *Ctx) {
 	o := c.G.Object(c.Source)
-	if now := c.G.Object(c.G.Follow(c.Source)); now.Zone == DiscardZone(MonsterDeck) && c.G.kindOf(now.ID) == EventCard {
+	if id, d, ok := c.G.ThisInDiscard(c.Source); ok && d == MonsterDeck && c.G.kindOf(id) == EventCard {
 		// An event is in discard while its abilities resolve: "This
 		// becomes a soul. Gain it." takes it from there (Q-78).
-		g := c.G
-		if !g.CanGainSouls(c.Controller) {
-			return
-		}
-		g.Discards[MonsterDeck] = remove(g.Discards[MonsterDeck], now.ID)
-		nid := g.move(now.ID, Zone{Kind: ZoneInPlay}, c.Controller)
-		g.Object(nid).Role = RoleSoul
-		g.Players[c.Controller].InPlay = append(g.Players[c.Controller].InPlay, nid)
-		g.emit(Event{Kind: EvGainedSoul, Player: c.Controller, Object: nid, Card: g.Object(nid).Card, Prev: now.ID})
+		c.G.gainSoulFromDiscard(id, d, c.Controller)
 		return
 	}
 	if o.Zone.Kind == ZoneInPlay && o.Role == RoleEvent && eventSlot(o.Zone) {
@@ -544,6 +536,22 @@ func (becomeSoulEffect) apply(c *Ctx) {
 	}
 	o.Role, o.Charged, o.Counters, o.NoAbilities = RoleSoul, false, nil, true
 	c.G.emit(Event{Kind: EvGainedSoul, Player: c.Controller, Object: c.Source, Card: o.Card, Text: TextBecameSoul})
+}
+
+type gainThisSoulEffect struct{}
+
+// GainThisSoul is "This becomes a soul. Gain it." on a card its own
+// ability destroyed (Pandora's Box, Experimental Treatment): the
+// ability's source, followed into its discard, becomes a soul of the
+// controller. A copy's source is the copier: the copier becomes the
+// soul, worth its own soul value (S-DCR #27, Q-61, 19.256). As a soul
+// it keeps its abilities (R-CARD-38).
+func GainThisSoul() Effect { return gainThisSoulEffect{} }
+
+func (gainThisSoulEffect) apply(c *Ctx) {
+	if id, d, ok := c.G.ThisInDiscard(c.Source); ok {
+		c.G.gainSoulFromDiscard(id, d, c.Controller)
+	}
 }
 
 type stealCentsEffect struct{ n, target int }

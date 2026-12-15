@@ -1,0 +1,20 @@
+{
+  "title": "Isaac's Pandora's Box rolls a 1 and goes to discard; then his Placebo copies Cain's Pandora's Box and rolls a 6: does Placebo become his soul, worth 0, and the discarded box stay in discard?",
+  "source": ["card placebo", "card pandoras_box", "S-DCR #27", "Q-61", "R-CARD-18"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["pandoras_box", "placebo"]}, {"character": "cain", "items": ["pandoras_box"]}],
+    "active": 0,
+    "rolls": [1, 6]
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "pandoras_box",
+     "expect": {"allowed": true, "resolved_rolls": [1], "discards": {"treasure": ["pandoras_box"]},
+       "after": [{"player": 0, "cents": 1, "items": ["placebo"], "souls": 0, "soul_cards": []}]}},
+    {"player": 0, "kind": "activate", "card": "placebo",
+     "expect": {"allowed": true, "resolved_rolls": [6], "discards": {"treasure": ["pandoras_box"]},
+       "after": [{"player": 0, "cents": 1, "items": [], "souls": 0, "soul_cards": ["placebo"]},
+                 {"player": 1, "items": ["pandoras_box"], "souls": 0, "soul_cards": []}]}}
+  ],
+  "expect": {"allowed": true}
+}
