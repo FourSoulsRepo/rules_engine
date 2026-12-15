@@ -337,6 +337,14 @@ func (g *Game) perform(a Action) {
 		g.continueAsk(a.Ask)
 	case ActStealCents:
 		n := min(a.Amount, g.Players[a.From].Cents)
+		if a.Penalty && n > 0 {
+			// Shadow: the dead player loses the ¢ and Shadow's player
+			// gains them, before the rest of the penalty (Q-74).
+			g.Players[a.From].Cents -= n
+			g.emit(Event{Kind: EvLostCents, Player: a.From, Amount: n})
+			g.Queue = append([]Action{{Kind: ActGainCents, Player: a.Player, Amount: n}}, g.Queue...)
+			return
+		}
 		g.Players[a.From].Cents -= n
 		g.Players[a.Player].Cents += n
 		g.emit(Event{Kind: EvStole, Player: a.Player, Amount: n, Text: strconv.Itoa(int(a.From))})

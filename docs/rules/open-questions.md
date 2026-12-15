@@ -1018,6 +1018,7 @@ On 2026-10-09 the owner parked every open decision for later.
 4. Options: (a) follow Yuggy; (b) keep it.
 5. Status: **Resolved** (owner, 2026-12-15): (a), follow Yuggy.
 6. Basis: **Official** (Yuggy).
+7. Fixed in 3.11: test shadow/counterfeit-penny-adds-to-the-penalty-cent.
 
 ### Q-75 Finger! chooses as it goes on the stack
 
@@ -1322,7 +1323,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 94 | 2023-06 | Epic Fetus | — | Not in the game |
 | 95 | 2023-07 | Laser Eye!, Soul of Pride | Looting 3 at once triggers Laser Eye! once | Holds; test (loot 1 only) |
 | 96 | 2023-07 | Deaths | Players dying at once pay penalties in turn order from the active player | Holds (R-MECH-27) |
-| 97 | 2023-07 | Shadow, Counterfeit Penny | Shadow gains the ¢, so Counterfeit Penny adds 1 | **Resolved** (Q-74); fix in 3.11 |
+| 97 | 2023-07 | Shadow, Counterfeit Penny | Shadow gains the ¢, so Counterfeit Penny adds 1 | **Fixed** (Q-74); test shadow/counterfeit-penny-adds-to-the-penalty-cent |
 | 98 | 2023-08 | Blastocyst | Slots refill after the monster has finished dying | Holds (R-SHOP-07) |
 | 99 | 2023-08 | Attack | It ends at a death, or at 0 HP before the next roll | Holds (R-ATK-14) |
 | 100 | 2023-08 | A Lucky Penny!, Blank Card | Doubling rewards twice gives four times | **Resolved** (Q-63); fix in 3.11 |

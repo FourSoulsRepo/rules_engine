@@ -1,0 +1,11 @@
+{
+  "title": "Cain has Shadow and Counterfeit Penny; Isaac (3¢) kills himself with XIII. Death: does Cain gain the penalty's 1¢ plus 1¢?",
+  "source": ["card shadow", "card counterfeit_penny", "card xiii_death", "S-DCR #97", "Q-74"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["breakfast"], "hand": ["xiii_death"], "cents": 3}, {"character": "cain", "items": ["shadow", "counterfeit_penny"]}],
+    "active": 0
+  },
+  "action": {"player": 0, "kind": "play", "card": "xiii_death", "choices": ["player 1 (isaac)", "breakfast"]},
+  "expect": {"allowed": true, "after": [{"player": 0, "cents": 2}, {"player": 1, "cents": 2}]}
+}

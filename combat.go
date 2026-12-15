@@ -1130,10 +1130,12 @@ func (g *Game) shadowOf(p PlayerID) PlayerID {
 	return NoPlayer
 }
 
-// penaltyCents is the penalty's 1¢: lost, or gained by a Shadow.
+// penaltyCents is the penalty's 1¢: lost, or gained by a Shadow. The
+// Shadow's player gains it, so "gain ¢" replacements apply (S-DCR #97,
+// Q-74).
 func (g *Game) penaltyCents(p PlayerID) Action {
 	if s := g.shadowOf(p); s != NoPlayer && !g.protectedFromLoss(p) {
-		return Action{Kind: ActStealCents, Player: s, From: p, Amount: 1}
+		return Action{Kind: ActStealCents, Player: s, From: p, Amount: 1, Penalty: true}
 	}
 	return Action{Kind: ActLoseCents, Player: p, Amount: 1, Penalty: true}
 }
