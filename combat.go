@@ -818,6 +818,11 @@ func (g *Game) shield(t Target, n int) int {
 			prevented = max(n-s.Cap, 0)
 		case s.Amount > 0:
 			prevented = min(n, s.Amount)
+			if s.Pool && s.Amount > prevented {
+				// The rest waits for the next hit (Q-58).
+				s.Amount -= prevented
+				g.Shields = slices.Insert(g.Shields, i, s)
+			}
 		}
 		g.emit(Event{Kind: EvPrevented, Player: t.Player, Object: t.Object, Amount: prevented, Source: s.Source})
 		return n - prevented

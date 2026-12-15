@@ -20,7 +20,7 @@ var guppysPaw = engine.CardDef{
 			Targets: []engine.TargetSpec{engine.Choose(engine.TargetPlayer)},
 			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
 				if c.G.PayHP(c.Controller, 1) {
-					c.Do(engine.PreventDamage(2, 0))
+					c.Do(engine.PreventInstance(2, 0))
 				}
 			})},
 		},

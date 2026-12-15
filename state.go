@@ -193,6 +193,10 @@ type Shield struct {
 	Amount int    `json:"amount,omitempty"`
 	// Cap > 0 reduces the next instance to at most Cap instead.
 	Cap int `json:"cap,omitempty"`
+	// Pool: Amount is "the next N damage", used up over several hits; it
+	// stays till it is used or the turn ends (S-DCR #6, Q-58). Without
+	// it Amount is "the next instance of up to N", one hit.
+	Pool bool `json:"pool,omitempty"`
 	// Source is the object that made the shield (Host Hat reacts).
 	Source ObjectID `json:"source,omitempty"`
 }

@@ -850,6 +850,7 @@ On 2026-10-09 the owner parked every open decision for later.
 4. Options: (a) follow Yuggy for "the next N damage"; (b) keep one hit.
 5. Status: **Resolved** (owner, 2026-12-15): (a), follow Yuggy.
 6. Basis: **Official** (Yuggy).
+7. Fixed in 3.11: test holy_chest/prevents-two-hits-of-1; Guppy's Paw and V. The Hierophant stay one instance.
 
 ### Q-59 Extra turns stack
 
@@ -1094,7 +1095,7 @@ On 2026-10-09 the owner parked every open decision for later.
 | 3 | Copying an item is like getting it new | Copies take abilities but not counters or state (R-MECH-08) | Holds |
 | 4 | You can damage dead players | 0-HP objects take damage that is not marked (R-MECH-16); only untargeted damage, see Q-07 (R-ABIL-35) | Narrowed |
 | 5 | Eden can have Glass Cannon as Eternal | Eden's V2 text gives the chosen item eternal; eternal is not destroyed | Holds |
-| 6 | Steamy Sale only affects shop items | V2 text says "shop items" | Holds (now in text) |
+| 6 | Steamy Sale only affects shop items | V2 text says "shop items" | Holds (now in text); **fixed** (Q-58) |
 | 7 | Items recharge before the loot draw; the draw can be answered | R-TURN-02 to R-TURN-04 | Holds |
 | 8 | "Prevent damage" lasts until end of turn | Prevent is a replacement effect; duration comes from the card text (R-ABIL-27) | Superseded |
 | 9 | Cards can be added to the stack while it resolves | Priority passes after each item (R-STACK-04); no interrupting one item (R-STACK-05) | Holds |

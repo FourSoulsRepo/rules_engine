@@ -14,7 +14,7 @@ var vTheHierophant = engine.CardDef{
 			Kind:    engine.LootAbility,
 			Text:    "Choose a player or monster. Prevent the next instance of up to 2 damage they would take this turn.",
 			Targets: []engine.TargetSpec{engine.Choose(engine.TargetMonsterOrPlayer)},
-			Effects: []engine.Effect{engine.PreventDamage(2, 0)},
+			Effects: []engine.Effect{engine.PreventInstance(2, 0)},
 		},
 	},
 }

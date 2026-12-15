@@ -563,19 +563,27 @@ func (g *Game) IncreaseDamageTaken(p PlayerID, n int, source ObjectID) {
 	g.emit(Event{Kind: EvBoosted, Player: p, Amount: n, Text: StatDamageTaken.String(), Source: source})
 }
 
-type shieldEffect struct{ n, target int }
+type shieldEffect struct {
+	n, target int
+	pool      bool // "the next n damage", over several hits (Q-58)
+}
 
 // PreventNextDamage prevents the next instance of damage the target
 // would take this turn (R-MECH-46).
-func PreventNextDamage(t int) Effect { return shieldEffect{0, t} }
+func PreventNextDamage(t int) Effect { return shieldEffect{target: t} }
 
-// PreventDamage prevents up to n of the next instance of damage the
-// target would take this turn: "Prevent the next 1 damage".
-func PreventDamage(n, t int) Effect { return shieldEffect{n, t} }
+// PreventDamage prevents the next n damage the target would take this
+// turn, over as many hits as it takes: "Prevent the next 2 damage"
+// (S-DCR #6, Q-58).
+func PreventDamage(n, t int) Effect { return shieldEffect{n: n, target: t, pool: true} }
+
+// PreventInstance is "prevent the next instance of up to n damage": one
+// hit, the rest of it is taken (Guppy's Paw, V. The Hierophant).
+func PreventInstance(n, t int) Effect { return shieldEffect{n: n, target: t} }
 
 func (e shieldEffect) apply(c *Ctx) {
 	t := c.target(e.target)
-	s := Shield{Target: Target{Object: t.Object}, Amount: e.n, Source: c.Source}
+	s := Shield{Target: Target{Object: t.Object}, Amount: e.n, Source: c.Source, Pool: e.pool}
 	if t.Kind == TargetPlayer {
 		s.Target = Target{Player: t.Player, IsPlayer: true}
 	}

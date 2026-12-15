@@ -73,7 +73,7 @@ var CloneRules = map[string]string{
 	"PendingTrigger": "Ability Source Controller On EventPlayer EventAmount EventStack " +
 		"EventObject EventSource EventBy RollResult Mode Targets*",
 	"Boost":        "Stat Player Object Amount Source",
-	"Shield":       "Target Amount Cap Source",
+	"Shield":       "Target Amount Cap Pool Source",
 	"Target":       "Object Player IsPlayer",
 	"Lingering":    "Ability Source Controller",
 	"Marker":       "Object Kind From To",
