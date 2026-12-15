@@ -243,6 +243,9 @@ func (g *Game) check(in Intent) error {
 		if g.purchasesLeft() < 1 {
 			return deny("R-SHOP-05", refuseNoPurchases.Msg(), "no purchase left this turn")
 		}
+		if g.Turn.AttackNow && g.canAttack(in.Player) {
+			return deny("R-ATK-03", refuseMustAttack.Msg(), "the additional attack comes at once, before a purchase (Q-62)")
+		}
 	case IntentChoose:
 		if w.Kind != PromptChoose || g.Choice == nil {
 			return refuse("R-PRIO-01", "no choice is asked for")

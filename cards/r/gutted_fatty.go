@@ -20,6 +20,7 @@ var guttedFatty = engine.CardDef{
 		Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
 			c.G.ExpandMonsters(1)
 			c.G.ForceAttacks(1, false)
+			c.G.AttackAtOnce() // no "this turn" (Q-62)
 		})},
 	}},
 }

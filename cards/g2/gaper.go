@@ -19,6 +19,6 @@ var gaper = engine.CardDef{
 		Trigger: engine.Trigger{On: engine.EvDied, Match: func(g *engine.Game, self engine.ObjectID, e engine.Event) bool {
 			return e.Prev == self && g.Object(self).KilledOn == 6
 		}},
-		Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) { c.G.ForceAttacks(1, true) })},
+		Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) { c.G.ForceAttacks(1, true); c.G.AttackAtOnce() })},
 	}},
 }

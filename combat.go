@@ -397,6 +397,7 @@ func (g *Game) MonsterATK(id ObjectID) int {
 
 // declareAttack: priority passes before a target is chosen (R-ATK-02).
 func (g *Game) declareAttack(p PlayerID) {
+	g.Turn.AttackNow = false // the attack owed at once is made (Q-62)
 	g.spendAttack()
 	if tax := g.bonus(StatAttackTax, p, 0); tax > 0 {
 		for _, q := range g.turnOrderFrom(p)[1:] {

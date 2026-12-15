@@ -21,6 +21,7 @@ var conquest = engine.CardDef{
 			Trigger: engine.WhenThisDies(),
 			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
 				c.G.ForceAttacks(1, false)
+				c.G.AttackAtOnce() // no "this turn" (Q-62)
 			})},
 		},
 	},

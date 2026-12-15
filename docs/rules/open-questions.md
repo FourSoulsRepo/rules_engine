@@ -898,6 +898,7 @@ On 2026-10-09 the owner parked every open decision for later.
 4. Options: (a) follow Yuggy; (b) keep "this turn" for all.
 5. Status: **Resolved** (owner, 2026-12-15): (a), follow Yuggy.
 6. Basis: **Official** (Yuggy).
+7. Fixed in 3.11: test conquest/no-purchase-before-the-attack; Portal, Envy, Gutted Fatty, Gaper, I Am Error!, Lust For Blood! too.
 
 ### Q-63 Reward doublings stack
 
@@ -1313,7 +1314,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 75 | 2023-02 | Cursed Tumor | Unresolved combat damage is cancelled when either side dies | Holds (R-ATK-15) |
 | 76 | 2023-02 | Eggy, Evis, Teratoma | — | Not a ruling: card texts |
 | 77 | 2023-02 | Player attacks | With several "players can be attacked" effects the newest sets the DC | Holds (R-MECH-06) |
-| 78 | 2023-02 | Conquest | "Must make an additional attack" is at once; "this turn" allows a purchase first | **Resolved** (Q-62); fix in 3.11 |
+| 78 | 2023-02 | Conquest | "Must make an additional attack" is at once; "this turn" allows a purchase first | **Fixed** (Q-62); test conquest/no-purchase-before-the-attack; Portal, Envy, Gutted Fatty, Gaper, I Am Error!, Lust For Blood! too |
 | 79 | 2023-02 | Pestilence | 2 to one target is one hit; 1 and 1 to two targets are two | **Fixed** (Q-69); test pestilence/two-to-one-target-is-one-instance |
 | 80 | 2023-02 | Bloody Penny, Dark Arts | "When a player dies" is before penalties by default | Holds (R-DEATH-13) |
 | 81 | 2023-03 | XIX. The Sun, Blank Card | A copy can't go to the bottom of a deck; it does nothing | Holds in effect: one extra turn either way |

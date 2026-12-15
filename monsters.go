@@ -118,6 +118,10 @@ func (g *Game) ForceAttacks(n int, deck bool) {
 	}
 }
 
+// AttackAtOnce marks the owed attack as due at once: "must make an
+// additional attack" without "this turn" (S-DCR #78, Q-62).
+func (g *Game) AttackAtOnce() { g.Turn.AttackNow = true }
+
 // ForceAttackOn gives the active player one more attack they must make
 // on one of ids ("must make an additional attack on it", "on one of
 // them"; 19.241). The duty names the ids' cards, so a covered card that
