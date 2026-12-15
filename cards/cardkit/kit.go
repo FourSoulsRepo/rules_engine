@@ -699,3 +699,29 @@ var DiscardTarget = engine.EffectFunc(func(c *engine.Ctx) {
 	c.G.DiscardMonster(id)
 	c.G.RefillSlots()
 })
+
+// PassDamage is "damage dealt to this (or this deals) is also dealt to a
+// player": the same damage, combat if it was combat, from the same
+// dealer (S-DCR #145, Q-68). match picks the damage; to names the player.
+// It is two triggers, one for combat damage and one for the rest; only
+// one fires for a hit.
+func PassDamage(text string, match func(g *engine.Game, self engine.ObjectID, e engine.Event) bool, to func(c *engine.Ctx) engine.PlayerID) []engine.Ability {
+	ability := func(combat bool) engine.Ability {
+		return engine.Ability{
+			Kind: engine.Triggered,
+			Text: text,
+			Trigger: engine.Trigger{On: engine.EvDamaged, Match: func(g *engine.Game, self engine.ObjectID, e engine.Event) bool {
+				return match(g, self, e) && (e.Text == "combat") == combat
+			}},
+			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
+				t, by := engine.Target{Player: to(c), IsPlayer: true}, engine.PlayerID(c.EventBy-1)
+				if combat {
+					c.G.DealCombatDamageTo(t, c.EventAmount, by, c.Source)
+				} else {
+					c.G.DealDamageTo(t, c.EventAmount, by, c.Source)
+				}
+			})},
+		}
+	}
+	return []engine.Ability{ability(true), ability(false)}
+}

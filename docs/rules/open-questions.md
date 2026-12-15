@@ -963,6 +963,7 @@ On 2026-10-09 the owner parked every open decision for later.
 4. Options: (a) follow Yuggy; (b) keep it.
 5. Status: **Resolved** (owner, 2026-12-15): (a), follow Yuggy.
 6. Basis: **Official** (Yuggy).
+7. Fixed in 3.11: test interactions/dople-callus-passed-combat-damage; Evil Twin and Rage Creep too.
 
 ### Q-69 Divided damage: one instance per target
 
@@ -1375,7 +1376,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 142 | 2024-06 | The Real Left Hand, Golden Trinket | A copied ability can only be changed on its own card | Not in the game |
 | 143 | 2024-06 | Half rewards | A "roll: gain X¢" reward: roll, then halve | Not in the game |
 | 144 | 2024-06 | Gish | — | Not in the game |
-| 145 | 2024-06 | Dople | Damage passed on stays combat damage, from the same dealer | **Resolved** (Q-68); fix in 3.11 |
+| 145 | 2024-06 | Dople | Damage passed on stays combat damage, from the same dealer | **Fixed** (Q-68); test interactions/dople-callus-passed-combat-damage; Evil Twin and Rage Creep too |
 | 146 | 2024-07 | Reward doubling | Doublings add up | **Fixed** (Q-63); test a_lucky_penny/two-double-rewards-twice |
 | 147 | 2024-07 | The Monster | — | Not in the game |
 | 148 | 2024-07 | Cambion Conception | As row 72 | **Fixed** (Q-70); test dople/overdamage-is-passed-whole |

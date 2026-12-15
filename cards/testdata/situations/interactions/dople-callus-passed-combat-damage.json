@@ -1,0 +1,14 @@
+{
+  "title": "Isaac hits Dople with a 6; Cain, to his right, has Callus: is the 1 damage passed to Cain combat damage, so Callus does not stop it?",
+  "source": ["card dople", "card callus", "S-DCR #145", "Q-68", "R-ATK-12"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain", "items": ["callus"]}],
+    "active": 0,
+    "monsters": ["dople", "fly"],
+    "decks": {"monster": ["pooter"]},
+    "rolls": [6, 6]
+  },
+  "steps": [{"player": 0, "kind": "attack", "choices": ["dople", "callus"]}],
+  "expect": {"allowed": true, "monsters": [{"card": "dople", "dead": true}], "after": [{"player": 1, "dead": true}]}
+}

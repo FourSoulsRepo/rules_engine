@@ -427,6 +427,16 @@ func (g *Game) DealDamageTo(t Target, n int, controller PlayerID, source ObjectI
 	g.push(StackItem{Kind: StackDamage, Controller: controller, Source: source, Amount: n, Label: eventDamage.Msg(), Target: t})
 }
 
+// DealCombatDamageTo is DealDamageTo for combat damage passed on from
+// combat damage: "damage dealt to this is also dealt to …" keeps it
+// combat damage (S-DCR #145, Q-68).
+func (g *Game) DealCombatDamageTo(t Target, n int, controller PlayerID, source ObjectID) {
+	if n <= 0 {
+		return
+	}
+	g.push(StackItem{Kind: StackDamage, Controller: controller, Source: source, Amount: n, Label: eventDamage.Msg(), Target: t, Attack: true})
+}
+
 // PayHP makes p pay n HP (R-MECH-44): it is lost, not damage. It
 // reports whether p could pay.
 func (g *Game) PayHP(p PlayerID, n int) bool {
