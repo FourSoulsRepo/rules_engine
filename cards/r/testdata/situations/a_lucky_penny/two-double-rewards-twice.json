@@ -1,6 +1,6 @@
 {
-  "title": "Isaac plays two A Lucky Penny!, then kills the Fly: are its rewards doubled once, not twice?",
-  "source": ["card a_lucky_penny", "card fly", "R-ABIL-36", "Q-09", "R-ATK-12", "R-CARD-13"],
+  "title": "Isaac plays two A Lucky Penny!, then kills the Fly: are its rewards doubled twice, so its 1¢ becomes 4¢?",
+  "source": ["card a_lucky_penny", "card fly", "S-DCR #100", "S-DCR #146", "Q-63", "R-ATK-12", "R-CARD-13"],
   "sets": ["b2", "r"],
   "setup": {
     "players": [{"character": "isaac", "hand": ["a_lucky_penny", "a_lucky_penny"]}, {"character": "cain"}],
@@ -14,7 +14,7 @@
     {"player": 0, "kind": "play", "card": "a_lucky_penny",
      "expect": {"allowed": true, "loot_plays": 0, "discards": {"loot": ["a_lucky_penny", "a_lucky_penny"]}, "after": [{"player": 0, "cents": 2, "hand": 0}]}},
     {"player": 0, "kind": "attack", "choices": ["fly"],
-     "expect": {"allowed": true, "monsters": [{"card": "fly", "dead": true}], "after": [{"player": 0, "cents": 4}]}}
+     "expect": {"allowed": true, "monsters": [{"card": "fly", "dead": true}], "after": [{"player": 0, "cents": 6}]}}
   ],
   "expect": {"allowed": true}
 }

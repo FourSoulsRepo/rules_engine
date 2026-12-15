@@ -899,10 +899,12 @@ func (g *Game) rewardsStep(holding ObjectID) {
 		return
 	}
 	active := g.receiver(holding)
-	times := 1
-	if g.Object(holding).DoubleRewards || g.bonus(StatDoubleRewards, NoPlayer, 0) > 0 {
-		times = 2 // e.g. Dinga; doubled once however many apply (R-ABIL-36)
+	// Each doubling doubles again: two make ×4 (S-DCR #146, Q-63).
+	doublings := g.bonus(StatDoubleRewards, NoPlayer, 0)
+	if g.Object(holding).DoubleRewards {
+		doublings++ // Dinga
 	}
+	times := 1 << min(max(doublings, 0), 8)
 	// A roll reward waits for its throw on the stack. The steps after the
 	// rewards wait under it, so no refill runs before the roll (19.104).
 	rolls := false

@@ -906,6 +906,7 @@ On 2026-10-09 the owner parked every open decision for later.
 4. Options: (a) follow Yuggy; (b) keep once.
 5. Status: **Resolved** (owner, 2026-12-15): (a), follow Yuggy.
 6. Basis: **Official** (Yuggy).
+7. Fixed in 3.11: test a_lucky_penny/two-double-rewards-twice.
 
 ### Q-64 Ambush!: earlier deck attacks count
 
@@ -1326,7 +1327,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 97 | 2023-07 | Shadow, Counterfeit Penny | Shadow gains the ¢, so Counterfeit Penny adds 1 | **Fixed** (Q-74); test shadow/counterfeit-penny-adds-to-the-penalty-cent |
 | 98 | 2023-08 | Blastocyst | Slots refill after the monster has finished dying | Holds (R-SHOP-07) |
 | 99 | 2023-08 | Attack | It ends at a death, or at 0 HP before the next roll | Holds (R-ATK-14) |
-| 100 | 2023-08 | A Lucky Penny!, Blank Card | Doubling rewards twice gives four times | **Resolved** (Q-63); fix in 3.11 |
+| 100 | 2023-08 | A Lucky Penny!, Blank Card | Doubling rewards twice gives four times | **Fixed** (Q-63); test a_lucky_penny/two-double-rewards-twice |
 | 101 | 2023-08 | Two of Clubs | Stacking is up to the table; Ed says no | Holds (Q-09) |
 | 102 | 2023-08 | Cursed Chest, Soul of Pride | A searched Guppy item counts as gaining a treasure | Holds; test |
 | 103 | 2023-08 | Loot play | The turn's loot play lasts till the turn ends | Holds (R-TURN-05) |
@@ -1372,7 +1373,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 143 | 2024-06 | Half rewards | A "roll: gain X¢" reward: roll, then halve | Not in the game |
 | 144 | 2024-06 | Gish | — | Not in the game |
 | 145 | 2024-06 | Dople | Damage passed on stays combat damage, from the same dealer | **Resolved** (Q-68); fix in 3.11 |
-| 146 | 2024-07 | Reward doubling | Doublings add up | **Resolved** (Q-63); fix in 3.11 |
+| 146 | 2024-07 | Reward doubling | Doublings add up | **Fixed** (Q-63); test a_lucky_penny/two-double-rewards-twice |
 | 147 | 2024-07 | The Monster | — | Not in the game |
 | 148 | 2024-07 | Cambion Conception | As row 72 | **Resolved** (Q-70); fix in 3.11 |
 | 149 | 2024-07 | Haunted!, Steven | Skipped turns stack; extra turns stack too | Skips hold; extra turns **Fixed** (Q-59); test xix_the_sun/two-suns-two-extra-turns |
