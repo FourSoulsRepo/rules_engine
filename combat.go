@@ -135,7 +135,9 @@ func (g *Game) PlaceFromOutside(card CardRef, i int) ObjectID {
 // (R-ABIL-18). A card that lost all abilities lost Eternal too (Q-23).
 func (g *Game) Eternal(id ObjectID) bool {
 	o := g.Object(id)
-	kept := !o.NoAbilities && ((g.def(id).Eternal && !o.LostEternal) || o.Eternal)
+	// Eternal from an effect (Eden, a starting item) is the object's own:
+	// a copy loses it while it copies (R-MECH-08, S-DCR #34, Q-77).
+	kept := !o.NoAbilities && ((g.def(id).Eternal && !o.LostEternal) || (o.Eternal && o.CopyOf == ""))
 	return kept || g.boosted(StatEternal, id)
 }
 

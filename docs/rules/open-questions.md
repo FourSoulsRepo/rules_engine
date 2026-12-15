@@ -1058,6 +1058,7 @@ On 2026-10-09 the owner parked every open decision for later.
 4. Options: (a) follow Yuggy; (b) keep it.
 5. Status: **Resolved** (owner, 2026-12-15): (a), follow Yuggy.
 6. Basis: **Official** (Yuggy).
+7. Fixed in 3.11: test interactions/eden-modeling-clay-copy-loses-eternal; Diplopia and Undefined copies too, while they last.
 
 ### Q-78 An event goes to discard at once
 
@@ -1157,7 +1158,7 @@ Requiem searched 2026-10-19 (14.2): 96 of his posts and tweets name a Requiem ca
 | 31 | Krampus, a forced deck attack | The active player picks which forced attack to make (R-ATK-03) | Four Souls+; test |
 | 32 | Cursed Eye, Bomb | A bomb in response to the attack roll ends combat before Cursed Eye triggers | Four Souls+; test |
 | 33 | Headless Horseman | Prevent death is not healing: it stays at 0 HP, then its heal of 2 gives 2 HP (owner, 2026-11-01); the attack goes on | Four Souls+; test |
-| 34 | Hourglass and circled numbers | A circled number triggers on any roll that resolves as it | Four Souls+ (R-DICE-06) |
+| 34 | Hourglass and circled numbers | A circled number triggers on any roll that resolves as it | Four Souls+ (R-DICE-06); **fixed** (Q-77) |
 | 35 | Abaddon | Printed +3 ATK; the site text lacks the number (fixed by an override) | Four Souls+ |
 | 36 | Experimental Treatment, Pandora's Box | An item that becomes a soul keeps its abilities | Requiem (R-CARD-38) |
 | 37 | Experimental Treatment, Butter Bean | "Destroy this:" is a cost: a cancelled use still destroys it | Requiem |

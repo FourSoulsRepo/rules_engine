@@ -1,0 +1,17 @@
+{
+  "title": "Eden's eternal Modeling Clay copies Cain's Breakfast; then Eden kills herself with XIII. Death: is the copy no longer eternal, so the penalty destroys it?",
+  "source": ["card eden", "card modeling_clay", "card xiii_death", "S-DCR #34", "Q-77", "R-MECH-08", "R-DEATH-14"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [
+      {"character": "eden", "items": ["modeling_clay"], "eternal": ["modeling_clay"], "hand": ["xiii_death"]},
+      {"character": "cain", "items": ["breakfast"]}
+    ],
+    "active": 0
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "modeling_clay", "choices": ["breakfast"]},
+    {"player": 0, "kind": "play", "card": "xiii_death", "choices": ["player 1 (eden)", "modeling_clay"]}
+  ],
+  "expect": {"allowed": true, "events": [{"kind": "died", "player": 0}], "discards": {"treasure": ["modeling_clay"]}}
+}
