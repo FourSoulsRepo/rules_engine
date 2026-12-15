@@ -1,0 +1,20 @@
+{
+  "title": "Lust for Blood! refills the Fly's slot: may Isaac choose himself, and must he then attack himself (DC 4) until two 4s kill him, ending his turn?",
+  "source": ["card lust_for_blood", "S-DCR #111", "Q-73", "R-ATK-20", "R-ATK-12", "R-DEATH-16"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "decks": {"monster": ["lust_for_blood", "clotty"]},
+    "rolls": [6, 4, 4]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["fly", "player 1 (isaac)"],
+     "expect": {"allowed": true, "monsters": [{"slot": 1, "card": "clotty"}]}},
+    {"player": 0, "kind": "attack", "expect": {"allowed": true, "prompt": {"player": 0, "options": ["player 1 (isaac)"]}}},
+    {"kind": "choose", "choices": ["player 1 (isaac)"],
+     "expect": {"allowed": true, "active": 1, "events": [{"kind": "died", "player": 0}]}}
+  ],
+  "expect": {"allowed": true, "resolved_rolls": [6, 4, 4]}
+}

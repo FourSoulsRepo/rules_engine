@@ -97,6 +97,13 @@ func othersInOrder(c *engine.Ctx) []engine.PlayerID {
 	return out
 }
 
+// youThenOthers is the controller, then each other player in turn
+// order: "choose a player" may name yourself (Lust for Blood!: S-DCR #111,
+// Q-73).
+func youThenOthers(c *engine.Ctx) []engine.PlayerID {
+	return append([]engine.PlayerID{c.Controller}, othersInOrder(c)...)
+}
+
 // eachOtherMay asks each other player, in turn order, a yes-or-no
 // question; do gets the players who said yes ("each other player may
 // choose to loot 1").

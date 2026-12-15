@@ -1014,6 +1014,7 @@ On 2026-10-09 the owner parked every open decision for later.
 4. Options: (a) follow Yuggy; (b) keep it.
 5. Status: **Resolved** (owner, 2026-12-15): (a), follow Yuggy.
 6. Basis: **Official** (Yuggy).
+7. Fixed in 3.11: test lust_for_blood/may-choose-yourself.
 
 ### Q-74 Shadow gains the penalty ¢
 
@@ -1342,7 +1343,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 108 | 2023-09 | Pandora's Box, Modeling Clay | A box that became a soul keeps its abilities | Holds (R-CARD-38) |
 | 109 | 2023-09 | Stony | A covered monster doesn't see the death of the one above | Holds (R-ZONE-11); card not in the game |
 | 110 | 2023-09 | Mom's Eye Shadow, Monster Manual | Eye Shadow can't pick a monster the attacker can't attack | **Resolved** (Q-76); fix in 3.11 |
-| 111 | 2023-09 | Lust For Blood! | The active player may choose themselves | **Resolved** (Q-73); fix in 3.11 |
+| 111 | 2023-09 | Lust For Blood! | The active player may choose themselves | **Fixed** (Q-73); test lust_for_blood/may-choose-yourself |
 | 112 | 2023-09 | Boss Rush!, Delirium, Dogma | Only monsters with a soul are bosses | Holds (Boss Rush! checks the soul) |
 | 113 | 2023-09 | Events | Covering removes an event's abilities; uncovered, they trigger again | Superseded by row 154 |
 | 114 | 2023-10 | Ambush! | Two deck attacks in total this turn; earlier ones count | **Fixed** (Q-64); test ambush/must-attack-the-deck-once-more |

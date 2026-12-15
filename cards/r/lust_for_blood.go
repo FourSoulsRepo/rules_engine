@@ -22,7 +22,7 @@ var lustForBlood = engine.CardDef{
 			Text:    "Choose a player. You must make an additional attack against them. They have 4+ DC for the attack. When that player dies this turn, they give the active player the item they would destroy for the death penalty.",
 			Trigger: engine.WhenThisEntersPlay(),
 			Effects: []engine.Effect{engine.Ask(func(c *engine.Ctx, a []int) {
-				others := othersInOrder(c)
+				others := youThenOthers(c)
 				if a[0] < 0 || a[0] >= len(others) {
 					return
 				}
@@ -31,7 +31,7 @@ var lustForBlood = engine.CardDef{
 				c.G.ForceAttackOn(c.G.Players[p].Character) // "an additional attack against them" (19.241)
 				c.G.GivePenaltyItem(p, c.G.Turn.Active, c.Source)
 			}, engine.Question{Text: lustForBloodWhichPlayerMust, Options: func(c *engine.Ctx, _ []int) []engine.Msg {
-				return playerLabels(c.G, othersInOrder(c))
+				return playerLabels(c.G, youThenOthers(c))
 			}})},
 		},
 	},

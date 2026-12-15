@@ -214,13 +214,18 @@ func (g *Game) PlayerAttackDC(p PlayerID) (int, bool) {
 // playerAttackDCPart is the effect PlayerAttackDC uses, with its source,
 // so the view shows the one that counts (ADR 037).
 func (g *Game) playerAttackDCPart(p PlayerID) (Part, bool) {
-	if p == g.Turn.Active || g.Players[p].Dead {
+	if g.Players[p].Dead {
 		return Part{}, false
 	}
 	for i := len(g.Boosts) - 1; i >= 0; i-- {
 		if b := g.Boosts[i]; b.Stat == StatPlayerAttackDC && b.Object == 0 && b.Player == p {
-			return Part{Stat: StatPlayerAttackDC, Source: b.Source, Amount: b.Amount, Lasts: LastsTurn}, true // an effect of this turn is the newest
+			// An effect of this turn is the newest. It may name the active
+			// player: Lust for Blood! on yourself (S-DCR #111, Q-73).
+			return Part{Stat: StatPlayerAttackDC, Source: b.Source, Amount: b.Amount, Lasts: LastsTurn}, true
 		}
+	}
+	if p == g.Turn.Active {
+		return Part{}, false // "attack other players" (statics)
 	}
 	pt, newest := Part{Stat: StatPlayerAttackDC}, ObjectID(-1)
 	for _, id := range g.inPlay() {
@@ -479,6 +484,12 @@ func (g *Game) attackTargets() []ObjectID {
 		if _, ok := g.PlayerAttackDC(p); ok {
 			out = append(out, g.Players[p].Character)
 		}
+	}
+	// The active player attacks themselves only when a duty names them:
+	// Lust for Blood! may choose yourself (S-DCR #111, Q-73).
+	me := g.Players[g.Turn.Active].Character
+	if _, ok := g.PlayerAttackDC(g.Turn.Active); ok && slices.Contains(g.Turn.MustAttackOneOfCards, g.Object(me).Card) {
+		out = append(out, me)
 	}
 	return out
 }
