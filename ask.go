@@ -90,6 +90,9 @@ type Asking struct {
 	EventBy int `json:"event_by,omitempty"`
 	// Noted come from the stack item (Ability.Note, Q-67).
 	Noted []int `json:"noted,omitempty"`
+	// Pushing is the trigger waiting to go on the stack with these
+	// answers as its targets (Ability.ChooseOnStack, Q-75).
+	Pushing *StackItem `json:"pushing,omitempty"`
 }
 
 func (e askEffect) apply(c *Ctx) {
@@ -174,6 +177,15 @@ func (g *Game) continueAsk(a *Asking) {
 			ch.Look = g.deckLook([]ObjectID{ch.Subject})
 		}
 		g.ask(ch, opts)
+		return
+	}
+	if a.Pushing != nil {
+		// The answers are the trigger's targets; now it goes on the
+		// stack (Q-75).
+		it := *a.Pushing
+		delete(g.asks, a.Key)
+		it.Targets = g.ability(it.Ability).ChooseOnStack(c, a.Answers)
+		g.push(it)
 		return
 	}
 	// What the effect queues goes before the rest of the queue.
@@ -354,4 +366,22 @@ func orderLeft(all []ObjectID, answers []int) ([]ObjectID, bool) {
 		left = append(left[:i:i], left[i+1:]...)
 	}
 	return left, false
+}
+
+// askOnPush asks e's questions for the trigger it before it goes on the
+// stack (Ability.ChooseOnStack, Q-75).
+func (g *Game) askOnPush(e askEffect, it StackItem) {
+	it.Chose = true
+	a := &Asking{
+		Ability: it.Ability, Controller: it.Controller, Source: it.Source,
+		EventPlayer: it.EventPlayer, EventAmount: it.EventAmount, EventStack: it.EventStack, EventObject: it.EventObject, EventSource: it.EventSource, EventBy: it.EventBy,
+		Pushing: &it,
+	}
+	g.AskSeq++
+	a.Key = g.AskSeq
+	if g.asks == nil {
+		g.asks = map[int]askEffect{}
+	}
+	g.asks[a.Key] = e
+	g.enqueue(Action{Kind: ActAsk, Player: it.Controller, Ask: a})
 }

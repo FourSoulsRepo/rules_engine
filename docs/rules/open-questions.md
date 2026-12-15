@@ -1044,6 +1044,7 @@ On 2026-10-09 the owner parked every open decision for later.
 4. Options: (a) follow Yuggy; (b) keep it.
 5. Status: **Resolved** (owner, 2026-12-15): (a), follow Yuggy.
 6. Basis: **Official** (Yuggy).
+7. Fixed in 3.11: Go test cards/b2/finger_test.go TestFingerChoosesAsItGoesOnTheStack; Ability.ChooseOnStack lets other triggers do the same.
 
 ### Q-76 Monster Manual comes before other forced attacks
 
@@ -1413,7 +1414,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 167 | 2025-03 | Contract From Below, Bag Lunch | A destroy cost counts as paid even if the item survives | Holds |
 | 168 | 2025-04 | Red Candle, Dead Weight | Its created trigger belongs to Red Candle | Likely holds; test in 3.11 |
 | 169 | 2025-04 | Punching Bag, Red Key | Put in a room slot, it is no item: it can't be attacked | Not checked; test in 3.11 |
-| 170 | 2025-04 | Finger!, XV. The Devil | Finger! chooses on the stack; The Devil chooses on resolution | **Resolved** (Q-75); fix in 3.11 |
+| 170 | 2025-04 | Finger!, XV. The Devil | Finger! chooses on the stack; The Devil chooses on resolution | **Fixed** (Q-75); Go test cards/b2/finger_test.go TestFingerChoosesAsItGoesOnTheStack; Ability.ChooseOnStack lets other triggers do the same |
 | 171 | 2025-05 | Conjoined D6 | Rolls over 6 are 6 | Holds (R-DICE-01); card not in the game |
 | 172 | 2025-06 | Abyss, Bag Lunch | A replaced destruction fails "if you do" | Holds; test |
 | 173 | 2025-06 | — | Gaining 0 is not gaining | Holds for Counterfeit Penny |

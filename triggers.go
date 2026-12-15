@@ -321,6 +321,12 @@ func (g *Game) nextTriggerGroup() []int {
 func (g *Game) pushTrigger(i int) {
 	t := g.PendingTriggers[i]
 	g.PendingTriggers = append(g.PendingTriggers[:i:i], g.PendingTriggers[i+1:]...)
+	if ab := g.ability(t.Ability); ab.ChooseOnStack != nil && len(ab.Effects) > 0 {
+		if e, ok := ab.Effects[0].(askEffect); ok {
+			g.askOnPush(e, triggerItem(t)) // targets first (R-ABIL-05, Q-75)
+			return
+		}
+	}
 	g.push(triggerItem(t))
 }
 

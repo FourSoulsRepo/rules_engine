@@ -151,6 +151,10 @@ func (a *Asking) clone() Asking {
 	c.Noted = slices.Clone(a.Noted)
 	c.Answers = slices.Clone(a.Answers)
 	c.Order = slices.Clone(a.Order)
+	if a.Pushing != nil {
+		p := a.Pushing.clone()
+		c.Pushing = &p
+	}
 	return c
 }
 

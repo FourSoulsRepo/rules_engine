@@ -25,7 +25,10 @@ type StackItem struct {
 	Source     ObjectID  `json:"source"` // the card or object it comes from
 	// Noted are the values its ability counts, read as it went on the
 	// stack (Ability.Note, Q-67).
-	Noted  []int   `json:"noted,omitempty"`
+	Noted []int `json:"noted,omitempty"`
+	// Chose: its targets were chosen as it went on the stack
+	// (Ability.ChooseOnStack, Q-75).
+	Chose  bool    `json:"chose,omitempty"`
 	Card   CardRef `json:"card,omitempty"` // for display
 	Roll   int     `json:"roll,omitempty"` // current result of a roll
 	Amount int     `json:"amount,omitempty"`

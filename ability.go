@@ -24,8 +24,13 @@ type Ability struct {
 	// Note reads the values the ability counts ("equal to the number
 	// of …") as it goes on the stack; the effects find them in Ctx.Noted
 	// (S-DCR #65, #155; Q-67).
-	Note    func(c *Ctx) []int
-	Trigger Trigger
+	Note func(c *Ctx) []int
+	// ChooseOnStack: the first effect is an Ask asked as the trigger goes
+	// on the stack, not on resolution; its answers become the item's
+	// targets, so the other players may respond to them (R-ABIL-05,
+	// S-DCR #170, Q-75). On resolution that Ask is skipped.
+	ChooseOnStack func(c *Ctx, answers []int) []Chosen
+	Trigger       Trigger
 	// Modes are "choose one-" options, picked on activation before the
 	// targets (R-ABIL-04). An ability with modes uses the targets and
 	// effects of the chosen mode instead of its own.

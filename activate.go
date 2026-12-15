@@ -391,6 +391,9 @@ func (g *Game) resolveAbility(it StackItem) {
 		}
 	}
 	for i, e := range effects {
+		if it.Chose && i == 0 {
+			continue // asked as it went on the stack (Q-75)
+		}
 		_, direct := e.(askEffect)
 		e.apply(&Ctx{
 			G: g, Controller: it.Controller, Source: it.Source, Targets: it.Targets, Noted: it.Noted,

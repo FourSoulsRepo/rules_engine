@@ -24,7 +24,10 @@ var finger = engine.CardDef{
 			Text:    "Each time a player rolls a 2, you may swap a non-eternal item you control with a non-eternal item they control.",
 			Takes:   engine.TakesEventPlayer,
 			Trigger: engine.OnRollOf(2),
-			Effects: []engine.Effect{engine.Ask(fingerSwap, fingerMine, fingerTheirs)},
+			// The two items are chosen as it goes on the stack, so the
+			// roller may respond to them (S-DCR #170, Q-75).
+			ChooseOnStack: fingerChosen,
+			Effects:       []engine.Effect{engine.Ask(func(*engine.Ctx, []int) {}, fingerMine, fingerTheirs), fingerSwap},
 		},
 	},
 }
@@ -64,11 +67,25 @@ var fingerTheirs = engine.Question{Text: fingerForWhichOf, Options: func(c *engi
 	return out
 }}
 
-func fingerSwap(c *engine.Ctx, a []int) {
+// fingerChosen turns the answers into the two items, or none when the
+// player does not swap.
+func fingerChosen(c *engine.Ctx, a []int) []engine.Chosen {
 	if a[1] < 0 {
-		return
+		return nil
 	}
 	mine, theirs := nonEternalItems(c.G, c.Controller)[a[0]], nonEternalItems(c.G, c.EventPlayer)[a[1]]
-	c.G.GainControl(c.EventPlayer, mine)
-	c.G.GainControl(c.Controller, theirs)
+	return []engine.Chosen{
+		{Kind: engine.TargetItem, Player: engine.NoPlayer, Object: mine},
+		{Kind: engine.TargetItem, Player: engine.NoPlayer, Object: theirs},
+	}
 }
+
+// fingerSwap swaps the two chosen items; a gone one made it fizzle
+// (R-ABIL-06).
+var fingerSwap = engine.EffectFunc(func(c *engine.Ctx) {
+	if len(c.Targets) != 2 {
+		return
+	}
+	c.G.GainControl(c.EventPlayer, c.Targets[0].Object)
+	c.G.GainControl(c.Controller, c.Targets[1].Object)
+})
