@@ -200,6 +200,25 @@ type PendingTrigger struct {
 	Targets    []Chosen `json:"targets,omitempty"`
 }
 
+// TriggerGained fires e for the abilities id gained from card only:
+// Glitch gains them "as" the turn starts or ends, a replacement, so the
+// gained start- or end-of-turn triggers still happen that turn (S-DCR
+// #67, Q-66). Glitch's own abilities are not looked at again.
+func (g *Game) TriggerGained(id ObjectID, card CardRef, e Event) {
+	def, ok := g.cards.find(card)
+	if !ok {
+		return
+	}
+	for i, a := range def.Abilities {
+		if a.Kind == Triggered && a.Trigger.On == e.Kind && a.Trigger.Match != nil && a.Trigger.Match(g, id, e) {
+			g.PendingTriggers = append(g.PendingTriggers, PendingTrigger{
+				Ability: AbilityRef{Card: card, Index: i}, Source: id, Controller: g.abilityController(id),
+				On: e.Kind, EventPlayer: e.Player, EventAmount: e.Amount, EventStack: e.StackID, EventObject: e.Object, EventSource: e.Source, EventBy: e.By,
+			})
+		}
+	}
+}
+
 // collectTriggers finds triggered abilities that match an event. Objects
 // in play are checked, plus the object the event moved away (e.Prev), so
 // "when this is destroyed" still sees itself.

@@ -39,7 +39,15 @@ var glitch = engine.CardDef{
 func gainShopAbilities(till int) engine.Effect {
 	return engine.Ask(func(c *engine.Ctx, a []int) {
 		if items := c.G.ShopItems(); a[0] >= 0 && a[0] < len(items) {
-			c.G.GainAbilities(c.Source, c.G.CardOf(items[a[0]]), till)
+			card := c.G.CardOf(items[a[0]])
+			c.G.GainAbilities(c.Source, card, till)
+			// "As your turn starts/ends" is a replacement: the gained
+			// card's own start or end trigger still happens (Q-66).
+			on := engine.EvStartOfTurn
+			if till == engine.GainTillYourTurn {
+				on = engine.EvEndOfTurn
+			}
+			c.G.TriggerGained(c.Source, card, engine.Event{Kind: on, Player: c.Controller})
 		}
 	}, engine.Question{Text: glitchGainTheAbilities, Options: func(c *engine.Ctx, _ []int) []engine.Msg {
 		return labelsOf(c.G, c.G.ShopItems())

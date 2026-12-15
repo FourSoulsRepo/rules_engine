@@ -1,0 +1,12 @@
+{
+  "title": "The Capricious (0¢) has Glitch; as her turn ends it gains the shop Eden's Blessing: does its end-of-turn trigger give her 6¢ that same turn?",
+  "source": ["card glitch", "card edens_blessing", "S-DCR #67", "Q-66", "R-ABIL-30"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "cain"}, {"character": "the_capricious", "items": ["glitch"]}],
+    "active": 1,
+    "shop": ["edens_blessing", "spoon_bender"]
+  },
+  "steps": [{"player": 1, "kind": "end_turn", "choices": ["edens_blessing"]}],
+  "expect": {"allowed": true, "active": 0, "after": [{"player": 1, "cents": 6}]}
+}

@@ -946,6 +946,7 @@ On 2026-10-09 the owner parked every open decision for later.
 4. Options: (a) follow Yuggy; (b) keep triggers.
 5. Status: **Resolved** (owner, 2026-12-15): (a), follow Yuggy; a test confirms the engine first.
 6. Basis: **Official** (Yuggy).
+7. Fixed in 3.11: test glitch/a-gained-end-trigger-works-that-turn.
 
 ### Q-67 Values fixed when an ability goes on the stack
 
@@ -1184,7 +1185,7 @@ Requiem searched 2026-10-19 (14.2): 96 of his posts and tweets name a Requiem ca
 | 49 | Devil Beggar | Only the active player uses a room's activated abilities | Requiem (R-CARD-36) |
 | 50 | Battle Royale!!!!!, Curse of the Suspicious | The newest attack-a-player ability sets the evasion | Requiem (R-MECH-06) |
 | 51 | Eternal D6, Nightmare Tick | A replacement on a roll applies after "would roll" triggers | Requiem (R-DICE-12) |
-| 52 | Glitch, Magic Skin | Gained abilities keep Glitch eternal; it can still be given away | Requiem (R-ABIL-38) |
+| 52 | Glitch, Magic Skin | Gained abilities keep Glitch eternal; it can still be given away | Requiem (R-ABIL-38); **fixed** (Q-66) |
 | 53 | Glitch, Mama Mega | A gained "Destroy this. If you do" does nothing | Requiem (R-ABIL-38) |
 | 54 | Glitch, Keeper's Sack | Gaining abilities is not gaining the item: no 14¢ | Requiem |
 | 55 | Keeper's Sack, Keeper's Penny | Giving is not gaining: no ¢ when passed on | Requiem (R-MECH-35) |
@@ -1199,7 +1200,7 @@ Requiem searched 2026-10-19 (14.2): 96 of his posts and tweets name a Requiem ca
 | 64 | Anima Sola | It must be recharged before it flips again | Requiem |
 | 65 | The Mirror | A player at 1 HP pays 0 HP and still gets the bonus | Requiem |
 | 66 | MOTHER! | Evasion never goes above 6 | Requiem (R-ATK-18) |
-| 67 | The Fettered (Dead Weight), Resurrected Rag Man | Replacement effects are not triggers; Dead Weight can't cancel them | Requiem |
+| 67 | The Fettered (Dead Weight), Resurrected Rag Man | Replacement effects are not triggers; Dead Weight can't cancel them | Requiem; **fixed** (Q-66) |
 | 68 | Friendly Ball | It may hold an Indomitable monster | Requiem |
 | 69 | Halo of Flies | Its 6 also stops damage from a player attacking you | Requiem (R-ATK-24) |
 
@@ -1363,7 +1364,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 119 | 2023-11 | Krampus, Monster Manual | With several forced targets the attacker picks, but Monster Manual wins | **Fixed** (Q-76); tests krampus/monster-manual-comes-first, moms_eye_shadow/no-pick-against-monster-manual; R-ATK-03 updated |
 | 120 | 2023-12 | Friendly Ball, Gurdy (alt art) | A monster under Friendly Ball is not "covered in a slot" | Holds (R-ZONE-13) |
 | 121 | 2024-01 | Black Champions | Static HP changes count for "monsters with 2 or less HP" | Not in the game |
-| 122 | 2024-01 | Glitch, Belly Button | Each copy adds a loot play while it exists | **Resolved** (Q-66); fix in 3.11 |
+| 122 | 2024-01 | Glitch, Belly Button | Each copy adds a loot play while it exists | **Fixed** (Q-66); test glitch/a-gained-end-trigger-works-that-turn |
 | 123 | 2024-01 | Black Champions, Polycephalus | Setting ATK to 1 doesn't remove other bonuses | Not in the game: no card sets ATK |
 | 124 | 2024-02 | Sibling Rivalry | A shared "steal a shop item" reward refills the slot after both steals | Not checked; test in 3.11 |
 | 125 | 2024-02 | Marbles | "Card" may mean out of play; "item" means in play | Holds (R-ZONE-03) |
