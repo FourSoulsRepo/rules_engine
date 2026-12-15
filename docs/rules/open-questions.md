@@ -841,6 +841,218 @@ On 2026-10-09 the owner parked every open decision for later.
    2. Owner: right; all three are on the stack, so it resolves backward.
    3. "Each player rolls" itself stays open here.
 
+### Q-58 Holy Chest: "the next 2 damage" over two hits
+
+1. Question: does Holy Chest's 1-2 result stop two separate 1-damage hits?
+2. Sources: S-DCR row 6 (Yuggy): yes; two hits of 1, or one hit of 2.
+3. The engine now: one shield, used up by the first hit of any size.
+   1. Guppy's Paw and V. The Hierophant say "instance": they are right.
+4. Options: (a) follow Yuggy for "the next N damage"; (b) keep one hit.
+5. Status: **Open**.
+
+### Q-59 Extra turns stack
+
+1. Question: two extra turns in one turn: two turns, or one?
+   1. E.g. two XIX. The Sun played on one turn.
+2. Sources: S-DCR row 149 (Yuggy): extra turns stack, as skipped turns do.
+3. The engine now: one flag; the second Sun adds nothing.
+4. Options: (a) count extra turns; (b) keep one.
+5. Status: **Open**.
+
+### Q-60 "Becomes a soul" is not gaining a soul
+
+1. Question: may a player under Curse of the Soulless keep an item that becomes a soul?
+2. Sources:
+   1. S-DCR row 26 (Yuggy): Lost Soul is gained as an item, then becomes a soul; the curse doesn't stop it.
+   2. S-YUG row 58: becoming The Lost is not gaining a soul.
+3. The engine now: such an item stays an item.
+   1. Lost Soul, The Bone, Cursed Soul, Ultra Flesh Kid.
+   2. Cards that say "Gain it" (Holy Chest, Pandora's Box) are gaining.
+4. Options: (a) follow Yuggy; (b) keep it.
+5. Status: **Open**.
+
+### Q-61 Placebo copies Pandora's Box
+
+1. Question: Placebo copies Pandora's ↷ and rolls a 6: what becomes a soul?
+2. Sources: S-DCR row 27 (Sevenut): the copy's "this" is Placebo, a soul worth 0.
+3. The engine now: it takes a Pandora's Box from the treasure discard, if one is there.
+   1. That box was never used by this player: a bug.
+4. Options: (a) Placebo becomes a soul worth 0; (b) nothing happens.
+5. Status: **Open**; the bug is fixed either way.
+
+### Q-62 "Must make an additional attack" comes at once
+
+1. Question: may the player buy before an attack they "must make"?
+2. Sources: S-DCR row 78 (Yuggy).
+   1. "Must make an additional attack": at once; no purchase first.
+   2. "… this turn": later in the turn is fine.
+3. The engine now: both only block ending the turn.
+   1. At once by the text: Conquest, Envy, Portal, Gaper, I Am Error, Gutted Fatty, Lust For Blood!.
+4. Options: (a) follow Yuggy; (b) keep "this turn" for all.
+5. Status: **Open**.
+
+### Q-63 Reward doublings stack
+
+1. Question: two "rewards are doubled" effects: ×2 or ×4?
+2. Sources: S-DCR rows 100 and 146 (Yuggy): doubled twice, ×4.
+3. The engine now: once (A Lucky Penny! test, by analogy with Q-09).
+   1. Two of Clubs stays as Q-09: Ed's own ruling.
+4. Options: (a) follow Yuggy; (b) keep once.
+5. Status: **Open**.
+
+### Q-64 Ambush!: earlier deck attacks count
+
+1. Question: must Ambush! bring 2 more deck attacks, or 2 in total this turn?
+2. Sources:
+   1. S-RU row 2: earlier attacks count (Parked 2026-10-09).
+   2. S-DCR row 114 (Yuggy): 2 in total; the attack that revealed it counts.
+3. The engine now: 2 more.
+4. Options: (a) follow Yuggy; (b) keep 2 more.
+5. Status: **Open**.
+
+### Q-65 Devil Deal's errata
+
+1. Question: does the Guppy search wait for the damage?
+2. Sources: S-DCR rows 135 and 164 (Yuggy), on the errata text.
+   1. "Take 2 damage. When you do, search …"
+   2. The search waits for the damage; if all is prevented, no search.
+   3. The Dead Cat can't prevent it.
+3. The engine now: printed text; it searches at once.
+4. Options: (a) use the errata; (b) keep the printed text.
+5. Status: **Open**.
+
+### Q-66 Glitch acts "as" the turn starts and ends
+
+1. Question: may Glitch copy an item's start- or end-of-turn trigger and use it that turn?
+2. Sources: S-DCR rows 52, 55, 67 (Yuggy).
+   1. "As" is a replacement: no stack, before start-of-turn triggers.
+   2. So a copied Goat Head works at the end of the turn: two Goat Heads.
+3. The engine now: two triggers; a copied start or end trigger misses that turn.
+4. Options: (a) follow Yuggy; (b) keep triggers.
+5. Status: **Open**; confirm with a test first.
+
+### Q-67 Values fixed when an ability goes on the stack
+
+1. Question: is "equal to the number of …" read when the ability goes on the stack, or when it resolves?
+2. Sources:
+   1. S-DCR row 65 (Yuggy): counters are counted when it goes on the stack.
+   2. S-DCR row 155 (admins): the same for hand sizes; a copied Justice gives as much again.
+3. The engine now: read on resolution (VIII. Justice and others).
+4. Options: (a) read on the stack; (b) read on resolution.
+5. Status: **Open**; Yuggy's ruling names counters only.
+
+### Q-68 Dople passes combat damage on as combat damage
+
+1. Question: is the damage Dople passes to the right-hand player combat damage?
+2. Sources: S-DCR row 145 (Yuggy): yes, if it was; its dealer is the same.
+3. The engine now: non-combat, dealt by nobody.
+   1. Callus would stop it; "no combat damage on 1s" would not.
+4. Options: (a) follow Yuggy; (b) keep it.
+5. Status: **Open**.
+
+### Q-69 Divided damage: one instance per target
+
+1. Question: Pestilence deals 2 to one target: one hit of 2, or two of 1?
+2. Sources: S-DCR row 79 (Yuggy): one instance per target.
+3. The engine now: two hits of 1.
+4. Options: (a) follow Yuggy; (b) keep it.
+5. Status: **Open**.
+
+### Q-70 Damage beyond HP counts as taken
+
+1. Question: a player at 2 HP takes 6 damage: is that 6 damage taken?
+2. Sources: S-DCR rows 72 and 148 (Yuggy): yes (Cambion Conception gets 6 counters).
+3. The engine now: the amount is cut to 2 before triggers see it.
+4. Options: (a) follow Yuggy; (b) keep it.
+5. Status: **Open**.
+
+### Q-71 Guppy's Hairball and prevented damage
+
+1. Question: does Guppy's Hairball trigger if the damage is prevented anyway?
+2. Sources: S-DCR row 176 (Yuggy): a "would" trigger doesn't happen if the damage is prevented.
+3. The engine now: it triggers when the damage goes on the stack.
+   1. Its shield then stays for a later hit that turn.
+4. Options: (a) follow Yuggy; (b) keep it.
+5. Status: **Open**.
+
+### Q-72 Monstro's Tooth errata: non-eternal
+
+1. Question: may the chosen player destroy an eternal item for Monstro's Tooth?
+2. Sources: S-DCR row 115 (Yuggy): errata, "a non-eternal item".
+   1. Shadow Of War got the same errata; the engine already follows it.
+3. The engine now: eternal items are offered.
+4. Options: (a) use the errata; (b) keep the printed text.
+5. Status: **Open**.
+
+### Q-73 Lust For Blood! may choose yourself
+
+1. Question: may the active player choose themselves for Lust For Blood!?
+2. Sources: S-DCR row 111 (Yuggy): yes.
+3. The engine now: other players only.
+4. Options: (a) follow Yuggy; (b) keep it.
+5. Status: **Open**.
+
+### Q-74 Shadow gains the penalty ¢
+
+1. Question: does Counterfeit Penny add 1¢ to the ¢ Shadow takes?
+2. Sources: S-DCR row 97 (Yuggy): yes, Shadow gains them.
+3. The engine now: a steal, so no.
+4. Options: (a) follow Yuggy; (b) keep it.
+5. Status: **Open**.
+
+### Q-75 Finger! chooses as it goes on the stack
+
+1. Question: when are Finger!'s two items chosen?
+2. Sources:
+   1. S-DCR row 170 (Yuggy): as it goes on the stack; the other player may respond.
+   2. R-ABIL-05: targets after a trigger are chosen then.
+3. The engine now: on resolution.
+   1. Other triggers may ask on resolution too; check them in 3.11.
+4. Options: (a) follow Yuggy; (b) keep it.
+5. Status: **Open**.
+
+### Q-76 Monster Manual comes before other forced attacks
+
+1. Question: Monster Manual and Krampus both force an attack: who decides?
+2. Sources:
+   1. S-DCR rows 119 and 152 (Yuggy): Monster Manual wins.
+   2. S-DCR row 110 (Sevenut): Mom's Eye Shadow can't pick against it.
+   3. R-ATK-03: the attacker picks.
+3. The engine now: the duty set last wins; Eye Shadow ignores it.
+4. Options: (a) follow Yuggy, and update R-ATK-03; (b) keep it.
+5. Status: **Open**.
+
+### Q-77 A copy loses Eden's Eternal
+
+1. Question: Eden's eternal Modeling Clay copies an item: is the copy eternal?
+2. Sources: S-DCR row 34 (Yuggy): no, it loses Eternal.
+3. The engine now: it stays eternal.
+4. Options: (a) follow Yuggy; (b) keep it.
+5. Status: **Open**.
+
+### Q-78 An event goes to discard at once
+
+1. Question: when does an event card leave its slot?
+2. Sources:
+   1. S-DCR row 154 (Yuggy, 2024): as its abilities go on the stack.
+   2. So it can't be covered; Boss Rush! can't cover itself.
+   3. Older rows 83 and 113 said it could be covered first.
+   4. R-CARD-15: after its abilities resolve.
+3. The engine now: as R-CARD-15.
+4. Options: (a) follow Yuggy, and update R-CARD-15; (b) keep it.
+5. Status: **Open**.
+
+### Q-79 Emergency Contact on Ambush! and The Harbingers
+
+1. Question: where does the monster go?
+2. Sources: S-DCR row 174 (Yuggy).
+   1. The Harbingers goes to the bottom of the monster deck.
+   2. An Ambush! monster becomes loot again: the loot discard.
+3. The engine now: The Harbingers as Yuggy; Ambush! to the bottom of the loot deck.
+   1. R-CARD-40 says The Harbingers is never in the monster deck.
+4. Options: (a) follow Yuggy, and update R-CARD-40; (b) keep it.
+5. Status: **Open**.
+
 ## Old rulings re-checked (R-07)
 
 | # | Ruling (Ed's Notes, 2018–2019) | Check against current rules and V2 text | Status |
@@ -979,6 +1191,195 @@ Requiem searched 2026-10-19 (14.2) with the Russian names of the owner's Requiem
 | 18 | Spindown Dice, Bag Lunch | Split answers; the owner follows the Russian print: no steal | Requiem (Q-16) |
 | 20 | Berkano | An eternal item may be chosen; not destroyed, so nobody steals | Requiem (Q-19) |
 | 19 | The Clicker | Damage stays with the player; the new character is not healed | Requiem (Q-18) |
+
+## Card rulings from Discord corrections (S-DCR)
+
+Read 2026-12-15 (3.10): every message of "#правки-дополнения", 2021-05 to 2026-12, with the text of its screenshots.
+Rows follow the digest, oldest first; later rows may replace earlier ones.
+Chat, card texts and links without a ruling are left out; their numbers say "Not a ruling".
+Trust: Yuggy and Sevenut answer most; the admins' own notes are Community.
+Tests come in 3.11, after the owner decides the Q-58 to Q-79 cases.
+
+| # | Date | Cards | Ruling (our words) | Status |
+|---|---|---|---|---|
+| 1 | 2021-10 | Dogma, The Harbingers | A dying monster leaves its slot, so The Harbingers may go into Dogma's own slot | Holds (R-DEATH-04; FreeSlots offers it) |
+| 2 | 2021-11 | Book of Belial | After an action the active player gets priority first | Holds (R-PRIO-02) |
+| 3 | 2021-11 | Tainted Lazarus | Flipping a character doesn't heal; everyone heals at the end of each turn | Not in the game; R-TURN-13 holds |
+| 4 | 2021-11 | Meat!, Synthoil | Static roll changes don't use the stack; they apply as the roll resolves | Holds (R-DICE-06) |
+| 5 | 2021-11 | — | Giving ¢ is not gaining it | Holds (R-MECH-35, R-BARTER-11) |
+| 6 | 2021-12 | Holy Chest | "Prevent the next 2 damage" stops two hits of 1 or one hit of 2 | **Differs**: Q-58 |
+| 7 | 2022-01 | Headless Horseman, Chaos Card | Its first death each turn is prevented; it has 2 HP, +1 DC, -1 ATK till end of turn | Holds; test |
+| 8 | 2022-01 | Sacred Heart, Dry Baby | "When", "at", "each time" are triggers; activated and paid abilities are not | Holds (R-ABIL-13, R-ABIL-30); "if" alone is no replacement (row 176) |
+| 9 | 2022-01 | Hornfel, Callus | Only damage from an attack roll is combat damage; Callus stops Hornfel's 1 damage | Holds; tests |
+| 10 | 2022-01 | Bomb, Isaac | Dead players may be targeted (Sevenut, 2022) | Superseded by S-YUG row 19 (R-ABIL-35, Q-07) |
+| 11 | 2022-01 | Damocles, Steamy Sale! | A bought shop item is not a treasure; the deck top is; Steamy Sale! lowers shop items only | Holds (R-CARD-37); Damocles test |
+| 12 | 2022-01 | Bosses worth 2 | A soul worth 2 is one soul; stolen or destroyed whole | Holds (R-CARD-20) |
+| 13 | 2022-01 | "Water bottle" | A cancel-all card doesn't cancel attack or purchase declarations; it cancels attack rolls | Not in the game |
+| 14 | 2022-01 | ? Card, Magic Skin, Decoy | Copying Magic Skin gains the treasure; "give this away" does nothing for a loot | Likely holds; test in 3.11 |
+| 15 | 2022-01 | Eternal | Keywords like Eternal are abilities | Holds (R-ABIL-38) |
+| 16 | 2022-01 | "Gun that kills the past" | The extra turn goes to its user, then turn order goes on | Not in the game |
+| 17 | 2022-01 | Keeper's Box, Keeper's Sack | Shop items may trigger on entering play | Holds (R-CARD-05); cards not in the game |
+| 18 | 2022-01 | — | — | Not a ruling: its question is lost |
+| 19 | 2022-03 | The Harbingers, Dogma | A discarded Harbingers leaves the game; with none outside, Dogma's trigger does nothing | Holds (R-ZONE-06, R-ZONE-15); see row 174 |
+| 20 | 2022-03 | Pay To Play | Its target is chosen on use; a rerolled target makes it fizzle, the 10¢ are spent | Holds (R-ABIL-04, R-ABIL-06); no fizzle test |
+| 21 | 2022-05 | Pink Knight | Only the active player gains rewards | Holds (R-CARD-13); card not in the game |
+| 22 | 2022-05 | Lodestone | It doesn't change the roll that triggered it | Holds; test (S-YUG row 46) |
+| 23 | 2022-06 | Two of Clubs | It doesn't stack (Ed) | Holds (Q-09, R-ABIL-36) |
+| 24 | 2022-06 | Keeper's Box | Passive abilities don't work in the shop; entering play is the exception | Holds (R-CARD-05) |
+| 25 | 2022-06 | My Little Unicorn | No window between an attack roll and its damage (unsure) | Superseded by row 89 |
+| 26 | 2022-07 | Lost Soul, Curse of the Soulless | Lost Soul is gained as an item, then becomes a soul: the curse doesn't stop it | **Differs**: Q-60 |
+| 27 | 2022-08 | Placebo, Pandora's Box, The Bone | An item that becomes a soul is worth its printed value, else 0 | **Differs**: Q-61 |
+| 28 | 2022-09 | The Mark, Satanic Bible, The Nail | — | Not a ruling: card texts |
+| 29 | 2022-09 | Soul of Pride | One counter per treasure gained, also several at once | Holds; test |
+| 30 | 2022-09 | XIV. Temperance | "Take damage" is not "when you take damage": triggers need damage taken | Holds (R-MECH-51) |
+| 31 | 2022-09 | Daddy Long Legs, Holy Brain | DC changes add up before the cap: +3 then -1 is still 6 | Holds (Evasion sums, then caps); no test |
+| 32 | 2022-09 | Holy Brain, Lodestone | A DC change from a roll counts from the next roll | Holds; tests |
+| 33 | 2022-09 | Boss Rush! | An event enters a slot, resolves, then goes to discard; both bosses may share a slot, in an order the player picks | Holds; tests; see row 154 |
+| 34 | 2022-09 | Modeling Clay, Eden | Eden's eternal Modeling Clay loses Eternal when it copies | **Differs**: Q-77 |
+| 35 | 2022-10 | — | Everything with HP heals to full at the end of every turn | Holds (R-TURN-13) |
+| 36 | 2022-10 | — | — | Not a ruling: card texts |
+| 37 | 2022-10 | Curses | A curse put into discard stays there; only entering play gives it to a player | Holds (R-ABIL-20) |
+| 38 | 2022-10 | Pop Pop | A copied effect gets new targets | Holds (R-MECH-09, R-MECH-11) |
+| 39 | 2022-10 | Greed!, Golden Razor Blade | An event's abilities go on the stack; players may respond | Holds (R-CARD-15) |
+| 40 | 2022-11 | Magic Marker, Seraphim | "Nth" works for any N | Not in the game (Seraphim); Magic Marker limits: Q-14 |
+| 41 | 2022-11 | Damocles, Cursed Chest | Damocles adds only to "gain N treasures", not to a searched item | Holds (it replaces only gaining treasure) |
+| 42 | 2022-11 | Death, purchase | A declared purchase still goes through after death | Superseded by row 138 |
+| 43 | 2022-11 | Death, attack | A declared attack ends at once outside the action phase | Holds (R-DEATH-12) |
+| 44 | 2022-11 | Purchase | A purchase starts only on an empty stack | Holds (R-SHOP-01) |
+| 45 | 2022-11 | Death penalty | Penalties don't use the stack; cancelling after the death doesn't stop them | Holds (R-DEATH-14) |
+| 46 | 2022-11 | Deck attack | A revealed monster's abilities work once it is in the slot | Holds (R-ATK-06) |
+| 47 | 2022-12 | Votes | One vote at a time, in turn order from who starts it | Holds (R-MECH-49) |
+| 48 | 2022-12 | Curse of Blood Lust | "Must attack this turn" still allows a purchase first | Holds; see Q-62 |
+| 49 | 2022-12 | "Each player" | Deaths and damage to all players resolve in turn order | Holds (R-MECH-28) |
+| 50 | 2022-12 | Joker | Targets are chosen as the ability goes on the stack; the chosen player may respond | Holds (R-ABIL-04) |
+| 51 | 2022-12 | — | — | Not a ruling: unclear chat |
+| 52 | 2022-12 | Glitch, Purple Heart | "As each turn starts" comes after recharging, before start-of-turn triggers | **Differs**: Q-66 |
+| 53 | 2022-12 | Curses | Curses are events | Holds (R-CARD-17) |
+| 54 | 2022-12 | "Each player loots" | Each-player effects resolve in turn order | Holds (R-MECH-27); supports Q-57 (b) |
+| 55 | 2022-12 | "As" | "As" is a replacement: no stack, no response | Holds (R-ABIL-30); Glitch: Q-66 |
+| 56 | 2022-12 | Rooms | The room changes after end-of-turn triggers; only a room's trigger gives a response | Holds (R-TURN-12, R-TURN-17) |
+| 57 | 2022-12 | Death | An active player dead before the loot step skips it; triggers already on the stack resolve | Holds (R-DEATH-16); no test |
+| 58 | 2022-12 | Golden Trinket, Guppy | The Guppy keyword is copied too | Likely holds; test in 3.11 |
+| 59 | 2022-12 | Challenges | — | Not a ruling: news |
+| 60 | 2023-01 | "Takes 1 damage" | Untargeted "take damage" has no player as source | Holds (R-MECH-18) |
+| 61 | 2023-01 | Modeling Clay, Birthright, The Dead Cat | Copies and counters are gone once a card is in discard | Holds (R-ZONE-01, R-MECH-12) |
+| 62 | 2023-01 | Levels | Level counters have their own rules | Holds (R-MECH-41) |
+| 63 | 2023-01 | Pink Proglottid | Counters on a player stay when the character changes | Holds (R-MECH-13); card not in the game |
+| 64 | 2023-01 | VIII. Justice | Looting 3 at once is one loot | Holds |
+| 65 | 2023-01 | Counters | A count of counters is read when the ability goes on the stack | **Open**: Q-67 |
+| 66 | 2023-01 | Fire Mind, Game Breaking Bug! | Damage is doubled as it goes on the stack; rerolling Fire Mind after doesn't stop it | Holds; tests (doubling only) |
+| 67 | 2023-01 | Glitch, Goat Head | Glitch can copy Goat Head at both ends of a turn: two uses | **Differs**: Q-66 |
+| 68 | 2023-01 | Magic Skin | A comma means "then", except in an "and" list | Holds (R-MECH-02) |
+| 69 | 2023-01 | Marked | A roll set to 5 once can't be set again after a reroll | Not in the game |
+| 70 | 2023-01 | Punching Bag | Destroyed any way, its reward goes to the active player | Holds (R-MECH-05, S-YUG row 38); test |
+| 71 | 2023-01 | Turdlings | It cancels after the 2nd attack roll of the turn; a new attack on it is allowed | Holds; test (cancel only) |
+| 72 | 2023-01 | Cambion Conception | A player may take more damage than their HP | **Differs**: Q-70 |
+| 73 | 2023-01 | Forever Alone, Cursed Psy Horf | Damage at 0 HP still triggers: an endless loop is legal | Holds (Q-13) |
+| 74 | 2023-02 | Counters | "Counter" means any kind of counter | Holds (R-MECH-12) |
+| 75 | 2023-02 | Cursed Tumor | Unresolved combat damage is cancelled when either side dies | Holds (R-ATK-15) |
+| 76 | 2023-02 | Eggy, Evis, Teratoma | — | Not a ruling: card texts |
+| 77 | 2023-02 | Player attacks | With several "players can be attacked" effects the newest sets the DC | Holds (R-MECH-06) |
+| 78 | 2023-02 | Conquest | "Must make an additional attack" is at once; "this turn" allows a purchase first | **Differs**: Q-62 |
+| 79 | 2023-02 | Pestilence | 2 to one target is one hit; 1 and 1 to two targets are two | **Differs**: Q-69 |
+| 80 | 2023-02 | Bloody Penny, Dark Arts | "When a player dies" is before penalties by default | Holds (R-DEATH-13) |
+| 81 | 2023-03 | XIX. The Sun, Blank Card | A copy can't go to the bottom of a deck; it does nothing | Holds in effect: one extra turn either way |
+| 82 | 2023-03 | No monster slots | A deck attack reveals the card, puts it back, and ends | Not in the game: slots never drop to 0 |
+| 83 | 2023-03 | Events, a chest | An event can be covered before it resolves, then triggers again | Superseded by row 154 |
+| 84 | 2023-04 | The Lamb, VI. The Lovers | Healing doesn't stop a death on the stack | Holds (R-MECH-40) |
+| 85 | 2023-04 | Gello | A monster at 0 HP ends the attack and can't be chosen; healing doesn't save it | Holds (S-DIS row 16) |
+| 86 | 2023-05 | "Discard" | Only loot cards are discarded; others are put into discard | Holds (R-MECH-25) |
+| 87 | 2023-05 | Bum-Bo! | Doubling your ¢ is gaining them | Holds (R-MECH-26) |
+| 88 | 2023-05 | Mystery Sack, Dead Weight, Pandora's Box | A roll ability's results are triggers: they can be cancelled | Holds (R-ABIL-24); see row 150 |
+| 89 | 2023-05 | Attack | After a miss, players may still kill the monster before its damage | Holds (R-ATK-13) |
+| 90 | 2023-05 | Dice Room | Priority passes in the room step only for a room's trigger | Holds (R-TURN-17) |
+| 91 | 2023-05 | Two-sided cards | The other side of a card in a public zone is public | Holds (R-ZONE-02) |
+| 92 | 2023-05 | Birthright, Lazarus' Rags | "After paying penalties" triggers after them: a copy destroyed as the penalty gives nothing | Holds; test (Rags) |
+| 93 | 2023-06 | Lemegeton, Spindown Dice, Epic Fetus | Each use targets on the stack; the same item may be picked; both have non-eternal errata | Holds (Q-15, Q-16); Epic Fetus not in the game |
+| 94 | 2023-06 | Epic Fetus | — | Not in the game |
+| 95 | 2023-07 | Laser Eye!, Soul of Pride | Looting 3 at once triggers Laser Eye! once | Holds; test (loot 1 only) |
+| 96 | 2023-07 | Deaths | Players dying at once pay penalties in turn order from the active player | Holds (R-MECH-27) |
+| 97 | 2023-07 | Shadow, Counterfeit Penny | Shadow gains the ¢, so Counterfeit Penny adds 1 | **Differs**: Q-74 |
+| 98 | 2023-08 | Blastocyst | Slots refill after the monster has finished dying | Holds (R-SHOP-07) |
+| 99 | 2023-08 | Attack | It ends at a death, or at 0 HP before the next roll | Holds (R-ATK-14) |
+| 100 | 2023-08 | A Lucky Penny!, Blank Card | Doubling rewards twice gives four times | **Differs**: Q-63 |
+| 101 | 2023-08 | Two of Clubs | Stacking is up to the table; Ed says no | Holds (Q-09) |
+| 102 | 2023-08 | Cursed Chest, Soul of Pride | A searched Guppy item counts as gaining a treasure | Holds; test |
+| 103 | 2023-08 | Loot play | The turn's loot play lasts till the turn ends | Holds (R-TURN-05) |
+| 104 | 2023-08 | Rooms | No priority after the room step | Holds (R-TURN-11) |
+| 105 | 2023-08 | Cursed Mom's Hand | A 6 after a kill: the monster dies but gives no reward | Superseded by row 139 |
+| 106 | 2023-08 | Eden's Blessing (room) | Its start-of-turn choice comes before anything you could do | Not in the game |
+| 107 | 2023-09 | Gello | It must answer before the damage resolves | Holds (S-DIS row 16) |
+| 108 | 2023-09 | Pandora's Box, Modeling Clay | A box that became a soul keeps its abilities | Holds (R-CARD-38) |
+| 109 | 2023-09 | Stony | A covered monster doesn't see the death of the one above | Holds (R-ZONE-11); card not in the game |
+| 110 | 2023-09 | Mom's Eye Shadow, Monster Manual | Eye Shadow can't pick a monster the attacker can't attack | **Differs**: Q-76 |
+| 111 | 2023-09 | Lust For Blood! | The active player may choose themselves | **Differs**: Q-73 |
+| 112 | 2023-09 | Boss Rush!, Delirium, Dogma | Only monsters with a soul are bosses | Holds (Boss Rush! checks the soul) |
+| 113 | 2023-09 | Events | Covering removes an event's abilities; uncovered, they trigger again | Superseded by row 154 |
+| 114 | 2023-10 | Ambush! | Two deck attacks in total this turn; earlier ones count | **Differs**: Q-64 |
+| 115 | 2023-10 | Monstro's Tooth | Errata: a non-eternal item | **Differs**: Q-72 |
+| 116 | 2023-10 | Magic Marker, Gurdy (alt art) | A change ends as soon as the card leaves play | Not in the game |
+| 117 | 2023-10 | Shadow Of War | Errata: a non-eternal item | Holds (the engine offers non-eternal only) |
+| 118 | 2023-11 | Krampus, Champion Belt | A forced attack takes the first attack of the turn | Holds (R-ATK-22) |
+| 119 | 2023-11 | Krampus, Monster Manual | With several forced targets the attacker picks, but Monster Manual wins | **Differs**: Q-76 |
+| 120 | 2023-12 | Friendly Ball, Gurdy (alt art) | A monster under Friendly Ball is not "covered in a slot" | Holds (R-ZONE-13) |
+| 121 | 2024-01 | Black Champions | Static HP changes count for "monsters with 2 or less HP" | Not in the game |
+| 122 | 2024-01 | Glitch, Belly Button | Each copy adds a loot play while it exists | **Differs**: Q-66 |
+| 123 | 2024-01 | Black Champions, Polycephalus | Setting ATK to 1 doesn't remove other bonuses | Not in the game: no card sets ATK |
+| 124 | 2024-02 | Sibling Rivalry | A shared "steal a shop item" reward refills the slot after both steals | Not checked; test in 3.11 |
+| 125 | 2024-02 | Marbles | "Card" may mean out of play; "item" means in play | Holds (R-ZONE-03) |
+| 126 | 2024-02 | Blank Card | A Blank Card copy is not "played" | Holds (R-MECH-09) |
+| 127 | 2024-02 | Focus, Pill | A fully prevented hit doesn't count as the first hit taken | Holds (R-MECH-46); cards not in the game |
+| 128 | 2024-02 | Battle Royale!!!, Bag Lunch | The item is given, not destroyed: Bag Lunch can't save it | Holds |
+| 129 | 2024-02 | Fire Mind | Two Fire Minds double twice | Holds (each one applies) |
+| 130 | 2024-02 | {HP} counters, Dingle | Special counters work only while on the object | Holds (R-MECH-14) |
+| 131 | 2024-02 | Copies, Black Heart | A copy takes abilities, name, stats, reward and soul icon | Holds (R-MECH-08, R-MECH-28) |
+| 132 | 2024-02 | Ambush!, trinkets | Uncovered, they become monsters and items again | Holds (R-ZONE-11) |
+| 133 | 2024-02 | Wrath | Monster death steps don't use the stack | Holds (R-DEATH-10) |
+| 134 | 2024-02 | Ouija Board, Sleight Of Hand | Players may show their hidden cards to others | Not in the game: no showing |
+| 135 | 2024-03 | Devil Deal, The Dead Cat | Its errata: the damage must be taken for the search | **Differs**: Q-65 |
+| 136 | 2024-04 | The Real Left Hand | It may change -1 to -2 | Not in the game |
+| 137 | 2024-04 | Blank Canvas | — | Not in the game |
+| 138 | 2024-04 | Death, purchase | A declared purchase stops if the player dies | Holds (R-DEATH-12) |
+| 139 | 2024-05 | Pitfall!, O. The Fool | Slots refill off the stack; death steps and rewards can't be cancelled | Holds (R-SHOP-06, R-DEATH-10) |
+| 140 | 2024-06 | Delirium | A monster without a soul is no boss in play | Holds |
+| 141 | 2024-06 | Cube of Meat, The Dead Cat | No combat damage on 1s keeps the cat's counters | Not in the game |
+| 142 | 2024-06 | The Real Left Hand, Golden Trinket | A copied ability can only be changed on its own card | Not in the game |
+| 143 | 2024-06 | Half rewards | A "roll: gain X¢" reward: roll, then halve | Not in the game |
+| 144 | 2024-06 | Gish | — | Not in the game |
+| 145 | 2024-06 | Dople | Damage passed on stays combat damage, from the same dealer | **Differs**: Q-68 |
+| 146 | 2024-07 | Reward doubling | Doublings add up | **Differs**: Q-63 |
+| 147 | 2024-07 | The Monster | — | Not in the game |
+| 148 | 2024-07 | Cambion Conception | As row 72 | **Differs**: Q-70 |
+| 149 | 2024-07 | Haunted!, Steven | Skipped turns stack; extra turns stack too | Skips hold; extra turns **differ**: Q-59 |
+| 150 | 2024-07 | Dead Weight | It may cancel the trigger of a destroyed one-use item | Holds (checks the card, not the zone) |
+| 151 | 2024-08 | Team Up | After each roll of the active player, each chosen player rolls | Holds (R-ABIL-25) |
+| 152 | 2024-08 | Monster Manual, Krampus | Monster Manual wins over Krampus | **Differs**: Q-76 |
+| 153 | 2024-08 | Keeper's Box | Setup cards don't enter play | Holds (setup triggers nothing, 19.25) |
+| 154 | 2024-09 | Events, Boss Rush! | An event goes to discard as its abilities go on the stack | **Differs**: Q-78 |
+| 155 | 2024-10 | VIII. Justice, Blank Card | Values are fixed as the ability goes on the stack | **Open**: Q-67 |
+| 156 | 2024-10 | Incubus, Lilith | The chosen player may respond | Holds (R-ABIL-04) |
+| 157 | 2024-11 | Death, purchase | As row 138 | Holds (R-DEATH-12) |
+| 158 | 2024-11 | D8 | Flipping a D8 roll gives 9 minus it | Not in the game |
+| 159 | 2025-01 | Isaac's Last Will | — | Not in the game |
+| 160 | 2025-01 | Soul of Pride, Devil Deal | As row 102 | Holds |
+| 161 | 2025-01 | Blank Card | It copies a loot, not a loot card: no loot play | Holds (R-MECH-09, R-MECH-10) |
+| 162 | 2025-02 | Dice Shard, XV. The Devil | A loot can't be played without a valid target | Holds (R-ABIL-40) |
+| 163 | 2025-02 | Soul of Pride, The Cage | As row 29 | Holds |
+| 164 | 2025-02 | XIV. Temperance, Devil Deal | Temperance pays once the damage is on the stack; "when you do" waits for it | Temperance holds; Devil Deal **differs**: Q-65 |
+| 165 | 2025-02 | Cursed Mulliboom | With two deaths, if it dies first it doesn't see the second | Not checked; test in 3.11 |
+| 166 | 2025-03 | Mega Bean | Cancelling your attack targets you | Holds (R-ABIL-40) |
+| 167 | 2025-03 | Contract From Below, Bag Lunch | A destroy cost counts as paid even if the item survives | Holds |
+| 168 | 2025-04 | Red Candle, Dead Weight | Its created trigger belongs to Red Candle | Likely holds; test in 3.11 |
+| 169 | 2025-04 | Punching Bag, Red Key | Put in a room slot, it is no item: it can't be attacked | Not checked; test in 3.11 |
+| 170 | 2025-04 | Finger!, XV. The Devil | Finger! chooses on the stack; The Devil chooses on resolution | **Differs**: Q-75 |
+| 171 | 2025-05 | Conjoined D6 | Rolls over 6 are 6 | Holds (R-DICE-01); card not in the game |
+| 172 | 2025-06 | Abyss, Bag Lunch | A replaced destruction fails "if you do" | Holds; test |
+| 173 | 2025-06 | — | Gaining 0 is not gaining | Holds for Counterfeit Penny |
+| 174 | 2025-07 | Emergency Contact, The Harbingers, Ambush! | The Harbingers goes to the monster deck; Ambush! to the loot discard | **Differs**: Q-79 |
+| 175 | 2025-10 | Stacy | — | Not in the game |
+| 176 | 2026-02 | Guppy's Hairball, Soul Heart | A "would" trigger doesn't happen if the damage is prevented | **Differs**: Q-71 |
+| 177 | 2026-04 | Monster Card | The death holding zone is out of play: no soul from a copy | Not in the game |
+| 178 | 2026-08 | Esau Jr. | A face-down card under an item is hidden | Holds (R-ZONE-16); card not in the game |
 
 ## Rulings to revisit
 
