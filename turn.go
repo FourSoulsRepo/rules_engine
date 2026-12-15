@@ -286,7 +286,13 @@ func (g *Game) startNextTurn() {
 	next := g.next(g.Turn.Active)
 	regular := !g.ExtraTurn
 	if g.ExtraTurn {
-		next, g.ExtraTurn, g.ExtraTurnSource = g.Turn.Active, false, 0
+		next, g.ExtraTurn = g.Turn.Active, false
+		if g.ExtraTurnsMore > 0 { // the next one waits (Q-59)
+			g.ExtraTurnsMore--
+			g.ExtraTurn = true
+		} else {
+			g.ExtraTurnSource = 0
+		}
 		g.emit(Event{Kind: EvExtraTurn, Player: next})
 	}
 	// In a challenge the timer ticks before the starting player's next

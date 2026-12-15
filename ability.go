@@ -804,6 +804,9 @@ func (sunEffect) apply(c *Ctx) {
 	g.Decks[LootDeck] = append([]ObjectID{nid}, g.Decks[LootDeck]...)
 	g.emit(Event{Kind: EvMovedToDeck, Player: c.Controller, Object: nid, Card: g.Object(nid).Card, Text: DeckText(LootDeck, DeckTextBottom)})
 	if c.Controller == g.Turn.Active {
+		if g.ExtraTurn {
+			g.ExtraTurnsMore++ // extra turns stack (Q-59)
+		}
 		g.ExtraTurn, g.ExtraTurnSource = true, c.Source
 	}
 }

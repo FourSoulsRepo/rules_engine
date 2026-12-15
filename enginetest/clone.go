@@ -28,7 +28,7 @@ var CloneRules = map[string]string{
 	"Game": "RNG Players* Objects* Decks* Discards* Shop* Monsters* Rooms* " +
 		"Bosses* Minions* Outside* BonusSouls* Queue* Attack* Purchase " +
 		"Chain Applied Choice* StartChoices* Throw* FirstRoll* Activating* " +
-		"FreeLoot PendingTriggers* Compost CompostSource ExtraTurn ExtraTurnSource Boosts* Shields* " +
+		"FreeLoot PendingTriggers* Compost CompostSource ExtraTurn ExtraTurnSource ExtraTurnsMore Boosts* Shields* " +
 		"Lingering* Markers* RewardChanges* ManyDice* Stack* StackSeq Turn* " +
 		"Priority Waiting* MaxHand WinSouls Over Winners* Challenge* Teams* Giving Sets* " +
 		"Banned* AskSeq asks! saved* maxHP* cards! events! forcedRolls! forcedPicks! pickCount! pickErr! changes!",

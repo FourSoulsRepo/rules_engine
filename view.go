@@ -1078,7 +1078,7 @@ func (g *Game) hiddenViews(p PlayerID) []StatSourceView {
 		i += n
 	}
 	if g.ExtraTurn && g.Turn.Active == p {
-		add(extraTurnKey, g.ExtraTurnSource, 1, LastsTurn, false)
+		add(extraTurnKey, g.ExtraTurnSource, 1+g.ExtraTurnsMore, LastsTurn, false) // Q-59
 	}
 	if pl.CopyNextLoot {
 		add(copyNextLootKey, pl.CopySource, 1, LastsTurn, false)

@@ -334,6 +334,9 @@ type Game struct {
 	ExtraTurn bool `json:"extra_turn,omitempty"`
 	// ExtraTurnSource is the object that made ExtraTurn (ADR 037 item 3.17).
 	ExtraTurnSource ObjectID `json:"extra_turn_source,omitempty"`
+	// ExtraTurnsMore are further extra turns after that one: extra turns
+	// stack (S-DCR #149, Q-59).
+	ExtraTurnsMore int `json:"extra_turns_more,omitempty"`
 
 	Boosts  []Boost  `json:"boosts,omitempty"`
 	Shields []Shield `json:"shields,omitempty"`

@@ -860,6 +860,7 @@ On 2026-10-09 the owner parked every open decision for later.
 4. Options: (a) count extra turns; (b) keep one.
 5. Status: **Resolved** (owner, 2026-12-15): (a), follow Yuggy.
 6. Basis: **Official** (Yuggy).
+7. Fixed in 3.11: test xix_the_sun/two-suns-two-extra-turns.
 
 ### Q-60 "Becomes a soul" is not gaining a soul
 
@@ -1373,7 +1374,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 146 | 2024-07 | Reward doubling | Doublings add up | **Resolved** (Q-63); fix in 3.11 |
 | 147 | 2024-07 | The Monster | — | Not in the game |
 | 148 | 2024-07 | Cambion Conception | As row 72 | **Resolved** (Q-70); fix in 3.11 |
-| 149 | 2024-07 | Haunted!, Steven | Skipped turns stack; extra turns stack too | Skips hold; extra turns **Resolved** (Q-59); fix in 3.11 |
+| 149 | 2024-07 | Haunted!, Steven | Skipped turns stack; extra turns stack too | Skips hold; extra turns **Fixed** (Q-59); test xix_the_sun/two-suns-two-extra-turns |
 | 150 | 2024-07 | Dead Weight | It may cancel the trigger of a destroyed one-use item | Holds (checks the card, not the zone) |
 | 151 | 2024-08 | Team Up | After each roll of the active player, each chosen player rolls | Holds (R-ABIL-25) |
 | 152 | 2024-08 | Monster Manual, Krampus | Monster Manual wins over Krampus | **Resolved** (Q-76); fix in 3.11 |
