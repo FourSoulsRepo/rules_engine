@@ -29,11 +29,27 @@ var devilDeal = engine.CardDef{
 				case 1:
 					c.Do(engine.Loot(2), engine.DealDamage(1, engine.You))
 				case 2:
-					c.Do(engine.DealDamage(2, engine.You), searchGuppy)
+					// Errata: "Take 2 damage. When you do, search …": the
+					// search waits till the damage is taken (S-DCR #164, Q-65).
+					c.Do(engine.DealDamage(2, engine.You), engine.Linger(0))
 				}
 			}, engine.Question{Text: cardkit.AskChooseOne, Options: func(*engine.Ctx, []int) []engine.Msg {
 				return engine.Options(devilDealDiscard, devilDealLoot, devilDealSearch)
 			}})},
 		},
 	},
+	Lingering: []engine.Ability{{
+		Kind:    engine.Triggered,
+		Text:    "When you take that damage, search the treasure deck for a guppy item, gain it, then shuffle the treasure deck.",
+		ShownOn: devilDealOn,
+		Trigger: engine.Trigger{On: engine.EvDamaged, Match: func(g *engine.Game, self engine.ObjectID, e engine.Event) bool {
+			return e.Source == self && e.Player != engine.NoPlayer && e.Amount > 0 && !cardkit.Used(g, self)
+		}},
+		Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) { cardkit.MarkUsed(c.G, c.Source) }), searchGuppy},
+	}},
+}
+
+// devilDealOn is the player who took the deal: its controller.
+func devilDealOn(_ *engine.Game, l engine.Lingering) (engine.PlayerID, bool) {
+	return l.Controller, false
 }

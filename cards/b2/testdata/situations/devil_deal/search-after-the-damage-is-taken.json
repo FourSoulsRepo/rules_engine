@@ -1,0 +1,12 @@
+{
+  "title": "Isaac (Breakfast, 3 HP) reveals Devil Deal and picks the 2 damage and the search: once he has taken the damage, does he search and gain Guppy's Paw?",
+  "source": ["card devil_deal", "card breakfast", "S-DCR #135", "S-DCR #164", "Q-65"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["breakfast"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly"]
+  },
+  "action": {"player": 0, "kind": "reveal", "card": "devil_deal", "choices": ["card.devil_deal.search", "guppys_paw"]},
+  "expect": {"allowed": true, "events": [{"kind": "damaged", "player": 0}], "after": [{"player": 0, "damage": 2, "items": ["breakfast", "guppys_paw"]}]}
+}

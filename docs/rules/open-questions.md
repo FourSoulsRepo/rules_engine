@@ -934,6 +934,7 @@ On 2026-10-09 the owner parked every open decision for later.
 4. Options: (a) use the errata; (b) keep the printed text.
 5. Status: **Resolved** (owner, 2026-12-15): (a), use the errata.
 6. Basis: **Official** (errata, Yuggy).
+7. Fixed in 3.11: tests devil_deal/no-search-when-the-damage-is-prevented, devil_deal/search-after-the-damage-is-taken.
 
 ### Q-66 Glitch acts "as" the turn starts and ends
 
@@ -1373,7 +1374,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 132 | 2024-02 | Ambush!, trinkets | Uncovered, they become monsters and items again | Holds (R-ZONE-11) |
 | 133 | 2024-02 | Wrath | Monster death steps don't use the stack | Holds (R-DEATH-10) |
 | 134 | 2024-02 | Ouija Board, Sleight Of Hand | Players may show their hidden cards to others | Not in the game: no showing |
-| 135 | 2024-03 | Devil Deal, The Dead Cat | Its errata: the damage must be taken for the search | **Resolved** (Q-65); fix in 3.11 |
+| 135 | 2024-03 | Devil Deal, The Dead Cat | Its errata: the damage must be taken for the search | **Fixed** (Q-65); tests devil_deal/no-search-when-the-damage-is-prevented, devil_deal/search-after-the-damage-is-taken |
 | 136 | 2024-04 | The Real Left Hand | It may change -1 to -2 | Not in the game |
 | 137 | 2024-04 | Blank Canvas | — | Not in the game |
 | 138 | 2024-04 | Death, purchase | A declared purchase stops if the player dies | Holds (R-DEATH-12) |
@@ -1402,7 +1403,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 161 | 2025-01 | Blank Card | It copies a loot, not a loot card: no loot play | Holds (R-MECH-09, R-MECH-10) |
 | 162 | 2025-02 | Dice Shard, XV. The Devil | A loot can't be played without a valid target | Holds (R-ABIL-40) |
 | 163 | 2025-02 | Soul of Pride, The Cage | As row 29 | Holds |
-| 164 | 2025-02 | XIV. Temperance, Devil Deal | Temperance pays once the damage is on the stack; "when you do" waits for it | Temperance holds; Devil Deal **Resolved** (Q-65); fix in 3.11 |
+| 164 | 2025-02 | XIV. Temperance, Devil Deal | Temperance pays once the damage is on the stack; "when you do" waits for it | Temperance holds; Devil Deal **Fixed** (Q-65); tests devil_deal/no-search-when-the-damage-is-prevented, devil_deal/search-after-the-damage-is-taken |
 | 165 | 2025-02 | Cursed Mulliboom | With two deaths, if it dies first it doesn't see the second | Not checked; test in 3.11 |
 | 166 | 2025-03 | Mega Bean | Cancelling your attack targets you | Holds (R-ABIL-40) |
 | 167 | 2025-03 | Contract From Below, Bag Lunch | A destroy cost counts as paid even if the item survives | Holds |
