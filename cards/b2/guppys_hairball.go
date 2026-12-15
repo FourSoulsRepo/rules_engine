@@ -19,7 +19,7 @@ var guppysHairball = engine.CardDef{
 			Kind:    engine.Triggered,
 			Text:    "Each time you would take damage, roll- 6: Prevent 1 of that damage.",
 			Trigger: engine.WhenYouWouldTakeDamage(),
-			Effects: []engine.Effect{engine.Roll(engine.RollTable{}.Results(6, 6, engine.PreventDamage(1, engine.You)))},
+			Effects: []engine.Effect{engine.Roll(engine.RollTable{}.Results(6, 6, engine.PreventOfThatDamage(1)))},
 		},
 	},
 }

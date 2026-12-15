@@ -580,6 +580,26 @@ func PreventNextDamage(t int) Effect { return shieldEffect{target: t} }
 // (S-DCR #6, Q-58).
 func PreventDamage(n, t int) Effect { return shieldEffect{n: n, target: t, pool: true} }
 
+// PreventOfThatDamage is "prevent n of that damage" in a "would take
+// damage" trigger: it lowers the damage on the stack the trigger saw.
+// Damage already gone, prevented or cancelled, takes nothing (Q-71).
+func PreventOfThatDamage(n int) Effect {
+	return EffectFunc(func(c *Ctx) {
+		g := c.G
+		for i := range g.Stack {
+			if it := &g.Stack[i]; it.ID == c.EventStack && it.Kind == StackDamage {
+				prevented := min(n, it.Amount)
+				it.Amount -= prevented
+				g.emit(Event{Kind: EvPrevented, Player: it.Target.player(), Object: it.Target.Object, Amount: prevented, Source: c.Source})
+				if it.Amount == 0 {
+					g.CancelStackItem(it.ID)
+				}
+				return
+			}
+		}
+	})
+}
+
 // PreventInstance is "prevent the next instance of up to n damage": one
 // hit, the rest of it is taken (Guppy's Paw, V. The Hierophant).
 func PreventInstance(n, t int) Effect { return shieldEffect{n: n, target: t} }

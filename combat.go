@@ -804,6 +804,19 @@ func (g *Game) resolveDamage(it StackItem) {
 	}
 }
 
+// shieldStops reports whether the shield that shield would use on n
+// damage to t prevents all of it.
+func (g *Game) shieldStops(t Target, n int) bool {
+	for _, s := range g.Shields {
+		st := s.Target
+		if st.IsPlayer != t.IsPlayer || (t.IsPlayer && st.Player != t.Player) || (!t.IsPlayer && st.Object != t.Object) {
+			continue
+		}
+		return s.Cap == 0 && (s.Amount == 0 || s.Amount >= n)
+	}
+	return false
+}
+
 // shield uses the first shield that protects t against n damage and
 // returns the damage left (R-MECH-46).
 func (g *Game) shield(t Target, n int) int {

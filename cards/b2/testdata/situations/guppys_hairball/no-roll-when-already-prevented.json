@@ -1,0 +1,16 @@
+{
+  "title": "Isaac has Guppy's Hairball and plays Soul Heart on himself; the Fly hits him for 1: since that damage is prevented, does the Hairball not trigger, so no roll?",
+  "source": ["card guppys_hairball", "card soul_heart", "S-DCR #176", "Q-71", "R-MECH-46"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["guppys_hairball"], "hand": ["soul_heart"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rolls": [1, 6]
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "soul_heart", "choices": ["player 1 (isaac)"]},
+    {"player": 0, "kind": "attack", "choices": ["fly"]}
+  ],
+  "expect": {"allowed": true, "resolved_rolls": [1, 6], "monsters": [{"card": "fly", "dead": true}], "after": [{"player": 0, "damage": 0}]}
+}

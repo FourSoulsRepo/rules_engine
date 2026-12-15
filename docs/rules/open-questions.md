@@ -997,6 +997,7 @@ On 2026-10-09 the owner parked every open decision for later.
 4. Options: (a) follow Yuggy; (b) keep it.
 5. Status: **Resolved** (owner, 2026-12-15): (a), follow Yuggy.
 6. Basis: **Official** (Yuggy).
+7. Fixed in 3.11: test guppys_hairball/no-roll-when-already-prevented; every "would take damage" trigger (The Duke Of Flies, The Scourge, Hornfel).
 
 ### Q-72 Monstro's Tooth errata: non-eternal
 
@@ -1412,7 +1413,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 173 | 2025-06 | — | Gaining 0 is not gaining | Holds for Counterfeit Penny |
 | 174 | 2025-07 | Emergency Contact, The Harbingers, Ambush! | The Harbingers goes to the monster deck; Ambush! to the loot discard | **Resolved** (Q-79); fix in 3.11 |
 | 175 | 2025-10 | Stacy | — | Not in the game |
-| 176 | 2026-02 | Guppy's Hairball, Soul Heart | A "would" trigger doesn't happen if the damage is prevented | **Resolved** (Q-71); fix in 3.11 |
+| 176 | 2026-02 | Guppy's Hairball, Soul Heart | A "would" trigger doesn't happen if the damage is prevented | **Fixed** (Q-71); test guppys_hairball/no-roll-when-already-prevented; every "would take damage" trigger (The Duke Of Flies, The Scourge, Hornfel) |
 | 177 | 2026-04 | Monster Card | The death holding zone is out of play: no soul from a copy | Not in the game |
 | 178 | 2026-08 | Esau Jr. | A face-down card under an item is hidden | Holds (R-ZONE-16); card not in the game |
 
