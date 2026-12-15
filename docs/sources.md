@@ -21,6 +21,7 @@ Raw copies are copyrighted; they stay in the tools repo cache.
 | S-YUG | Yuggy's Reddit comments and tweets | Rulings with context | High |
 | S-DIS | Discord "Турнирный сервер" | 100k messages of the rules channel | Medium |
 | S-MAE | maestromedia.com challenge PDFs | Solo/co-op and challenge rules; How the Krampus Stole Christmas | Official; below S-OFF |
+| S-DCR | Discord "Турнирный сервер", #правки-дополнения | 258 ruling notes with 190 screenshots | High; mostly Yuggy |
 
 Order of trust when sources disagree:
 
@@ -127,3 +128,17 @@ Order of trust when sources disagree:
    2. `trick-or-treat-cards-boss.png`: the 4 Mischievous The Haunt cards (PDF page 4), upside down.
    3. `trick-or-treat-cards-challenge.png`: the Trick/Treat cards (PDF page 5), upside down.
    4. Used by rules/challenges.md, topic TRICK.
+
+## Discord corrections (S-DCR)
+
+1. Downloaded 2026-12-15 in the logged-in Discord web app, read-only (3.9).
+2. "Турнирный сервер", channel 839098621928407040 ("#правки-дополнения").
+3. 258 messages from 2021-05-06 to 2026-12-15: the whole channel.
+4. Each message: a Russian summary of a ruling by the server's judges.
+5. Most attach screenshots of the English Discord's rules questions.
+   1. 190 screenshots; Yuggy appears in 140 of them, Sevenut in 37.
+   2. Their text is read by OCR (macOS Vision) into the digest.
+   3. A sample checked by hand: text and card names come out right.
+   4. Overlays in a screenshot (pop-ups) add noise lines.
+6. Trust: high where Yuggy answers; else as S-DIS.
+7. Digest: `.cache/research/discord/839098621928407040.md` in the tools repo.
