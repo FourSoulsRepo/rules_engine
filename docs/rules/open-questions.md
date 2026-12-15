@@ -982,6 +982,7 @@ On 2026-10-09 the owner parked every open decision for later.
 4. Options: (a) follow Yuggy; (b) keep it.
 5. Status: **Resolved** (owner, 2026-12-15): (a), follow Yuggy.
 6. Basis: **Official** (Yuggy).
+7. Fixed in 3.11: test dople/overdamage-is-passed-whole.
 
 ### Q-71 Guppy's Hairball and prevented damage
 
@@ -1301,7 +1302,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 69 | 2023-01 | Marked | A roll set to 5 once can't be set again after a reroll | Not in the game |
 | 70 | 2023-01 | Punching Bag | Destroyed any way, its reward goes to the active player | Holds (R-MECH-05, S-YUG row 38); test |
 | 71 | 2023-01 | Turdlings | It cancels after the 2nd attack roll of the turn; a new attack on it is allowed | Holds; test (cancel only) |
-| 72 | 2023-01 | Cambion Conception | A player may take more damage than their HP | **Resolved** (Q-70); fix in 3.11 |
+| 72 | 2023-01 | Cambion Conception | A player may take more damage than their HP | **Fixed** (Q-70); test dople/overdamage-is-passed-whole |
 | 73 | 2023-01 | Forever Alone, Cursed Psy Horf | Damage at 0 HP still triggers: an endless loop is legal | Holds (Q-13) |
 | 74 | 2023-02 | Counters | "Counter" means any kind of counter | Holds (R-MECH-12) |
 | 75 | 2023-02 | Cursed Tumor | Unresolved combat damage is cancelled when either side dies | Holds (R-ATK-15) |
@@ -1377,7 +1378,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 145 | 2024-06 | Dople | Damage passed on stays combat damage, from the same dealer | **Resolved** (Q-68); fix in 3.11 |
 | 146 | 2024-07 | Reward doubling | Doublings add up | **Fixed** (Q-63); test a_lucky_penny/two-double-rewards-twice |
 | 147 | 2024-07 | The Monster | — | Not in the game |
-| 148 | 2024-07 | Cambion Conception | As row 72 | **Resolved** (Q-70); fix in 3.11 |
+| 148 | 2024-07 | Cambion Conception | As row 72 | **Fixed** (Q-70); test dople/overdamage-is-passed-whole |
 | 149 | 2024-07 | Haunted!, Steven | Skipped turns stack; extra turns stack too | Skips hold; extra turns **Fixed** (Q-59); test xix_the_sun/two-suns-two-extra-turns |
 | 150 | 2024-07 | Dead Weight | It may cancel the trigger of a destroyed one-use item | Holds (checks the card, not the zone) |
 | 151 | 2024-08 | Team Up | After each roll of the active player, each chosen player rolls | Holds (R-ABIL-25) |

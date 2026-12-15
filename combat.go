@@ -746,10 +746,10 @@ func (g *Game) resolveDamage(it StackItem) {
 			g.emit(Event{Kind: EvDamaged, Player: p, Amount: it.Amount, Source: it.Source})
 			return
 		}
-		n := min(it.Amount, hp)
+		n := min(it.Amount, hp) // marked; the event has all of it (Q-70)
 		g.Players[p].Damage += n
 		g.Players[p].TimesDamaged++
-		e := Event{Kind: EvDamaged, Player: p, Amount: n, Source: it.Source, By: int(it.Controller) + 1}
+		e := Event{Kind: EvDamaged, Player: p, Amount: it.Amount, Source: it.Source, By: int(it.Controller) + 1}
 		if it.Attack {
 			e.Text = "combat"
 		}
@@ -770,7 +770,8 @@ func (g *Game) resolveDamage(it StackItem) {
 		g.emit(Event{Kind: EvPrevented, Player: NoPlayer, Object: id, Amount: it.Amount, Source: id})
 		return
 	}
-	n := min(g.armored(id, it.Amount, it.Attack), g.HP(id)) // R-CHAL-05
+	taken := g.armored(id, it.Amount, it.Attack) // R-CHAL-05
+	n := min(taken, g.HP(id))                    // marked; the event has all of it (Q-70)
 	o.Damage += n
 	o.HitsThisTurn++
 	if g.HP(id) == 0 {
@@ -779,7 +780,7 @@ func (g *Game) resolveDamage(it StackItem) {
 			o.KilledOn = g.Attack.LastRoll
 		}
 	}
-	e := Event{Kind: EvDamaged, Player: NoPlayer, Object: id, Card: o.Card, Amount: n, Source: it.Source, By: int(it.Controller) + 1}
+	e := Event{Kind: EvDamaged, Player: NoPlayer, Object: id, Card: o.Card, Amount: taken, Source: it.Source, By: int(it.Controller) + 1}
 	if it.Attack {
 		e.Text = "combat" // dealt by the active player's attack
 	}

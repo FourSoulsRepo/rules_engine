@@ -1,0 +1,14 @@
+{
+  "title": "Dople has 1 HP left; Isaac (Champion Belt, 2 ATK on his first roll) hits it with a 6: is all 2 damage also dealt to Cain (2 HP), so he dies?",
+  "source": ["card dople", "card champion_belt", "S-DCR #72", "S-DCR #148", "Q-70"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["champion_belt"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["dople", "fly"],
+    "monster_damage": {"dople": 1},
+    "rolls": [6]
+  },
+  "steps": [{"player": 0, "kind": "attack", "choices": ["dople"]}],
+  "expect": {"allowed": true, "monsters": [{"card": "dople", "dead": true}], "after": [{"player": 1, "dead": true}]}
+}
