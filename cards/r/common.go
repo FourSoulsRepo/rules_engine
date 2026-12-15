@@ -744,8 +744,9 @@ func damageAChosenPlayer(n int) engine.Effect {
 // top; its slot is refilled.
 func backIntoDeck(n int) engine.Effect {
 	return engine.EffectFunc(func(c *engine.Ctx) {
-		if c.G.Object(c.Source).Zone.Kind == engine.ZoneInPlay {
-			c.G.PutIntoDeck(engine.MonsterDeck, c.Source, n)
+		// The event is in discard by now (Q-78); it goes from there.
+		if id := c.G.Follow(c.Source); c.G.Object(id).Zone.Kind == engine.ZoneInPlay || c.G.Object(id).Zone == engine.DiscardZone(engine.MonsterDeck) {
+			c.G.PutIntoDeck(engine.MonsterDeck, id, n)
 			c.G.RefillSlots()
 		}
 	})

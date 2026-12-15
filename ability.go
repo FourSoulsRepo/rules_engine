@@ -496,6 +496,20 @@ func BecomeSoul() Effect { return becomeSoulEffect{} }
 
 func (becomeSoulEffect) apply(c *Ctx) {
 	o := c.G.Object(c.Source)
+	if now := c.G.Object(c.G.Follow(c.Source)); now.Zone == DiscardZone(MonsterDeck) && c.G.kindOf(now.ID) == EventCard {
+		// An event is in discard while its abilities resolve: "This
+		// becomes a soul. Gain it." takes it from there (Q-78).
+		g := c.G
+		if !g.CanGainSouls(c.Controller) {
+			return
+		}
+		g.Discards[MonsterDeck] = remove(g.Discards[MonsterDeck], now.ID)
+		nid := g.move(now.ID, Zone{Kind: ZoneInPlay}, c.Controller)
+		g.Object(nid).Role = RoleSoul
+		g.Players[c.Controller].InPlay = append(g.Players[c.Controller].InPlay, nid)
+		g.emit(Event{Kind: EvGainedSoul, Player: c.Controller, Object: nid, Card: g.Object(nid).Card, Prev: now.ID})
+		return
+	}
 	if o.Zone.Kind == ZoneInPlay && o.Role == RoleEvent && eventSlot(o.Zone) {
 		// An event in a monster or minion slot: "This becomes a soul. Gain
 		// it." (Holy Chest); its slot is refilled or removed.

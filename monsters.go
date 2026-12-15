@@ -5,21 +5,21 @@ import "slices"
 // Events, curses and other monster-deck mechanics (step 5.6).
 
 // enterMonsterSlot runs what happens when a card enters a monster slot:
-// an event's abilities trigger and it then goes to discard (R-CARD-15);
+// an event's abilities trigger and it goes to discard at once (R-CARD-15);
 // a curse is given to a player (R-ABIL-20).
 func (g *Game) enterMonsterSlot(id ObjectID) {
 	if g.Object(id).Role != RoleEvent {
 		return
 	}
-	before := len(g.PendingTriggers)
 	g.emit(Event{Kind: EvEnteredPlay, Player: NoPlayer, Object: id, Card: g.Object(id).Card})
 	if g.def(id).Curse {
 		g.enqueue(Action{Kind: ActGiveCurse, Player: g.Turn.Active, Object: id})
 		return
 	}
-	if len(g.PendingTriggers) == before {
-		g.finishEvent(id)
-	}
+	// Its abilities have triggered; the card goes to discard at once, so
+	// it can't be covered and its slot refills (R-CARD-15, S-DCR #154,
+	// Q-78).
+	g.finishEvent(id)
 }
 
 // finishEvent puts an event whose abilities are done into discard; its
@@ -179,6 +179,9 @@ func (g *Game) AddDeckAttack() {
 // PutIntoDeck puts a card that is outside the game or in a slot into a
 // deck, below the top n cards (0: on top).
 func (g *Game) PutIntoDeck(d DeckKind, id ObjectID, n int) {
+	if z := g.Object(id).Zone; z.Kind == ZoneDiscard {
+		g.Discards[z.Deck] = remove(g.Discards[z.Deck], id) // an event already in discard (Q-78)
+	}
 	if g.Object(id).Zone.Kind == ZoneInPlay {
 		if g.Held(id) {
 			return // a final boss or minion stays (R-CHAL-04, R-CHAL-10)

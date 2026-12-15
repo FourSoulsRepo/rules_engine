@@ -44,7 +44,7 @@ var CloneRules = map[string]string{
 		"CopyOf CopyThisTurn CopyTillYourTurn Gained GainedTill MoreGained* " +
 		"ATKSet Flipped LostEternal NoAbilities StartingItem Under* " +
 		"KilledBy KilledOn Chosen DoubleRewards ShareRewards* NoSpoils " +
-		"HitsThisTurn",
+		"HitsThisTurn Next",
 	"Zone": "Kind Deck Slot Index",
 	"Gain": "Card Till",
 	"Slot": "Cards*",

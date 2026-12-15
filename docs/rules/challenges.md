@@ -33,7 +33,7 @@ Solo play (one person, two characters) comes later (roadmap 14.27); so does the 
 21. **R-CHAL-09** A card goes into a minion slot only when an ability says so. Each such card gets a new minion slot of its own.
 22. **R-CHAL-10** A minion can't leave its slot unless it is killed, unless the challenge says otherwise.
 23. **R-CHAL-11** A minion dies as usual. Minion slots are never refilled: a slot is removed when its card leaves.
-24. **R-CHAL-12** An event put in a minion slot does its abilities, then goes to discard as in a monster slot; its slot is then removed, so the challenge has one minion less (S-YUG).
+24. **R-CHAL-12** An event put in a minion slot goes to discard as in a monster slot, as its abilities trigger (R-CARD-15); its slot is then removed, so the challenge has one minion less (S-YUG).
 25. **R-CHAL-13** **Timer**: in a challenge it ticks down only at the end of each round (R-COOP-08) or when an ability says so. It never ticks down on a death (Q-35).
 26. **R-CHAL-14** **Beating a challenge**: the challenge is won only when its goal is met. Effects that would make a player win or end the game do nothing; the soul target (R-WIN-01) does not apply.
 27. **R-CHAL-15** The challenge is lost when the timer reaches 0 or when its own loss condition is met. The game ends at once on a win or a loss.

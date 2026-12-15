@@ -24,8 +24,8 @@ Sources: S-OFF Card Types; S-RU Типы карт.
 12. **R-CARD-12** Monsters can be attacked unless stated otherwise; events cannot be attacked.
 13. **R-CARD-13** When a monster dies, the active player gets its rewards, whoever killed it.
 14. **R-CARD-14** A boss is a monster with a soul icon; when it dies the active player gains it as a soul.
-15. **R-CARD-15** An event's abilities are triggered abilities that trigger when it enters play; after they resolve or are cancelled, it goes to the monster discard.
-16. **R-CARD-16** If an event leaves play, its abilities are removed from the stack.
+15. **R-CARD-15** An event's abilities are triggered abilities that trigger when it enters play; as they trigger, it goes to the monster discard and its slot refills, so it can't be covered (S-DCR #154, Q-78).
+16. **R-CARD-16** An event's abilities resolve from the discard; "this" in them is the card there (Holy Chest, Golden Troll Bomb!) (Q-78).
 17. **R-CARD-17** A curse is an event with the Curse keyword (R-ABIL-20).
 
 ## Souls

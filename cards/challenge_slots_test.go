@@ -240,13 +240,13 @@ func TestBossArmorKill(t *testing.T) {
 }
 
 // R-CHAL-05, R-CHAL-12: one instance of more than 3 non-combat damage
-// becomes 3; an event put in a minion slot resolves, goes to discard,
-// and its slot is removed.
+// becomes 3; an event put in a minion slot goes to discard as its
+// abilities trigger, and its slot is removed at once (S-DCR #154, Q-78).
 func TestBossArmorDamageAndMinionEvent(t *testing.T) {
 	tb := slotsTable(t, engine.SituationPlayer{}, "pooter")
 	tb.G.PutOnDeck(engine.MonsterDeck, "tnt_barrel")
-	if nid := tb.G.MinionFromDeck(); tb.G.Object(nid).Role != engine.RoleEvent || len(tb.G.Minions) != 2 {
-		t.Fatalf("tnt_barrel did not come as an event in a new minion slot: %+v", tb.G.Object(nid))
+	if nid := tb.G.MinionFromDeck(); tb.G.Object(nid).Role != engine.RoleEvent || len(tb.G.Minions) != 1 {
+		t.Fatalf("tnt_barrel did not come as an event whose slot is removed at once: %+v, minions %d", tb.G.Object(nid), len(tb.G.Minions))
 	}
 	tb.G.ForceRolls(5) // 5-6: that monster takes 4 damage
 	tb.G.Run()

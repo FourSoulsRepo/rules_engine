@@ -1078,6 +1078,7 @@ On 2026-10-09 the owner parked every open decision for later.
 4. Options: (a) follow Yuggy, and update R-CARD-15; (b) keep it.
 5. Status: **Resolved** (owner, 2026-12-15): (a), follow Yuggy; R-CARD-15 changes in 3.11.
 6. Basis: **Official** (Yuggy).
+7. Fixed in 3.11: tests golden_troll_bomb/2-damage-then-4-cards-down-the-deck, mothers_shadow/the-players-with-the-most-items-die; R-CARD-15, R-CARD-16, R-CHAL-12 updated.
 
 ### Q-79 Emergency Contact on Ambush! and The Harbingers
 
@@ -1394,7 +1395,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 151 | 2024-08 | Team Up | After each roll of the active player, each chosen player rolls | Holds (R-ABIL-25) |
 | 152 | 2024-08 | Monster Manual, Krampus | Monster Manual wins over Krampus | **Fixed** (Q-76); tests krampus/monster-manual-comes-first, moms_eye_shadow/no-pick-against-monster-manual; R-ATK-03 updated |
 | 153 | 2024-08 | Keeper's Box | Setup cards don't enter play | Holds (setup triggers nothing, 19.25) |
-| 154 | 2024-09 | Events, Boss Rush! | An event goes to discard as its abilities go on the stack | **Resolved** (Q-78); fix in 3.11 |
+| 154 | 2024-09 | Events, Boss Rush! | An event goes to discard as its abilities go on the stack | **Fixed** (Q-78); tests golden_troll_bomb/2-damage-then-4-cards-down-the-deck, mothers_shadow/the-players-with-the-most-items-die; R-CARD-15, R-CARD-16, R-CHAL-12 updated |
 | 155 | 2024-10 | VIII. Justice, Blank Card | Values are fixed as the ability goes on the stack | **Resolved** (Q-67); fix in 3.11 |
 | 156 | 2024-10 | Incubus, Lilith | The chosen player may respond | Holds (R-ABIL-04) |
 | 157 | 2024-11 | Death, purchase | As row 138 | Holds (R-DEATH-12) |

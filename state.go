@@ -146,6 +146,10 @@ type Object struct {
 	NoSpoils bool `json:"no_spoils,omitempty"`
 	// HitsThisTurn counts the times it took damage this turn.
 	HitsThisTurn int `json:"hits_this_turn,omitempty"`
+	// Next is the object this card became when it moved (R-ZONE-01). An
+	// event's abilities still on the stack find their card by it: "this
+	// becomes a soul" from the discard (S-DCR #154, Q-78).
+	Next ObjectID `json:"next,omitempty"`
 }
 
 // Killer is the player who brought the object to 0 HP, or NoPlayer.
@@ -429,10 +433,20 @@ func (g *Game) move(id ObjectID, to Zone, controller PlayerID) ObjectID {
 	card, from := old.Card, old.Zone
 	old.Zone = Zone{Kind: ZoneGone}
 	nid := g.newObject(card, to, controller)
-	if g.changes != nil { // TakeSnapshot turns the log on (22.2)
+	g.Object(id).Next = nid // newObject may have grown the list
+	if g.changes != nil {   // TakeSnapshot turns the log on (22.2)
 		g.changes.moves = append(g.changes.moves, moveLeg{from: id, to: nid, fromZone: from, toZone: to, at: len(g.events)})
 	}
 	return nid
+}
+
+// Follow is where the card of id is now: id, or the object it became
+// after its moves (Object.Next).
+func (g *Game) Follow(id ObjectID) ObjectID {
+	for n := 0; n < 64 && g.Object(id).Next != 0; n++ {
+		id = g.Object(id).Next
+	}
+	return id
 }
 
 // Checksum is a stable hash of the whole state (RP-12).

@@ -1,12 +1,12 @@
 {
-  "title": "Mother's Shadow! refills the Fly's slot: Cain and Samson tie for the most items, so both die and Isaac lives; it goes 6 cards down the monster deck",
-  "source": ["card mothers_shadow", "card fly", "R-SHOP-08", "R-CARD-15", "R-DEATH-14", "R-DEATH-09"],
+  "title": "Mother's Shadow! refills the Fly's slot: Cain and Samson tie for the most items, so both die and Isaac lives; it goes to discard at once, Clotty fills the slot, then it goes 6 cards down the monster deck",
+  "source": ["card mothers_shadow", "card fly", "S-DCR #154", "Q-78", "R-SHOP-08", "R-CARD-15", "R-DEATH-14", "R-DEATH-09"],
   "sets": ["b2", "r"],
   "setup": {
     "players": [{"character": "isaac"}, {"character": "cain", "items": ["spoon_bender"]}, {"character": "samson", "items": ["jawbone"]}],
     "active": 0,
     "monsters": ["fly", "leech"],
-    "decks": {"monster": ["mothers_shadow", "clotty", "dip", "pooter", "spider", "fatty", "chub"]},
+    "decks": {"monster": ["mothers_shadow", "clotty", "dip", "pooter", "spider", "fatty", "chub", "big_spider"]},
     "rolls": [6]
   },
   "steps": [
@@ -18,7 +18,7 @@
     "after": [{"player": 0, "dead": false, "cents": 1}, {"player": 1, "dead": true, "items": []}, {"player": 2, "dead": true, "items": []}],
     "events": [{"kind": "died", "player": 1}, {"kind": "died", "player": 2}, {"kind": "died", "player": 0, "none": true}],
     "monsters": [{"slot": 1, "card": "clotty"}],
-    "decks": {"monster": ["dip", "pooter", "spider", "fatty", "chub", "mothers_shadow"]},
+    "decks": {"monster": ["dip", "pooter", "spider", "fatty", "chub", "big_spider", "mothers_shadow"]},
     "discards": {"treasure": ["spoon_bender", "jawbone"], "monster": ["fly"]}
   }
 }
