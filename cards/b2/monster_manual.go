@@ -17,7 +17,7 @@ var monsterManual = engine.CardDef{
 			Text:    "↷: Choose a monster. The active player must attack that monster this turn if able.",
 			Costs:   []engine.Cost{engine.Tap()},
 			Targets: []engine.TargetSpec{engine.Choose(engine.TargetMonster)},
-			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) { c.G.Turn.MustAttack = c.Targets[0].Object })},
+			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) { c.G.Turn.ManualAttack = c.Targets[0].Object })},
 		},
 	},
 }

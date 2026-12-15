@@ -35,6 +35,10 @@ type Turn struct {
 	// MustAttack is a monster the active player must attack this turn if
 	// able (Monster Manual).
 	MustAttack ObjectID `json:"must_attack,omitempty"`
+	// ManualAttack is Monster Manual's monster: it comes before every
+	// other forced attack, and Mom's Eye Shadow can't move it (S-DCR
+	// #119, #152, #110; Q-76).
+	ManualAttack ObjectID `json:"manual_attack,omitempty"`
 	// MustAttacks is how many more attacks the active player must make;
 	// MustAttackDeck of them on the monster deck.
 	MustAttacks    int `json:"must_attacks,omitempty"`

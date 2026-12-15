@@ -1054,6 +1054,7 @@ On 2026-10-09 the owner parked every open decision for later.
 4. Options: (a) follow Yuggy, and update R-ATK-03; (b) keep it.
 5. Status: **Resolved** (owner, 2026-12-15): (a), follow Yuggy; R-ATK-03 changes in 3.11.
 6. Basis: **Official** (Yuggy; Sevenut for Eye Shadow).
+7. Fixed in 3.11: tests krampus/monster-manual-comes-first, moms_eye_shadow/no-pick-against-monster-manual; R-ATK-03 updated.
 
 ### Q-77 A copy loses Eden's Eternal
 
@@ -1349,7 +1350,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 107 | 2023-09 | Gello | It must answer before the damage resolves | Holds (S-DIS row 16) |
 | 108 | 2023-09 | Pandora's Box, Modeling Clay | A box that became a soul keeps its abilities | Holds (R-CARD-38) |
 | 109 | 2023-09 | Stony | A covered monster doesn't see the death of the one above | Holds (R-ZONE-11); card not in the game |
-| 110 | 2023-09 | Mom's Eye Shadow, Monster Manual | Eye Shadow can't pick a monster the attacker can't attack | **Resolved** (Q-76); fix in 3.11 |
+| 110 | 2023-09 | Mom's Eye Shadow, Monster Manual | Eye Shadow can't pick a monster the attacker can't attack | **Fixed** (Q-76); tests krampus/monster-manual-comes-first, moms_eye_shadow/no-pick-against-monster-manual; R-ATK-03 updated |
 | 111 | 2023-09 | Lust For Blood! | The active player may choose themselves | **Fixed** (Q-73); test lust_for_blood/may-choose-yourself |
 | 112 | 2023-09 | Boss Rush!, Delirium, Dogma | Only monsters with a soul are bosses | Holds (Boss Rush! checks the soul) |
 | 113 | 2023-09 | Events | Covering removes an event's abilities; uncovered, they trigger again | Superseded by row 154 |
@@ -1358,7 +1359,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 116 | 2023-10 | Magic Marker, Gurdy (alt art) | A change ends as soon as the card leaves play | Not in the game |
 | 117 | 2023-10 | Shadow Of War | Errata: a non-eternal item | Holds (the engine offers non-eternal only) |
 | 118 | 2023-11 | Krampus, Champion Belt | A forced attack takes the first attack of the turn | Holds (R-ATK-22) |
-| 119 | 2023-11 | Krampus, Monster Manual | With several forced targets the attacker picks, but Monster Manual wins | **Resolved** (Q-76); fix in 3.11 |
+| 119 | 2023-11 | Krampus, Monster Manual | With several forced targets the attacker picks, but Monster Manual wins | **Fixed** (Q-76); tests krampus/monster-manual-comes-first, moms_eye_shadow/no-pick-against-monster-manual; R-ATK-03 updated |
 | 120 | 2023-12 | Friendly Ball, Gurdy (alt art) | A monster under Friendly Ball is not "covered in a slot" | Holds (R-ZONE-13) |
 | 121 | 2024-01 | Black Champions | Static HP changes count for "monsters with 2 or less HP" | Not in the game |
 | 122 | 2024-01 | Glitch, Belly Button | Each copy adds a loot play while it exists | **Resolved** (Q-66); fix in 3.11 |
@@ -1391,7 +1392,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 149 | 2024-07 | Haunted!, Steven | Skipped turns stack; extra turns stack too | Skips hold; extra turns **Fixed** (Q-59); test xix_the_sun/two-suns-two-extra-turns |
 | 150 | 2024-07 | Dead Weight | It may cancel the trigger of a destroyed one-use item | Holds (checks the card, not the zone) |
 | 151 | 2024-08 | Team Up | After each roll of the active player, each chosen player rolls | Holds (R-ABIL-25) |
-| 152 | 2024-08 | Monster Manual, Krampus | Monster Manual wins over Krampus | **Resolved** (Q-76); fix in 3.11 |
+| 152 | 2024-08 | Monster Manual, Krampus | Monster Manual wins over Krampus | **Fixed** (Q-76); tests krampus/monster-manual-comes-first, moms_eye_shadow/no-pick-against-monster-manual; R-ATK-03 updated |
 | 153 | 2024-08 | Keeper's Box | Setup cards don't enter play | Holds (setup triggers nothing, 19.25) |
 | 154 | 2024-09 | Events, Boss Rush! | An event goes to discard as its abilities go on the stack | **Resolved** (Q-78); fix in 3.11 |
 | 155 | 2024-10 | VIII. Justice, Blank Card | Values are fixed as the ability goes on the stack | **Resolved** (Q-67); fix in 3.11 |

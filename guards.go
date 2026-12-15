@@ -48,6 +48,9 @@ func (g *Game) noSpoils(dying ObjectID) bool {
 // counts; one in a discard, a deck or souls is no attack target. With
 // several owed, the attacker picks (R-ATK-03).
 func (g *Game) owedTargets() []ObjectID {
+	if m := g.manualTarget(); m != 0 {
+		return []ObjectID{m} // Monster Manual first (Q-76)
+	}
 	var out []ObjectID
 	if id := g.Turn.MustAttack; id != 0 && g.Object(id).Zone.Kind == ZoneInPlay && g.CanBeAttacked(id) {
 		out = append(out, id)
@@ -111,7 +114,8 @@ func (g *Game) attackRandom(ids []ObjectID) {
 // attackChosen starts the attack on id, unless another player may
 // redirect it first (Mom's Eye Shadow).
 func (g *Game) attackChosen(id ObjectID) {
-	if q, ok := g.redirector(); ok && g.Object(id).Role == RoleMonster {
+	// Mom's Eye Shadow can't pick against Monster Manual (Q-76).
+	if q, ok := g.redirector(); ok && g.Object(id).Role == RoleMonster && g.manualTarget() == 0 {
 		g.askRedirect(q, id)
 		return
 	}
@@ -121,6 +125,15 @@ func (g *Game) attackChosen(id ObjectID) {
 func btoi(b bool) int {
 	if b {
 		return 1
+	}
+	return 0
+}
+
+// manualTarget is Monster Manual's monster while the active player must
+// still attack it and can (Q-76), or 0.
+func (g *Game) manualTarget() ObjectID {
+	if id := g.Turn.ManualAttack; id != 0 && g.Object(id).Zone.Kind == ZoneInPlay && g.CanBeAttacked(id) {
+		return id
 	}
 	return 0
 }

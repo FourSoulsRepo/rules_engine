@@ -432,6 +432,11 @@ func (g *Game) spendAttack() {
 // goes to one of its monsters at random; with another forced attack the
 // attacker picks which comes first, the random one as the last option.
 func (g *Game) askAttackTarget() {
+	if m := g.manualTarget(); m != 0 {
+		// Monster Manual comes before every other forced attack (Q-76).
+		g.ask(Choice{Purpose: ChooseAttackTarget, Player: g.Turn.Active, Rule: "R-ATK-03", Objects: []ObjectID{m}}, g.targetLabels([]ObjectID{m}))
+		return
+	}
 	random := g.randomAttackTargets()
 	if g.Turn.MustAttackDeck > 0 {
 		g.Turn.MustAttackDeck--
@@ -561,7 +566,10 @@ func (g *Game) startAttack(target ObjectID) {
 	g.Attack.Share = append(g.Attack.Share, g.Turn.NextShare...)
 	g.Turn.NextHelpers, g.Turn.NextShare = nil, nil
 	if g.Turn.MustAttack == target {
-		g.Turn.MustAttack = 0 // the forced attack is made (Monster Manual, Krampus)
+		g.Turn.MustAttack = 0 // the forced attack is made (Krampus)
+	}
+	if g.Turn.ManualAttack == target {
+		g.Turn.ManualAttack = 0 // Monster Manual's attack is made (Q-76)
 	}
 	if slices.Contains(g.Turn.MustAttackOneOfCards, g.Object(target).Card) {
 		g.Turn.MustAttackOneOfCards = nil // made on one of them (Boss Rush!, 19.241)
