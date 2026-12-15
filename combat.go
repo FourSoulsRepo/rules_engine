@@ -497,6 +497,7 @@ func (g *Game) targetLabels(ids []ObjectID) []Msg {
 // attackDeck reveals the top monster card; the attacker picks its slot
 // (R-ATK-08).
 func (g *Game) attackDeck() {
+	g.Turn.DeckAttacksMade++
 	id, ok := g.drawTop(MonsterDeck)
 	if !ok {
 		g.endAttack()

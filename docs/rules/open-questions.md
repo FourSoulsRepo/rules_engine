@@ -918,6 +918,7 @@ On 2026-10-09 the owner parked every open decision for later.
 4. Options: (a) follow Yuggy; (b) keep 2 more.
 5. Status: **Resolved** (owner, 2026-12-15): (a), follow Yuggy.
 6. Basis: **Official** (Yuggy).
+7. Fixed in 3.11: test ambush/must-attack-the-deck-once-more.
 
 ### Q-65 Devil Deal's errata
 
@@ -1104,7 +1105,7 @@ Candidates for situation tests; check each against the English rules.
 | # | Card | Ruling (summary) | Status |
 |---|---|---|---|
 | 1 | Two of Clubs | Activating it twice still only doubles; a replacement applies once per event (R-ABIL-32) | Holds (Q-09, R-ABIL-36); tests |
-| 2 | Ambush! | Attacks on the monster deck made earlier this turn count toward its 2; the rest are additional attacks | **Parked** (2026-10-09); the engine forces 2 more |
+| 2 | Ambush! | Attacks on the monster deck made earlier this turn count toward its 2; the rest are additional attacks | **Fixed** in 3.11 (Q-64, S-DCR #114); test |
 | 3 | Multi-dice "choose one result" | Only the chosen result affects the game | Consistent; test later (later sets) |
 | 4 | Mulliboom, The Lamb | ATK is printed with "!" (4!, 6!); card_db has no meaning for it; the engine uses the number | **Resolved**: "!" is only design (owner, 2026-10-09) |
 | 5 | Devil Deal | card_db lists five options; the engine reads three: discard / loot 2, take 1 / take 2, search a Guppy | **Resolved**: three choices (owner, 2026-10-09) |
@@ -1341,7 +1342,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 111 | 2023-09 | Lust For Blood! | The active player may choose themselves | **Resolved** (Q-73); fix in 3.11 |
 | 112 | 2023-09 | Boss Rush!, Delirium, Dogma | Only monsters with a soul are bosses | Holds (Boss Rush! checks the soul) |
 | 113 | 2023-09 | Events | Covering removes an event's abilities; uncovered, they trigger again | Superseded by row 154 |
-| 114 | 2023-10 | Ambush! | Two deck attacks in total this turn; earlier ones count | **Resolved** (Q-64); fix in 3.11 |
+| 114 | 2023-10 | Ambush! | Two deck attacks in total this turn; earlier ones count | **Fixed** (Q-64); test ambush/must-attack-the-deck-once-more |
 | 115 | 2023-10 | Monstro's Tooth | Errata: a non-eternal item | **Fixed** (Q-72); test monstros_tooth/eternal-items-are-not-offered |
 | 116 | 2023-10 | Magic Marker, Gurdy (alt art) | A change ends as soon as the card leaves play | Not in the game |
 | 117 | 2023-10 | Shadow Of War | Errata: a non-eternal item | Holds (the engine offers non-eternal only) |

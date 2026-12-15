@@ -54,6 +54,9 @@ type Turn struct {
 	RandomAttackMade bool `json:"random_attack_made,omitempty"`
 	// DeckAttacks are extra attacks only on the monster deck.
 	DeckAttacks int `json:"deck_attacks,omitempty"`
+	// DeckAttacksMade counts the attacks on the monster deck this turn:
+	// Ambush! asks for 2 in total (S-DCR #114, Q-64).
+	DeckAttacksMade int `json:"deck_attacks_made,omitempty"`
 	// ShopBought counts shop items purchased this turn; FreeShopItem makes
 	// the first one cost 0¢ (Credit Card).
 	ShopBought   int  `json:"shop_bought,omitempty"`
