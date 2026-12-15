@@ -441,32 +441,64 @@ func ForcedDiscard(n int) func(c *engine.Ctx, a []int) {
 // DamageAnything is "deal n damage to a monster or player", picked on
 // resolution.
 func DamageAnything(n int) engine.Effect {
-	targets := func(g *engine.Game) []engine.Target {
-		var out []engine.Target
-		for _, id := range MonstersInPlay(g) {
-			out = append(out, engine.Target{Object: id})
-		}
-		for _, p := range LivingPlayers(g, engine.NoPlayer) {
-			out = append(out, engine.Target{Player: p, IsPlayer: true})
-		}
-		return out
-	}
 	return engine.Ask(func(c *engine.Ctx, a []int) {
 		if a[0] >= 0 {
-			c.G.DealDamageTo(targets(c.G)[a[0]], n, c.Controller, c.Source)
+			c.G.DealDamageTo(damageTargets(c.G)[a[0]], n, c.Controller, c.Source)
 		}
-	}, engine.Question{Text: AskDamageTo, Options: func(c *engine.Ctx, _ []int) []engine.Msg {
-		var out []engine.Msg
-		for _, t := range targets(c.G) {
-			if t.IsPlayer {
-				out = append(out, PlayerLabel(c.G, t.Player))
-			} else {
-				out = append(out, engine.CardOption(c.G.Object(t.Object).Card))
-			}
-		}
-		return out
-	}})
+	}, damageTargetQuestion)
 }
+
+// DamageDivided is "deal n damage divided as they choose to any number
+// of monsters or players": a target for each point, then one instance
+// per target, in the order first picked (S-DCR #79, Q-69).
+func DamageDivided(n int) engine.Effect {
+	questions := make([]engine.Question, n)
+	for i := range questions {
+		questions[i] = damageTargetQuestion
+	}
+	return engine.Ask(func(c *engine.Ctx, a []int) {
+		targets := damageTargets(c.G)
+		var order []engine.Target
+		amount := map[engine.Target]int{}
+		for _, i := range a {
+			if i < 0 || i >= len(targets) {
+				continue
+			}
+			t := targets[i]
+			if amount[t] == 0 {
+				order = append(order, t)
+			}
+			amount[t]++
+		}
+		for _, t := range order {
+			c.G.DealDamageTo(t, amount[t], c.Controller, c.Source)
+		}
+	}, questions...)
+}
+
+// damageTargets are the monsters in play and the living players.
+func damageTargets(g *engine.Game) []engine.Target {
+	var out []engine.Target
+	for _, id := range MonstersInPlay(g) {
+		out = append(out, engine.Target{Object: id})
+	}
+	for _, p := range LivingPlayers(g, engine.NoPlayer) {
+		out = append(out, engine.Target{Player: p, IsPlayer: true})
+	}
+	return out
+}
+
+var damageTargetQuestion = engine.Question{Text: AskDamageTo, Options: func(c *engine.Ctx, _ []int) []engine.Msg {
+	var out []engine.Msg
+	for _, t := range damageTargets(c.G) {
+		if t.IsPlayer {
+			out = append(out, PlayerLabel(c.G, t.Player))
+		} else {
+			out = append(out, engine.CardOption(c.G.Object(t.Object).Card))
+		}
+	}
+	return out
+}}
 
 // AttackRollOnThis triggers when the attacking player's attack roll
 // against this monster resolves as n.

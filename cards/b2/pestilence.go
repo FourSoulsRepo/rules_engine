@@ -1,6 +1,9 @@
 package b2
 
-import engine "github.com/FourSoulsRepo/rules_engine"
+import (
+	engine "github.com/FourSoulsRepo/rules_engine"
+	"github.com/FourSoulsRepo/rules_engine/cards/cardkit"
+)
 
 // Pestilence (Boss Card)
 //
@@ -19,7 +22,7 @@ var pestilence = engine.CardDef{
 			Kind:    engine.Triggered,
 			Text:    "When this dies, the active player deals 2 damage divided as they choose to any number of monsters or players.",
 			Trigger: engine.WhenThisDies(),
-			Effects: []engine.Effect{damageAnything(1), damageAnything(1)},
+			Effects: []engine.Effect{cardkit.DamageDivided(2)}, // one instance per target (Q-69)
 		},
 	},
 }

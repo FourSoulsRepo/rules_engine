@@ -9,7 +9,6 @@ var (
 	changeRollBy            = cardkit.ChangeRollBy
 	damageAMonster          = cardkit.DamageAMonster
 	damageAPlayer           = cardkit.DamageAPlayer
-	damageAnything          = cardkit.DamageAnything
 	damageEqualToRoll       = cardkit.DamageEqualToRoll
 	discardOne              = cardkit.DiscardOne
 	eachMonsterGains        = cardkit.EachMonsterGains
