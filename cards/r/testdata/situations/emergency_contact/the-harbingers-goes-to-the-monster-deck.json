@@ -1,0 +1,18 @@
+{
+  "title": "Isaac's attack roll of 1 on The Harbingers waits on the stack; he plays Emergency Contact: does The Harbingers go to the bottom of the monster deck?",
+  "source": ["card emergency_contact", "card the_harbingers", "S-DCR #174", "Q-79", "R-CARD-40"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "hand": ["emergency_contact"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["the_harbingers", "fly"],
+    "decks": {"monster": ["dip"]},
+    "stack": [{"kind": "attack_roll", "dice_roll": 1, "card": "the_harbingers", "owner": 0}]
+  },
+  "action": {"player": 0, "kind": "play", "card": "emergency_contact"},
+  "expect": {
+    "allowed": true,
+    "monsters": [{"slot": 1, "card": "dip"}, {"slot": 2, "card": "fly"}],
+    "deck_bottoms": {"monster": ["the_harbingers"]}
+  }
+}

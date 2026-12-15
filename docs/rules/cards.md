@@ -61,4 +61,4 @@ Sources: S-OFF Card Types; S-RU Типы карт.
 37. **R-CARD-37** *(Requiem)* "Gain a treasure" takes a card from the treasure deck, also when buying the top of the deck; a bought shop item is gained as an item, not as a treasure (S-YUG: Damocles; Soul of Pride).
 38. **R-CARD-38** *(Requiem)* An item that becomes a soul keeps its abilities unless it says it loses them (S-YUG: Experimental Treatment, Pandora's Box).
 39. **R-CARD-39** *(Requiem)* **Two-sided cards** (The Enigma, Anima Sola, The Harbingers) start front up; only the face-up side's name, stats and abilities count (R-MECH-33).
-40. **R-CARD-40** *(Requiem)* The Harbingers starts outside the game and is never in the monster deck; only an ability puts it into play (Dogma) (S-OFF, S-YUG).
+40. **R-CARD-40** *(Requiem)* The Harbingers starts outside the game; only an ability puts it into play (Dogma) (S-OFF, S-YUG). An ability may put it into the monster deck, as a monster card (Emergency Contact: S-DCR #174, Q-79); put into discard, it leaves the game (S-DCR #19).

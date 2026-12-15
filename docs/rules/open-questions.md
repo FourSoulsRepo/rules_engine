@@ -1088,6 +1088,7 @@ On 2026-10-09 the owner parked every open decision for later.
 4. Options: (a) follow Yuggy, and update R-CARD-40; (b) keep it.
 5. Status: **Resolved** (owner, 2026-12-15): (a), follow Yuggy; R-CARD-40 changes in 3.11.
 6. Basis: **Official** (Yuggy).
+7. Fixed in 3.11: test emergency_contact/the-harbingers-goes-to-the-monster-deck; R-CARD-40 updated; no Ambush! monster exists in our sets, so that part has no test.
 
 ## Old rulings re-checked (R-07)
 
@@ -1411,7 +1412,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 171 | 2025-05 | Conjoined D6 | Rolls over 6 are 6 | Holds (R-DICE-01); card not in the game |
 | 172 | 2025-06 | Abyss, Bag Lunch | A replaced destruction fails "if you do" | Holds; test |
 | 173 | 2025-06 | — | Gaining 0 is not gaining | Holds for Counterfeit Penny |
-| 174 | 2025-07 | Emergency Contact, The Harbingers, Ambush! | The Harbingers goes to the monster deck; Ambush! to the loot discard | **Resolved** (Q-79); fix in 3.11 |
+| 174 | 2025-07 | Emergency Contact, The Harbingers, Ambush! | The Harbingers goes to the monster deck; Ambush! to the loot discard | **Fixed** (Q-79); test emergency_contact/the-harbingers-goes-to-the-monster-deck; R-CARD-40 updated; no Ambush! monster exists in our sets, so that part has no test |
 | 175 | 2025-10 | Stacy | — | Not in the game |
 | 176 | 2026-02 | Guppy's Hairball, Soul Heart | A "would" trigger doesn't happen if the damage is prevented | **Fixed** (Q-71); test guppys_hairball/no-roll-when-already-prevented; every "would take damage" trigger (The Duke Of Flies, The Scourge, Hornfel) |
 | 177 | 2026-04 | Monster Card | The death holding zone is out of play: no soul from a copy | Not in the game |
