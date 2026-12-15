@@ -12,9 +12,16 @@ var decoy = engine.CardDef{
 	Tap:    true,
 	Abilities: []engine.Ability{
 		{
-			Kind:    engine.Activated,
-			Text:    "↷: Swap this with a non-eternal item another player controls.",
-			Costs:   []engine.Cost{engine.Tap()},
+			Kind:  engine.Activated,
+			Text:  "↷: Swap this with a non-eternal item another player controls.",
+			Costs: []engine.Cost{engine.Tap()},
+			// "This" is swapped too: it must be an item you control, so
+			// ? Card, a loot card nobody controls, can't copy it (S-DCR #14,
+			// R-ABIL-40, 19.259).
+			Needs: []engine.Need{engine.ActsOn(func(g *engine.Game, p engine.PlayerID, self engine.ObjectID) bool {
+				o := g.Object(self)
+				return o.Zone.Kind == engine.ZoneInPlay && o.Role == engine.RoleItem && o.Controller == p
+			})},
 			Targets: []engine.TargetSpec{engine.ChooseWhere(engine.TargetItem, othersNonEternal)},
 			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
 				them := c.Targets[0].Player

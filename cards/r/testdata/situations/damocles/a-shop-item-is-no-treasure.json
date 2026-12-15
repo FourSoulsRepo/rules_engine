@@ -1,0 +1,13 @@
+{
+  "title": "Isaac with Damocles buys the shop's Breakfast: a shop item is not a treasure, so does he gain only Breakfast?",
+  "source": ["S-DCR #11", "card damocles", "R-CARD-37", "R-SHOP-03"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["damocles"], "cents": 10}, {"character": "cain"}],
+    "active": 0,
+    "shop": ["breakfast"],
+    "decks": {"treasure": ["dinner", "book_of_sin"]}
+  },
+  "action": {"player": 0, "kind": "purchase", "choices": ["breakfast"]},
+  "expect": {"allowed": true, "after": [{"player": 0, "cents": 0, "items": ["damocles", "breakfast"]}]}
+}

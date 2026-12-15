@@ -1,0 +1,15 @@
+{
+  "title": "Isaac paid 10¢ for Pay To Play on Cain's Breakfast; in response Cain rerolls Breakfast with The D20: does Pay To Play fizzle, Isaac's 10¢ stay spent, and Cain keep the new item?",
+  "source": ["S-DCR #20", "card pay_to_play", "card the_d20", "R-ABIL-04", "R-ABIL-06", "R-MECH-48"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["pay_to_play"]}, {"character": "cain", "items": ["breakfast", "the_d20"]}],
+    "active": 0,
+    "decks": {"treasure": ["dinner"]},
+    "stack": [{"kind": "activate", "card": "pay_to_play", "owner": 0, "choices": ["breakfast"]}],
+    "priority": 1
+  },
+  "action": {"player": 1, "kind": "activate", "card": "the_d20", "choices": ["breakfast"]},
+  "expect": {"allowed": true, "resolved": ["the_d20", "pay_to_play"], "discards": {"treasure": ["breakfast"]},
+    "after": [{"player": 0, "cents": 0, "items": ["pay_to_play"]}, {"player": 1, "items": ["dinner", "the_d20"], "deactivated": ["the_d20"]}]}
+}

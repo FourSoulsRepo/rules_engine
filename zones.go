@@ -75,6 +75,11 @@ func (g *Game) refillDeck(d DeckKind) {
 // discard puts an object on top of its deck's discard pile (R-ZONE-06)
 // and returns the new object. Callers remove it from its old zone list.
 func (g *Game) discard(id ObjectID, d DeckKind) ObjectID {
+	if own, _ := g.cards.find(g.Object(id).Card); d == MonsterDeck && own.Outside {
+		// Not part of the monster deck, so no pile: it leaves the game
+		// and may come back from outside (R-ZONE-06, R-CARD-40, 19.258).
+		return g.move(id, Zone{Kind: ZoneOutside}, NoPlayer)
+	}
 	nid := g.move(id, DiscardZone(d), NoPlayer)
 	g.Discards[d] = append(g.Discards[d], nid)
 	return nid

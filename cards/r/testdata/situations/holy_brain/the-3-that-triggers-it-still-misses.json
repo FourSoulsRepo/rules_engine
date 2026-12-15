@@ -1,0 +1,19 @@
+{
+  "title": "Holy Brain is beside the Dip (DC 4); Isaac rolls a 3 against the Dip: does the 3 still miss, as the -1 DC counts only from his next roll, which then hits with a 3?",
+  "source": ["S-DCR #32", "card holy_brain", "card dip", "R-ATK-12", "R-ATK-13"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["dip", "holy_brain"],
+    "rolls": [3, 3]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["dip"]},
+    {"kind": "throw",
+     "expect": {"allowed": true, "resolved_rolls": [3], "monsters": [{"card": "dip", "damage": 0, "evasion": 3}, {"card": "holy_brain", "evasion": 2}], "after": [{"player": 0, "damage": 1}]}},
+    {"kind": "throw",
+     "expect": {"allowed": true, "resolved_rolls": [3], "monsters": [{"card": "dip", "dead": true}, {"card": "holy_brain", "evasion": 1}], "after": [{"player": 0, "damage": 1}]}}
+  ],
+  "expect": {"allowed": true, "resolved_rolls": [3, 3]}
+}

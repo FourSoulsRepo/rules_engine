@@ -1,0 +1,24 @@
+{
+  "title": "The Harbingers is in slot 2; Isaac declares his attack on Dogma, so The Harbingers is put into discard: does it leave the game, not the monster discard, and come back from outside when he kills Dogma?",
+  "source": ["S-DCR #19", "card dogma", "card the_harbingers", "R-ZONE-06", "R-ZONE-15"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["dogma", "the_harbingers"],
+    "monster_damage": {"dogma": 3},
+    "decks": {"monster": ["clotty", "clotty"], "treasure": ["book_of_sin", "the_d6"]},
+    "rolls": [6]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["dogma"],
+     "expect": {"allowed": true, "resolved": ["dogma"], "discards": {"monster": []}, "monsters": [{"slot": 1, "card": "dogma"}, {"slot": 2, "card": "clotty"}]}},
+    {"kind": "throw", "choices": ["ask.slot 1"]}
+  ],
+  "expect": {
+    "allowed": true,
+    "resolved_rolls": [6],
+    "discards": {"monster": ["dogma"]},
+    "monsters": [{"card": "dogma", "dead": true}, {"slot": 3, "card": "the_harbingers"}]
+  }
+}

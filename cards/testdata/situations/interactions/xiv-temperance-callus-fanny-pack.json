@@ -1,0 +1,12 @@
+{
+  "title": "Isaac has Callus and Fanny Pack and plays XIV. Temperance for 1 damage and 4¢: Callus prevents the damage, so he took none; does Fanny Pack's \"each time you take damage\" stay silent?",
+  "source": ["S-DCR #30", "card xiv_temperance", "card callus", "card fanny_pack", "R-MECH-46", "R-MECH-51"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["callus", "fanny_pack"], "hand": ["xiv_temperance"]}, {"character": "cain"}],
+    "active": 0
+  },
+  "action": {"player": 0, "kind": "play", "card": "xiv_temperance", "choices": ["Take 1 damage and gain 4¢."]},
+  "expect": {"allowed": true, "events": [{"kind": "damaged", "player": 0, "none": true}, {"kind": "looted", "player": 0, "none": true}],
+    "after": [{"player": 0, "damage": 0, "cents": 4, "hand": 0}]}
+}

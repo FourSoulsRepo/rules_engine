@@ -1,6 +1,6 @@
 {
   "title": "Krampus challenge, Normal: the loot present is destroyed; Isaac kills a monster worth 2¢, loot 1 and a soul and forgoes what he may; what does he gain?",
-  "source": ["card how_the_krampus_stole_christmas_norm", "R-KRAMPUS-07", "R-KRAMPUS-08", "Q-32", "Q-33", "R-ZONE-11"],
+  "source": ["card how_the_krampus_stole_christmas_norm", "R-KRAMPUS-07", "R-KRAMPUS-08", "Q-32", "Q-33", "R-ZONE-11", "R-ZONE-06"],
   "sets": ["b2", "challenge", "krampus_trial"],
   "setup": {
     "game": {"type": "challenge", "id": "krampus", "difficulty": "normal", "presents": [{"kind": "loot", "destroyed": true}]},
@@ -16,8 +16,8 @@
   "expect": {"allowed": true,
     "resolved_rolls": [6],
     "events": [{"kind": "forgone", "player": 0}],
-    "monsters": [{"card": "mixed_bag", "dead": true}, {"slot": 1, "card": "leech"}],
-    "discards": {"monster": ["mixed_bag"], "treasure": ["breakfast"]},
+    "monsters": [{"slot": 1, "card": "leech"}],
+    "discards": {"monster": [], "treasure": ["breakfast"]},
     "after": [{"player": 0, "cents": 0, "hand_cards": ["a_penny"], "souls": 0, "soul_cards": []}],
     "presents": [
       {"kind": "cents", "counters": 10},

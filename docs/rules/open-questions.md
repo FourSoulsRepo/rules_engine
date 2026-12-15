@@ -1246,39 +1246,39 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 
 | # | Date | Cards | Ruling (our words) | Status |
 |---|---|---|---|---|
-| 1 | 2021-10 | Dogma, The Harbingers | A dying monster leaves its slot, so The Harbingers may go into Dogma's own slot | Holds (R-DEATH-04; FreeSlots offers it) |
-| 2 | 2021-11 | Book of Belial | After an action the active player gets priority first | Holds (R-PRIO-02) |
+| 1 | 2021-10 | Dogma, The Harbingers | A dying monster leaves its slot, so The Harbingers may go into Dogma's own slot | Holds (R-DEATH-04; FreeSlots offers it); test dogma/clears-the-slots-then-brings-the-harbingers |
+| 2 | 2021-11 | Book of Belial | After an action the active player gets priority first | Holds (R-PRIO-02); test `TestNoValueBeforeTheThrow` (`stack_test.go`) |
 | 3 | 2021-11 | Tainted Lazarus | Flipping a character doesn't heal; everyone heals at the end of each turn | Not in the game; R-TURN-13 holds |
-| 4 | 2021-11 | Meat!, Synthoil | Static roll changes don't use the stack; they apply as the roll resolves | Holds (R-DICE-06) |
-| 5 | 2021-11 | — | Giving ¢ is not gaining it | Holds (R-MECH-35, R-BARTER-11) |
+| 4 | 2021-11 | Meat!, Synthoil | Static roll changes don't use the stack; they apply as the roll resolves | Holds (R-DICE-06); test interactions/meat-book-of-belial |
+| 5 | 2021-11 | — | Giving ¢ is not gaining it | Holds (R-MECH-35, R-BARTER-11); test barter/accepted-offer-moves-the-cents |
 | 6 | 2021-12 | Holy Chest | "Prevent the next 2 damage" stops two hits of 1 or one hit of 2 | **Resolved** (Q-58); fix in 3.11 |
-| 7 | 2022-01 | Headless Horseman, Chaos Card | Its first death each turn is prevented; it has 2 HP, +1 DC, -1 ATK till end of turn | Holds; test |
-| 8 | 2022-01 | Sacred Heart, Dry Baby | "When", "at", "each time" are triggers; activated and paid abilities are not | Holds (R-ABIL-13, R-ABIL-30); "if" alone is no replacement (row 176) |
-| 9 | 2022-01 | Hornfel, Callus | Only damage from an attack roll is combat damage; Callus stops Hornfel's 1 damage | Holds; tests |
+| 7 | 2022-01 | Headless Horseman, Chaos Card | Its first death each turn is prevented; it has 2 HP, +1 DC, -1 ATK till end of turn | Holds; test headless_horseman/first-death-each-turn-is-prevented |
+| 8 | 2022-01 | Sacred Heart, Dry Baby | "When", "at", "each time" are triggers; activated and paid abilities are not | Holds (R-ABIL-13, R-ABIL-30); test sacred_heart/a-trigger-that-uses-the-stack; "if" alone is no replacement (row 176) |
+| 9 | 2022-01 | Hornfel, Callus | Only damage from an attack roll is combat damage; Callus stops Hornfel's 1 damage | Holds; tests hornfel/combat-damage-to-isaac-is-prevented, interactions/hornfel-callus |
 | 10 | 2022-01 | Bomb, Isaac | Dead players may be targeted (Sevenut, 2022) | Superseded by S-YUG row 19 (R-ABIL-35, Q-07) |
-| 11 | 2022-01 | Damocles, Steamy Sale! | A bought shop item is not a treasure; the deck top is; Steamy Sale! lowers shop items only | Holds (R-CARD-37); Damocles test |
-| 12 | 2022-01 | Bosses worth 2 | A soul worth 2 is one soul; stolen or destroyed whole | Holds (R-CARD-20) |
+| 11 | 2022-01 | Damocles, Steamy Sale! | A bought shop item is not a treasure; the deck top is; Steamy Sale! lowers shop items only | Holds (R-CARD-37); tests damocles/a-purchase-gains-2-treasures, damocles/a-shop-item-is-no-treasure, steamy_sale/full-price-for-the-treasure-deck, steamy_sale/shop-item-for-5-cents |
+| 12 | 2022-01 | Bosses worth 2 | A soul worth 2 is one soul; stolen or destroyed whole | Holds (R-CARD-20); tests moms_shovel/steals-a-soul-worth-2-whole, xx_judgement/destroys-a-soul-worth-2-whole |
 | 13 | 2022-01 | "Water bottle" | A cancel-all card doesn't cancel attack or purchase declarations; it cancels attack rolls | Not in the game |
-| 14 | 2022-01 | ? Card, Magic Skin, Decoy | Copying Magic Skin gains the treasure; "give this away" does nothing for a loot | Likely holds; test in 3.11 |
-| 15 | 2022-01 | Eternal | Keywords like Eternal are abilities | Holds (R-ABIL-38) |
+| 14 | 2022-01 | ? Card, Magic Skin, Decoy | Copying Magic Skin gains the treasure; "give this away" does nothing for a loot | Holds; test interactions/questionmark-card-magic-skin; ? Card copying Decoy **Fixed** in 19.259; test interactions/questionmark-card-decoy-cannot-be-copied |
+| 15 | 2022-01 | Eternal | Keywords like Eternal are abilities | Holds (R-ABIL-38); test the_bone/soul-can-be-destroyed |
 | 16 | 2022-01 | "Gun that kills the past" | The extra turn goes to its user, then turn order goes on | Not in the game |
 | 17 | 2022-01 | Keeper's Box, Keeper's Sack | Shop items may trigger on entering play | Holds (R-CARD-05); cards not in the game |
 | 18 | 2022-01 | — | — | Not a ruling: its question is lost |
-| 19 | 2022-03 | The Harbingers, Dogma | A discarded Harbingers leaves the game; with none outside, Dogma's trigger does nothing | Holds (R-ZONE-06, R-ZONE-15); see row 174 |
-| 20 | 2022-03 | Pay To Play | Its target is chosen on use; a rerolled target makes it fizzle, the 10¢ are spent | Holds (R-ABIL-04, R-ABIL-06); no fizzle test |
+| 19 | 2022-03 | The Harbingers, Dogma | A discarded Harbingers leaves the game; with none outside, Dogma's trigger does nothing | **Fixed** in 19.258 (R-ZONE-06, R-ZONE-15); tests interactions/dogma-the-harbingers-discarded-leaves-the-game, interactions/dogma-the-harbingers-in-play-nothing-comes; see row 174 |
+| 20 | 2022-03 | Pay To Play | Its target is chosen on use; a rerolled target makes it fizzle, the 10¢ are spent | Holds (R-ABIL-04, R-ABIL-06); test interactions/pay-to-play-the-d20 |
 | 21 | 2022-05 | Pink Knight | Only the active player gains rewards | Holds (R-CARD-13); card not in the game |
-| 22 | 2022-05 | Lodestone | It doesn't change the roll that triggered it | Holds; test (S-YUG row 46) |
-| 23 | 2022-06 | Two of Clubs | It doesn't stack (Ed) | Holds (Q-09, R-ABIL-36) |
-| 24 | 2022-06 | Keeper's Box | Passive abilities don't work in the shop; entering play is the exception | Holds (R-CARD-05) |
+| 22 | 2022-05 | Lodestone | It doesn't change the roll that triggered it | Holds; test lodestone/the-3-that-triggers-it-still-misses (S-YUG row 46) |
+| 23 | 2022-06 | Two of Clubs | It doesn't stack (Ed) | Holds (Q-09, R-ABIL-36); test `TestRulingTwoOfClubsTwice` (`cards/b2/interactions_test.go`) |
+| 24 | 2022-06 | Keeper's Box | Passive abilities don't work in the shop; entering play is the exception | Holds (R-CARD-05); tests keepers_box/entering-a-shop-slot-adds-2-shop-slots, keepers_box/in-the-shop-gives-nothing |
 | 25 | 2022-06 | My Little Unicorn | No window between an attack roll and its damage (unsure) | Superseded by row 89 |
 | 26 | 2022-07 | Lost Soul, Curse of the Soulless | Lost Soul is gained as an item, then becomes a soul: the curse doesn't stop it | **Resolved** (Q-60); fix in 3.11 |
 | 27 | 2022-08 | Placebo, Pandora's Box, The Bone | An item that becomes a soul is worth its printed value, else 0 | **Fixed** in 19.256 (Q-61); test placebo/copies-pandoras-box-6-placebo-becomes-the-soul |
 | 28 | 2022-09 | The Mark, Satanic Bible, The Nail | — | Not a ruling: card texts |
-| 29 | 2022-09 | Soul of Pride | One counter per treasure gained, also several at once | Holds; test |
-| 30 | 2022-09 | XIV. Temperance | "Take damage" is not "when you take damage": triggers need damage taken | Holds (R-MECH-51) |
-| 31 | 2022-09 | Daddy Long Legs, Holy Brain | DC changes add up before the cap: +3 then -1 is still 6 | Holds (Evasion sums, then caps); no test |
-| 32 | 2022-09 | Holy Brain, Lodestone | A DC change from a roll counts from the next roll | Holds; tests |
-| 33 | 2022-09 | Boss Rush! | An event enters a slot, resolves, then goes to discard; both bosses may share a slot, in an order the player picks | Holds; tests; see row 154 |
+| 29 | 2022-09 | Soul of Pride | One counter per treasure gained, also several at once | Holds; test soul_of_pride/a-reward-of-2-treasures-puts-2-counters |
+| 30 | 2022-09 | XIV. Temperance | "Take damage" is not "when you take damage": triggers need damage taken | Holds (R-MECH-51); test interactions/xiv-temperance-callus-fanny-pack |
+| 31 | 2022-09 | Daddy Long Legs, Holy Brain | DC changes add up before the cap: +3 then -1 is still 6 | Holds (Evasion sums, then caps); test interactions/daddy-long-legs-holy-brain-dc-sums-before-the-cap |
+| 32 | 2022-09 | Holy Brain, Lodestone | A DC change from a roll counts from the next roll | Holds; tests holy_brain/the-3-that-triggers-it-still-misses, lodestone/the-3-that-triggers-it-still-misses |
+| 33 | 2022-09 | Boss Rush! | An event enters a slot, resolves, then goes to discard; both bosses may share a slot, in an order the player picks | Holds in part; tests boss_rush/two-bosses-in-one-slot, boss_rush/one-slot-only-the-top-boss-may-be-attacked; the player's choice of order is bug 19.260, not fixed; see row 154 |
 | 34 | 2022-09 | Modeling Clay, Eden | Eden's eternal Modeling Clay loses Eternal when it copies | **Resolved** (Q-77); fix in 3.11 |
 | 35 | 2022-10 | — | Everything with HP heals to full at the end of every turn | Holds (R-TURN-13) |
 | 36 | 2022-10 | — | — | Not a ruling: card texts |

@@ -1,0 +1,23 @@
+{
+  "title": "Isaac plays ? Card and copies Cain's Magic Skin: does he gain the treasure, while \"give this to another player\" does nothing, as nobody controls a loot card on the stack?",
+  "source": ["S-DCR #14", "card questionmark_card", "card magic_skin", "R-MECH-11", "R-CARD-07"],
+  "sets": ["b2", "r", "fsp2"],
+  "setup": {
+    "players": [{"character": "isaac", "hand": ["questionmark_card"]}, {"character": "cain", "items": ["magic_skin"]}],
+    "active": 0,
+    "decks": {"treasure": ["book_of_sin"]}
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "questionmark_card",
+     "expect": {"allowed": true, "prompt": {"player": 0, "options": ["magic_skin: ↷: Gain +1 treasure, put a counter on this, then give this to another player.", "ask.cancel"]}}},
+    {"kind": "choose", "choices": ["magic_skin: ↷: Gain +1 treasure, put a counter on this, then give this to another player.", "player 2 (cain)"]}
+  ],
+  "expect": {
+    "allowed": true,
+    "discards": {"loot": ["questionmark_card"]},
+    "after": [
+      {"player": 0, "hand": 0, "items": ["book_of_sin"]},
+      {"player": 1, "items": ["magic_skin"], "deactivated": [], "counters": [{"card": "magic_skin", "count": 0}]}
+    ]
+  }
+}

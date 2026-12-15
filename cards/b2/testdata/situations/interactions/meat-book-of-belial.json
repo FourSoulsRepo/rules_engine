@@ -1,0 +1,17 @@
+{
+  "title": "Isaac has Meat! and his attack roll of 3 on the Dip (DC 4) is on the stack: is it still a 3 there, so Book of Belial makes it 2, and Meat! adds 1 only as it resolves, a 3 that misses?",
+  "source": ["S-DCR #4", "card meat", "card book_of_belial", "card dip", "R-DICE-04", "R-DICE-06", "R-ATK-12", "R-ATK-13"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["meat", "book_of_belial"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["dip", "fly"],
+    "stack": [{"kind": "attack_roll", "dice_roll": 3, "card": "dip", "owner": 0}],
+    "rolls": [5]
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "book_of_belial", "choices": ["Subtract 1 from a roll.", "ask.roll_of 3"]}
+  ],
+  "expect": {"allowed": true, "resolved": ["book_of_belial", "attack_roll"], "resolved_rolls": [3, 6],
+    "monsters": [{"card": "dip", "dead": true}], "after": [{"player": 0, "damage": 1, "deactivated": ["book_of_belial"]}]}
+}

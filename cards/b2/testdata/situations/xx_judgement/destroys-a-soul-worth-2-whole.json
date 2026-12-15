@@ -1,0 +1,11 @@
+{
+  "title": "Isaac plays XX. Judgement on Cain, who holds Mom (worth 2) and Monstro, and Cain destroys Mom: is the whole card and its 2 gone?",
+  "source": ["S-DCR #12", "card xx_judgement", "card mom", "R-CARD-20"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "hand": ["xx_judgement"]}, {"character": "cain", "souls": ["mom", "monstro"]}],
+    "active": 0
+  },
+  "action": {"player": 0, "kind": "play", "card": "xx_judgement", "choices": ["player 2 (cain)", "mom"]},
+  "expect": {"allowed": true, "after": [{"player": 1, "souls": 1, "soul_cards": ["monstro"]}]}
+}

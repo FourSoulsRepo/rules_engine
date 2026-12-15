@@ -1,0 +1,18 @@
+{
+  "title": "The Harbingers is in slot 2 and Isaac's Bomb! kills Dogma: with no Harbingers outside the game, does Dogma's trigger do nothing?",
+  "source": ["S-DCR #19", "card dogma", "card the_harbingers", "card bomb", "R-ZONE-15"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "hand": ["bomb"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["dogma", "the_harbingers"],
+    "monster_damage": {"dogma": 3},
+    "decks": {"monster": ["clotty", "clotty"], "treasure": ["book_of_sin", "the_d6"]}
+  },
+  "action": {"player": 0, "kind": "play", "card": "bomb", "choices": ["dogma", "ask.slot 1"]},
+  "expect": {
+    "allowed": true,
+    "monsters": [{"card": "dogma", "dead": true}, {"slot": 1, "card": "clotty"}, {"slot": 2, "card": "the_harbingers", "damage": 0}],
+    "discards": {"monster": ["dogma"], "loot": ["bomb"]}
+  }
+}

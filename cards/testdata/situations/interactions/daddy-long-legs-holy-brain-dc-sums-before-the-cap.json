@@ -1,0 +1,21 @@
+{
+  "title": "Isaac (5 HP) rolls three 1s against Daddy Long Legs, then a 3 with Holy Brain and the Dip (DC 4) out: is the Dip's DC 4 + 3 - 1 = 6, the changes summed before the cap at 6, not 6 - 1 = 5?",
+  "source": ["S-DCR #31", "card daddy_long_legs", "card holy_brain", "card dip", "card breakfast", "card dinner", "card lunch", "R-ATK-18", "R-ATK-12", "R-ATK-13"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["breakfast", "dinner", "lunch"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["daddy_long_legs", "holy_brain", "dip"],
+    "decks": {"monster": ["fly"]},
+    "rolls": [1, 1, 1, 3, 6, 6, 6, 6]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["daddy_long_legs"]}
+  ],
+  "expect": {
+    "allowed": true,
+    "resolved_rolls": [1, 1, 1, 3, 6, 6, 6, 6],
+    "monsters": [{"card": "daddy_long_legs", "dead": true}, {"card": "dip", "evasion": 6}, {"card": "holy_brain", "evasion": 5}],
+    "after": [{"player": 0, "damage": 4, "hp": 1, "soul_cards": ["daddy_long_legs"]}]
+  }
+}

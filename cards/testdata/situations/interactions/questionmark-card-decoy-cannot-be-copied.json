@@ -1,0 +1,11 @@
+{
+  "title": "Isaac holds ? Card; the only ↷ item in play is Cain's Decoy: may he play it to copy Decoy's swap?",
+  "source": ["S-DCR #14", "card questionmark_card", "card decoy", "R-ABIL-40"],
+  "sets": ["b2", "fsp2"],
+  "setup": {
+    "players": [{"character": "isaac", "hand": ["questionmark_card"], "items": ["breakfast"]}, {"character": "cain", "items": ["decoy", "dinner"]}],
+    "active": 0
+  },
+  "action": {"player": 0, "kind": "play", "card": "questionmark_card"},
+  "expect": {"allowed": false, "rule": "R-ABIL-40", "after": [{"player": 0, "hand": 1, "items": ["breakfast"]}, {"player": 1, "items": ["decoy", "dinner"]}]}
+}

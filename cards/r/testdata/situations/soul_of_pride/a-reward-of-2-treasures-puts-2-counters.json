@@ -1,0 +1,18 @@
+{
+  "title": "Isaac kills Charmed Monstro, whose reward is 2 treasures: does Soul of Pride get a counter for each treasure gained, 2 in all?",
+  "source": ["S-DCR #29", "card soul_of_pride", "card charmed_monstro", "R-ATK-12"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["charmed_monstro", "fly"],
+    "monster_damage": {"charmed_monstro": 3},
+    "bonus_souls": ["soul_of_pride"],
+    "decks": {"monster": ["fly"], "treasure": ["book_of_sin", "the_d6"]},
+    "rolls": [6]
+  },
+  "action": {"player": 0, "kind": "attack", "choices": ["charmed_monstro", "soul_of_pride: Each time a player gains a treasure, put a counter on this.", "player 2 (cain)"]},
+  "expect": {"allowed": true, "monsters": [{"card": "charmed_monstro", "dead": true}],
+    "counters": [{"card": "soul_of_pride", "count": 2}],
+    "after": [{"player": 0, "items": ["book_of_sin", "the_d6"]}]}
+}

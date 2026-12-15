@@ -1,0 +1,19 @@
+{
+  "title": "Isaac has Lodestone and rolls a 3 against the Dip (DC 4): does the 3 still miss, as Lodestone's -1 DC counts only from his next roll, which then hits with a 3?",
+  "source": ["S-DCR #22", "S-DCR #32", "card lodestone", "card dip", "R-ATK-12", "R-ATK-13"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["lodestone"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["dip", "fly"],
+    "rolls": [3, 3]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["dip"]},
+    {"kind": "throw", "choices": ["dip"],
+     "expect": {"allowed": true, "resolved_rolls": [3], "monsters": [{"card": "dip", "damage": 0, "evasion": 3}], "after": [{"player": 0, "damage": 1}]}},
+    {"kind": "throw", "choices": ["fly"],
+     "expect": {"allowed": true, "resolved_rolls": [3], "monsters": [{"card": "dip", "dead": true}, {"card": "fly", "evasion": 1}], "after": [{"player": 0, "damage": 1}]}}
+  ],
+  "expect": {"allowed": true, "resolved_rolls": [3, 3]}
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Keeper's Box is in the shop and Isaac buys the shop's Spoon Bender: does its \"each time another player purchases\" ability do nothing there, as nobody controls it?",
+  "source": ["S-DCR #24", "card keepers_box", "R-CARD-05", "R-SHOP-03"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "cents": 10}, {"character": "cain"}],
+    "active": 0,
+    "shop": ["keepers_box", "spoon_bender"],
+    "decks": {"treasure": ["breakfast"]}
+  },
+  "action": {"player": 0, "kind": "purchase", "choices": ["spoon_bender"]},
+  "expect": {"allowed": true, "after": [{"player": 0, "cents": 0, "hand": 0, "items": ["spoon_bender"]}, {"player": 1, "cents": 0, "hand": 0}]}
+}
