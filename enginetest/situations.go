@@ -200,7 +200,7 @@ func checkLayout(tree Tree, path string, sets []engine.CardSet) string {
 
 var (
 	ruleForm     = regexp.MustCompile(`^R-[A-Z]+-\d+$`)
-	questionForm = regexp.MustCompile(`^(Q-\d+|R-07 #\d+)$`)
+	questionForm = regexp.MustCompile(`^(Q-\d+|R-07 #\d+|S-DCR #\d+)$`)
 	linkForm     = regexp.MustCompile(`^https://\S+$`)
 )
 
@@ -225,11 +225,11 @@ func checkSource(src string, sets []engine.CardSet) string {
 			return err.Error()
 		}
 		if !ids[src] {
-			return "no such question or old ruling in open-questions.md"
+			return "no such question or ruling row in open-questions.md"
 		}
 	case linkForm.MatchString(src):
 	default:
-		return "want card <ref>, R-<TOPIC>-<NN>, Q-<NN>, R-07 #<N> or an https:// link"
+		return "want card <ref>, R-<TOPIC>-<NN>, Q-<NN>, R-07 #<N>, S-DCR #<N> or an https:// link"
 	}
 	return ""
 }

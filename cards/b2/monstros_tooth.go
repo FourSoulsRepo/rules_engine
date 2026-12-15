@@ -11,6 +11,8 @@ var (
 // Monstro’s Tooth (Passive Treasure Card)
 //
 //	At the start of your turn, choose a player at random. That player destroys an item they control.
+//
+// Errata: "a non-eternal item" (S-DCR #115, Q-72).
 var monstrosTooth = engine.CardDef{
 	Ref:    "monstros_tooth",
 	Kind:   engine.TreasureCard,
@@ -39,7 +41,7 @@ var toothItem = engine.Question{
 	Player: func(_ *engine.Ctx, a []int) engine.PlayerID { return engine.PlayerID(a[0]) },
 	Options: func(c *engine.Ctx, a []int) []engine.Msg {
 		var out []engine.Msg
-		for _, id := range itemsOf(c.G, engine.PlayerID(a[0])) {
+		for _, id := range nonEternalItems(c.G, engine.PlayerID(a[0])) {
 			out = append(out, engine.CardOption(c.G.Object(id).Card))
 		}
 		return out
@@ -59,6 +61,6 @@ func itemsOf(g *engine.Game, p engine.PlayerID) []engine.ObjectID {
 func toothDestroy(c *engine.Ctx, a []int) {
 	if a[1] >= 0 {
 		p := engine.PlayerID(a[0])
-		c.G.DestroyObject(p, itemsOf(c.G, p)[a[1]])
+		c.G.DestroyObject(p, nonEternalItems(c.G, p)[a[1]])
 	}
 }

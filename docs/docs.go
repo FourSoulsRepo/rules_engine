@@ -24,6 +24,8 @@ var (
 	questionHead = regexp.MustCompile(`(?m)^### (Q-\d+)\b`)
 	// oldRulingRow is a row of the R-07 table: "| 4 | You can damage …".
 	oldRulingRow = regexp.MustCompile(`^\| (\d+) \|`)
+	// rowTables are the tables whose rows a situation may cite by number.
+	rowTables = []string{"R-07", "S-DCR"}
 )
 
 // RuleIDs returns every rule ID the rules text defines.
@@ -46,7 +48,8 @@ func RuleIDs() (map[string]bool, error) {
 }
 
 // Questions returns the IDs of open-questions.md: each question
-// ("Q-07") and each old ruling re-checked ("R-07 #4").
+// ("Q-07"), each old ruling re-checked ("R-07 #4") and each row of the
+// Discord corrections ("S-DCR #6").
 func Questions() (map[string]bool, error) {
 	data, err := fs.ReadFile(Rules, "rules/open-questions.md")
 	if err != nil {
@@ -56,14 +59,19 @@ func Questions() (map[string]bool, error) {
 	for _, m := range questionHead.FindAllStringSubmatch(string(data), -1) {
 		ids[m[1]] = true
 	}
-	inOld := false
+	table := "" // the source tag of the section the line is in
 	for line := range strings.Lines(string(data)) {
 		if strings.HasPrefix(line, "## ") {
-			inOld = strings.Contains(line, "(R-07)")
+			table = ""
+			for _, tag := range rowTables {
+				if strings.Contains(line, "("+tag+")") {
+					table = tag
+				}
+			}
 			continue
 		}
-		if m := oldRulingRow.FindStringSubmatch(line); inOld && m != nil {
-			ids[fmt.Sprintf("R-07 #%s", m[1])] = true
+		if m := oldRulingRow.FindStringSubmatch(line); table != "" && m != nil {
+			ids[fmt.Sprintf("%s #%s", table, m[1])] = true
 		}
 	}
 	return ids, nil

@@ -998,6 +998,7 @@ On 2026-10-09 the owner parked every open decision for later.
 4. Options: (a) use the errata; (b) keep the printed text.
 5. Status: **Resolved** (owner, 2026-12-15): (a), use the errata.
 6. Basis: **Official** (errata, Yuggy).
+7. Fixed in 3.11: test monstros_tooth/eternal-items-are-not-offered.
 
 ### Q-73 Lust For Blood! may choose yourself
 
@@ -1338,7 +1339,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 112 | 2023-09 | Boss Rush!, Delirium, Dogma | Only monsters with a soul are bosses | Holds (Boss Rush! checks the soul) |
 | 113 | 2023-09 | Events | Covering removes an event's abilities; uncovered, they trigger again | Superseded by row 154 |
 | 114 | 2023-10 | Ambush! | Two deck attacks in total this turn; earlier ones count | **Resolved** (Q-64); fix in 3.11 |
-| 115 | 2023-10 | Monstro's Tooth | Errata: a non-eternal item | **Resolved** (Q-72); fix in 3.11 |
+| 115 | 2023-10 | Monstro's Tooth | Errata: a non-eternal item | **Fixed** (Q-72); test monstros_tooth/eternal-items-are-not-offered |
 | 116 | 2023-10 | Magic Marker, Gurdy (alt art) | A change ends as soon as the card leaves play | Not in the game |
 | 117 | 2023-10 | Shadow Of War | Errata: a non-eternal item | Holds (the engine offers non-eternal only) |
 | 118 | 2023-11 | Krampus, Champion Belt | A forced attack takes the first attack of the turn | Holds (R-ATK-22) |

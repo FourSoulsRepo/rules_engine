@@ -1,0 +1,12 @@
+{
+  "title": "Monstro's Tooth picks Isaac at random; he has an eternal The D6 and Breakfast: are only his non-eternal items offered?",
+  "source": ["card monstros_tooth", "S-DCR #115", "Q-72"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["monstros_tooth", "the_d6", "breakfast"], "eternal": ["the_d6"]}, {"character": "cain"}],
+    "active": 1,
+    "random": ["player 1 (isaac)"]
+  },
+  "steps": [{"player": 1, "kind": "end_turn", "expect": {"allowed": true, "prompt": {"player": 0, "options": ["monstros_tooth", "breakfast"]}}}],
+  "expect": {"allowed": true}
+}
