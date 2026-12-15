@@ -18,8 +18,9 @@ var rockBottom = engine.CardDef{
 			Kind:    engine.Triggered,
 			Text:    "When you gain or purchase this, put counters on it equal to the number of loot cards in your hand.",
 			Trigger: cardkit.WhenYouGainThis(),
+			Note:    func(c *engine.Ctx) []int { return []int{len(c.G.Players[c.Controller].Hand)} }, // read as it goes on the stack (Q-67)
 			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
-				c.G.AddCountersTo(c.Source, len(c.G.Players[c.Controller].Hand))
+				c.G.AddCountersTo(c.Source, c.Noted[0])
 			})},
 		},
 		{

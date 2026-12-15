@@ -21,6 +21,10 @@ type Ability struct {
 	Costs   []Cost
 	Targets []TargetSpec
 	Effects []Effect
+	// Note reads the values the ability counts ("equal to the number
+	// of …") as it goes on the stack; the effects find them in Ctx.Noted
+	// (S-DCR #65, #155; Q-67).
+	Note    func(c *Ctx) []int
 	Trigger Trigger
 	// Modes are "choose one-" options, picked on activation before the
 	// targets (R-ABIL-04). An ability with modes uses the targets and
@@ -157,6 +161,8 @@ type Ctx struct {
 	Controller PlayerID
 	Source     ObjectID
 	Targets    []Chosen
+	// Noted are the values Ability.Note read as it went on the stack.
+	Noted []int
 	// EventPlayer and EventAmount describe the event that triggered a
 	// triggered ability: who rolled, how much damage was taken.
 	EventPlayer PlayerID

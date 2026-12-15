@@ -958,6 +958,7 @@ On 2026-10-09 the owner parked every open decision for later.
 4. Options: (a) read on the stack; (b) read on resolution.
 5. Status: **Resolved** (owner, 2026-12-15): (a), for every value an ability reads, not only counters.
 6. Basis: **Official** for counters (Yuggy); **Community** for other values (S-DCR row 155).
+7. Fixed in 3.11: test viii_justice/a-copy-counts-as-it-went-on-the-stack; Jera, Two of Diamonds, Two of Spades, Ace of Diamonds, Divorce Papers, Consolation Prize, Curse of the Hollow, Rock Bottom too.
 
 ### Q-68 Dople passes combat damage on as combat damage
 
@@ -1198,7 +1199,7 @@ Requiem searched 2026-10-19 (14.2): 96 of his posts and tweets name a Requiem ca
 | 62 | Magic Skin | A destroyed item's ability on the stack still resolves | Requiem (R-ABIL-03) |
 | 63 | Magic Skin | Its start-of-turn trigger is on the stack before priority; giving it away then doesn't change the target | Requiem (R-ABIL-34) |
 | 64 | Anima Sola | It must be recharged before it flips again | Requiem |
-| 65 | The Mirror | A player at 1 HP pays 0 HP and still gets the bonus | Requiem |
+| 65 | The Mirror | A player at 1 HP pays 0 HP and still gets the bonus | Requiem; **fixed** (Q-67) |
 | 66 | MOTHER! | Evasion never goes above 6 | Requiem (R-ATK-18) |
 | 67 | The Fettered (Dead Weight), Resurrected Rag Man | Replacement effects are not triggers; Dead Weight can't cancel them | Requiem; **fixed** (Q-66) |
 | 68 | Friendly Ball | It may hold an Indomitable monster | Requiem |
@@ -1397,7 +1398,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 152 | 2024-08 | Monster Manual, Krampus | Monster Manual wins over Krampus | **Fixed** (Q-76); tests krampus/monster-manual-comes-first, moms_eye_shadow/no-pick-against-monster-manual; R-ATK-03 updated |
 | 153 | 2024-08 | Keeper's Box | Setup cards don't enter play | Holds (setup triggers nothing, 19.25) |
 | 154 | 2024-09 | Events, Boss Rush! | An event goes to discard as its abilities go on the stack | **Fixed** (Q-78); tests golden_troll_bomb/2-damage-then-4-cards-down-the-deck, mothers_shadow/the-players-with-the-most-items-die; R-CARD-15, R-CARD-16, R-CHAL-12 updated |
-| 155 | 2024-10 | VIII. Justice, Blank Card | Values are fixed as the ability goes on the stack | **Resolved** (Q-67); fix in 3.11 |
+| 155 | 2024-10 | VIII. Justice, Blank Card | Values are fixed as the ability goes on the stack | **Fixed** (Q-67); test viii_justice/a-copy-counts-as-it-went-on-the-stack; Jera, Two of Diamonds, Two of Spades, Ace of Diamonds, Divorce Papers, Consolation Prize, Curse of the Hollow, Rock Bottom too |
 | 156 | 2024-10 | Incubus, Lilith | The chosen player may respond | Holds (R-ABIL-04) |
 | 157 | 2024-11 | Death, purchase | As row 138 | Holds (R-DEATH-12) |
 | 158 | 2024-11 | D8 | Flipping a D8 roll gives 9 minus it | Not in the game |

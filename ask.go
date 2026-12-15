@@ -88,12 +88,14 @@ type Asking struct {
 	EventSource ObjectID `json:"event_source,omitempty"`
 	// EventBy is the player who dealt the damage, plus 1 (Event.By).
 	EventBy int `json:"event_by,omitempty"`
+	// Noted come from the stack item (Ability.Note, Q-67).
+	Noted []int `json:"noted,omitempty"`
 }
 
 func (e askEffect) apply(c *Ctx) {
 	a := &Asking{
 		Ability: c.ref, Mode: c.mode, RollResult: c.roll, Effect: c.effect,
-		Controller: c.Controller, Source: c.Source, Targets: c.Targets,
+		Controller: c.Controller, Source: c.Source, Targets: c.Targets, Noted: c.Noted,
 		EventPlayer: c.EventPlayer, EventAmount: c.EventAmount, EventStack: c.EventStack, EventObject: c.EventObject, EventSource: c.EventSource, EventBy: c.EventBy,
 	}
 	c.G.AskSeq++
@@ -115,7 +117,7 @@ func (c *Ctx) Do(effects ...Effect) {
 
 func (a *Asking) ctx(g *Game) *Ctx {
 	return &Ctx{
-		G: g, Controller: a.Controller, Source: a.Source, Targets: a.Targets,
+		G: g, Controller: a.Controller, Source: a.Source, Targets: a.Targets, Noted: a.Noted,
 		EventPlayer: a.EventPlayer, EventAmount: a.EventAmount, EventStack: a.EventStack, EventObject: a.EventObject, EventSource: a.EventSource, EventBy: a.EventBy,
 		Order: a.Order,
 		ref:   a.Ability, mode: a.Mode, roll: a.RollResult, effect: a.Effect,

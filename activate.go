@@ -393,7 +393,7 @@ func (g *Game) resolveAbility(it StackItem) {
 	for i, e := range effects {
 		_, direct := e.(askEffect)
 		e.apply(&Ctx{
-			G: g, Controller: it.Controller, Source: it.Source, Targets: it.Targets,
+			G: g, Controller: it.Controller, Source: it.Source, Targets: it.Targets, Noted: it.Noted,
 			EventPlayer: it.EventPlayer, EventAmount: it.EventAmount, EventStack: it.EventStack, EventObject: it.EventObject, EventSource: it.EventSource, EventBy: it.EventBy,
 			ref: it.Ability, mode: it.Mode, roll: it.RollResult, effect: i, direct: direct,
 		})

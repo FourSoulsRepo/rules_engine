@@ -1,0 +1,14 @@
+{
+  "title": "Isaac uses Blank Card, then plays VIII. Justice on Cain (3 cards in hand, Isaac none): both read the 3 as they go on the stack, so does Isaac end with 6 cards?",
+  "source": ["card viii_justice", "card blank_card", "S-DCR #155", "S-DCR #65", "Q-67", "R-MECH-09"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["blank_card"], "hand": ["viii_justice"]}, {"character": "cain", "hand": ["bomb", "a_penny", "a_dime"]}],
+    "active": 0
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "blank_card"},
+    {"player": 0, "kind": "play", "card": "viii_justice", "choices": ["player 2 (cain)"]}
+  ],
+  "expect": {"allowed": true, "after": [{"player": 0, "hand": 6}, {"player": 1, "hand": 3}]}
+}

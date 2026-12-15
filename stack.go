@@ -22,12 +22,15 @@ type StackItem struct {
 	ID         int       `json:"id"`
 	Kind       StackKind `json:"kind"`
 	Controller PlayerID  `json:"controller"`
-	Source     ObjectID  `json:"source"`         // the card or object it comes from
-	Card       CardRef   `json:"card,omitempty"` // for display
-	Roll       int       `json:"roll,omitempty"` // current result of a roll
-	Amount     int       `json:"amount,omitempty"`
-	Label      Msg       `json:"label,omitzero"`
-	Target     Target    `json:"target"`
+	Source     ObjectID  `json:"source"` // the card or object it comes from
+	// Noted are the values its ability counts, read as it went on the
+	// stack (Ability.Note, Q-67).
+	Noted  []int   `json:"noted,omitempty"`
+	Card   CardRef `json:"card,omitempty"` // for display
+	Roll   int     `json:"roll,omitempty"` // current result of a roll
+	Amount int     `json:"amount,omitempty"`
+	Label  Msg     `json:"label,omitzero"`
+	Target Target  `json:"target"`
 	// Attack marks attack rolls and combat damage; they leave the stack
 	// when the attack ends (R-ATK-15).
 	Attack bool `json:"attack,omitempty"`
@@ -85,6 +88,7 @@ func (g *Game) push(it StackItem) int {
 	}
 	g.StackSeq++
 	it.ID = g.StackSeq
+	g.noteValues(&it)
 	if it.Kind == StackRoll && it.Controller != NoPlayer && it.Roll == 0 && len(g.ManyDice) == 0 && g.bonus(StatTwoDiceLeftChooses, NoPlayer, 0) > 0 {
 		// "If a player would roll a dice, they instead roll 2 dice. The
 		// player to their left chooses one of the rolls as the result."
@@ -527,4 +531,28 @@ func (g *Game) RerollWithDice(stackID, dice int, chooser PlayerID) {
 	}
 	g.ManyDice = append([]ManyDice{{Chooser: chooser, Dice: dice, StackID: stackID}}, g.ManyDice...)
 	g.Reroll(stackID)
+}
+
+// noteValues reads what an ability counts as it goes on the stack: the
+// value is fixed then, whatever happens before it resolves (S-DCR #65,
+// #155; Q-67).
+func (g *Game) noteValues(it *StackItem) {
+	if it.Ability.Card == "" || it.RollResult > 0 || (it.Kind != StackTrigger && it.Kind != StackAbility && it.Kind != StackLoot) {
+		return
+	}
+	d, ok := g.cards.find(it.Ability.Card)
+	if !ok {
+		return
+	}
+	list := d.Abilities
+	if it.Ability.Lingering {
+		list = d.Lingering
+	}
+	if it.Ability.Index >= len(list) || list[it.Ability.Index].Note == nil {
+		return
+	}
+	it.Noted = list[it.Ability.Index].Note(&Ctx{
+		G: g, Controller: it.Controller, Source: it.Source, Targets: it.Targets,
+		EventPlayer: it.EventPlayer, EventAmount: it.EventAmount, EventStack: it.EventStack, EventObject: it.EventObject, EventSource: it.EventSource, EventBy: it.EventBy,
+	})
 }

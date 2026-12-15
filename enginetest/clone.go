@@ -52,7 +52,7 @@ var CloneRules = map[string]string{
 		"Applied*",
 	"Asking": "Ability Mode RollResult Effect Key Controller Source Targets* " +
 		"Answers* Order* EventPlayer EventAmount EventStack EventObject " +
-		"EventSource EventBy",
+		"EventSource EventBy Noted*",
 	"AbilityRef":     "Card Index Lingering",
 	"Chosen":         "Kind Player Object StackID Spent",
 	"ReplacementRef": "Object Index",
@@ -79,7 +79,7 @@ var CloneRules = map[string]string{
 	"Marker":       "Object Kind From To",
 	"RewardChange": "Object Set Kind Amount",
 	"ManyDice":     "Chooser Dice Values* StackID Source",
-	"StackItem": "ID Kind Controller Source Card Roll Amount Label* Target Attack " +
+	"StackItem": "ID Kind Controller Source Noted* Card Roll Amount Label* Target Attack " +
 		"Ability Mode Targets* RollFor RollResult EventPlayer EventAmount " +
 		"EventStack EventObject EventSource EventBy Reward Checked Text " +
 		"SourceCard TargetCard Sources* Final",

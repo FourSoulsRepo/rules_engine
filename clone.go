@@ -148,6 +148,7 @@ func (a *Action) clone() Action {
 func (a *Asking) clone() Asking {
 	c := *a
 	c.Targets = slices.Clone(a.Targets)
+	c.Noted = slices.Clone(a.Noted)
 	c.Answers = slices.Clone(a.Answers)
 	c.Order = slices.Clone(a.Order)
 	return c
@@ -201,6 +202,7 @@ func (s *StackItem) clone() StackItem {
 	c := *s
 	c.Label = s.Label.clone()
 	c.Targets = slices.Clone(s.Targets)
+	c.Noted = slices.Clone(s.Noted)
 	c.Sources = cloneEach(s.Sources, func(v *StatSourceView) StatSourceView {
 		c := *v
 		c.When = v.When.clone()

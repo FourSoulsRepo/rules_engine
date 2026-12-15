@@ -285,8 +285,10 @@ var giveLootThenPlay = engine.Ask(func(c *engine.Ctx, a []int) {
 // then an item, both of their choice.
 var divorce = engine.EffectFunc(func(c *engine.Ctx) {
 	from := c.Targets[0].Player
-	c.G.GiveCents(from, c.Controller, c.G.Players[from].Cents/2)
-	cards := len(c.G.Players[from].Hand) / 2
+	// The halves were read as it went on the stack (Q-67); a hand that
+	// shrank since gives what it has.
+	c.G.GiveCents(from, c.Controller, c.Noted[0])
+	cards := min(c.Noted[1], len(c.G.Players[from].Hand))
 	qs := make([]engine.Question, 0, cards+1)
 	for range cards {
 		qs = append(qs, engine.Question{

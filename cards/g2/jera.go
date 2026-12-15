@@ -12,8 +12,9 @@ var jera = engine.CardDef{
 	Abilities: []engine.Ability{{
 		Kind: engine.LootAbility,
 		Text: "Loot x, where x is equal to the number of loot cards in your hand.",
+		Note: func(c *engine.Ctx) []int { return []int{len(c.G.Players[c.Controller].Hand)} }, // read as it goes on the stack (Q-67)
 		Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
-			c.Do(engine.Loot(len(c.G.Players[c.Controller].Hand)))
+			c.Do(engine.Loot(c.Noted[0]))
 		})},
 	}},
 }
