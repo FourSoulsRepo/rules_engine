@@ -94,6 +94,33 @@ func (g *Game) AttackFor(n AttackNeed, p PlayerID) bool {
 	return false
 }
 
+// TargetsPlayer reports whether a stack item targets player p or
+// something p controls: one of its chosen targets, or the attack it acts
+// on. Cancelling an attack targets its attacker, the active player (S-DCR
+// #166, R-ABIL-40): "Targets you" cards see it (Gnawed Leaf).
+func (g *Game) TargetsPlayer(it StackItem, p PlayerID) bool {
+	for _, t := range it.Targets {
+		if t.Kind == TargetPlayer || t.Kind == TargetOtherPlayer {
+			if t.Player == p {
+				return true
+			}
+			continue
+		}
+		if t.StackID == 0 && t.Object != 0 && g.Object(t.Object).Controller == p {
+			return true
+		}
+	}
+	if it.Ability.Card == "" {
+		return false
+	}
+	ab := g.ability(it.Ability)
+	need := ab.Attack
+	if len(ab.Modes) > 0 && it.Mode >= 0 && it.Mode < len(ab.Modes) {
+		need = ab.Modes[it.Mode].Attack
+	}
+	return need != NoAttackNeeded && g.Attack.On && g.Turn.Active == p
+}
+
 // Takes says whom an ability may take loot cards, ¢, items or souls
 // from, or make discard or destroy them, although no target names
 // them: it picks the victim as it resolves (15.85). The server then

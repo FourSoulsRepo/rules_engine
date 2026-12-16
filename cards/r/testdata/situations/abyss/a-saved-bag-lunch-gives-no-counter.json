@@ -1,0 +1,15 @@
+{
+  "title": "Isaac uses Abyss on his Bag Lunch (no counter); Bag Lunch gets a counter instead of being destroyed: is \"if you do\" unmet, so Abyss gets no counter?",
+  "source": ["card abyss", "card bag_lunch", "S-DCR #172"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["abyss", "bag_lunch"]}, {"character": "cain"}],
+    "active": 0
+  },
+  "action": {"player": 0, "kind": "activate", "card": "abyss", "choices": ["bag_lunch"]},
+  "expect": {
+    "allowed": true,
+    "discards": {"loot": []},
+    "after": [{"player": 0, "items": ["abyss", "bag_lunch"], "counters": [{"card": "abyss", "count": 0}, {"card": "bag_lunch", "count": 1}]}]
+  }
+}

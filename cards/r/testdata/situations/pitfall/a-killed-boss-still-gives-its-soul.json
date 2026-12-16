@@ -1,0 +1,24 @@
+{
+  "title": "Isaac kills Chub and Pitfall! refills its slot: the slot refills after the death steps, so does Isaac still gain Chub's 7¢ and soul before his turn ends?",
+  "source": ["card pitfall", "card chub", "S-DCR #139", "R-DEATH-06", "R-DEATH-08", "R-DEATH-10", "R-SHOP-06"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["chub", "fly"],
+    "monster_damage": {"chub": 3},
+    "decks": {"monster": ["pitfall", "clotty"]},
+    "rolls": [6]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["chub"]}
+  ],
+  "expect": {
+    "allowed": true,
+    "active": 1,
+    "resolved_rolls": [6],
+    "after": [{"player": 0, "cents": 7, "souls": 1, "soul_cards": ["chub"]}],
+    "monsters": [{"slot": 1, "card": "clotty"}, {"slot": 2, "card": "fly"}],
+    "discards": {"monster": ["pitfall"]}
+  }
+}

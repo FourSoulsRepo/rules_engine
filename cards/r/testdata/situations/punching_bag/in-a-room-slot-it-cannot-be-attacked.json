@@ -1,0 +1,15 @@
+{
+  "title": "Punching Bag is in a room slot, so it is a room, not an item: is it left out of Isaac's attack targets, since only \"this item\" can be attacked?",
+  "source": ["card punching_bag", "S-DCR #169", "R-MECH-04"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rooms": ["punching_bag"]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "expect": {"allowed": true, "prompt": {"player": 0, "options": ["fly", "leech", "ask.deck.monster"]}}}
+  ],
+  "expect": {"allowed": true}
+}

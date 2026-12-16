@@ -1,0 +1,11 @@
+{
+  "title": "Isaac controls no item, so XV. The Devil has nothing to destroy: may he play it, only to get it out of his hand?",
+  "source": ["card xv_the_devil", "S-DCR #162", "R-ABIL-40"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "hand": ["xv_the_devil"]}, {"character": "cain", "items": ["spoon_bender"]}],
+    "active": 0
+  },
+  "action": {"player": 0, "kind": "play", "card": "xv_the_devil"},
+  "expect": {"allowed": false, "rule": "R-ABIL-40", "loot_plays": 1, "after": [{"player": 0, "hand_cards": ["xv_the_devil"]}]}
+}

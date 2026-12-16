@@ -1,0 +1,21 @@
+{
+  "title": "Isaac destroys Bag Lunch (no counter) and Breakfast for Contract From Below; Bag Lunch gets a counter instead of being destroyed: is the cost still paid, so he steals Cain's Steamy Sale!?",
+  "source": ["card contract_from_below", "card bag_lunch", "S-DCR #167", "R-ABIL-07"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [
+      {"character": "isaac", "items": ["contract_from_below", "bag_lunch", "breakfast"]},
+      {"character": "cain", "items": ["steamy_sale"]}
+    ],
+    "active": 0
+  },
+  "action": {"player": 0, "kind": "activate", "card": "contract_from_below", "choices": ["bag_lunch", "breakfast", "steamy_sale"]},
+  "expect": {
+    "allowed": true,
+    "discards": {"treasure": ["breakfast"]},
+    "after": [
+      {"player": 0, "items": ["contract_from_below", "bag_lunch", "steamy_sale"], "counters": [{"card": "bag_lunch", "count": 1}]},
+      {"player": 1, "items": []}
+    ]
+  }
+}

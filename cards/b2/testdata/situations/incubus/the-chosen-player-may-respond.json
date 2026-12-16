@@ -1,0 +1,20 @@
+{
+  "title": "Lilith's Incubus on Cain waits on the stack, its target chosen as it went on; Cain, with a loot play from his ↷, plays A Penny! in response: is it gone from his hand, so Lilith sees only his A Dime!?",
+  "source": ["card incubus", "card cain", "S-DCR #156", "R-ABIL-04"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [
+      {"character": "lilith", "items": ["incubus"], "hand": ["a_nickel"], "deactivated": ["incubus"]},
+      {"character": "cain", "hand": ["a_penny", "a_dime"], "deactivated": ["character"], "extra_loot_plays": 1}
+    ],
+    "active": 0,
+    "stack": [{"kind": "activate", "card": "incubus", "owner": 0, "choices": ["Look at a player's hand. You may swap a card from your hand with one of theirs.", "player 2 (cain)"]}],
+    "priority": 1
+  },
+  "steps": [
+    {"player": 1, "kind": "play", "card": "a_penny",
+     "expect": {"allowed": true, "resolved": ["a_penny"], "prompt": {"player": 0, "options": ["a_dime", "ask.dont_swap"]},
+       "after": [{"player": 1, "cents": 1, "hand_cards": ["a_dime"]}]}}
+  ],
+  "expect": {"allowed": true}
+}

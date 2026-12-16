@@ -1383,9 +1383,9 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 135 | 2024-03 | Devil Deal, The Dead Cat | Its errata: the damage must be taken for the search | **Fixed** (Q-65); tests devil_deal/no-search-when-the-damage-is-prevented, devil_deal/search-after-the-damage-is-taken |
 | 136 | 2024-04 | The Real Left Hand | It may change -1 to -2 | Not in the game |
 | 137 | 2024-04 | Blank Canvas | — | Not in the game |
-| 138 | 2024-04 | Death, purchase | A declared purchase stops if the player dies | Holds (R-DEATH-12) |
-| 139 | 2024-05 | Pitfall!, O. The Fool | Slots refill off the stack; death steps and rewards can't be cancelled | Holds (R-SHOP-06, R-DEATH-10) |
-| 140 | 2024-06 | Delirium | A monster without a soul is no boss in play | Holds |
+| 138 | 2024-04 | Death, purchase | A declared purchase stops if the player dies | **Fixed** in 19.271 (R-DEATH-12); test bomb/kills-the-buyer-before-the-item-is-chosen |
+| 139 | 2024-05 | Pitfall!, O. The Fool | Slots refill off the stack; death steps and rewards can't be cancelled | **Fixed** in 19.272 (R-SHOP-06, R-DEATH-10): a cancel no longer stops a death step; tests `TestRulingTheFoolCannotStopTheRewards` (`cards/b2/interactions_test.go`), pitfall/a-killed-boss-still-gives-its-soul, pitfall/ends-the-turn |
+| 140 | 2024-06 | Delirium | A monster without a soul is no boss in play | Holds; test interactions/boss-rush-delirium-dogma (as row 112) |
 | 141 | 2024-06 | Cube of Meat, The Dead Cat | No combat damage on 1s keeps the cat's counters | Not in the game |
 | 142 | 2024-06 | The Real Left Hand, Golden Trinket | A copied ability can only be changed on its own card | Not in the game |
 | 143 | 2024-06 | Half rewards | A "roll: gain X¢" reward: roll, then halve | Not in the game |
@@ -1395,30 +1395,30 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 147 | 2024-07 | The Monster | — | Not in the game |
 | 148 | 2024-07 | Cambion Conception | As row 72 | **Fixed** (Q-70); test dople/overdamage-is-passed-whole |
 | 149 | 2024-07 | Haunted!, Steven | Skipped turns stack; extra turns stack too | Skips hold; extra turns **Fixed** (Q-59); test xix_the_sun/two-suns-two-extra-turns |
-| 150 | 2024-07 | Dead Weight | It may cancel the trigger of a destroyed one-use item | Holds (checks the card, not the zone) |
-| 151 | 2024-08 | Team Up | After each roll of the active player, each chosen player rolls | Holds (R-ABIL-25) |
+| 150 | 2024-07 | Dead Weight | It may cancel the trigger of a destroyed one-use item | Holds (checks the card, not the zone); test `TestRulingDeadWeightCancelsARollResult` (`cards/r/interactions_test.go`): Pandora's Box destroys itself |
+| 151 | 2024-08 | Team Up | After each roll of the active player, each chosen player rolls | Holds (R-ABIL-25, R-ATK-21); test sisters_vis/the-chosen-player-rolls-after-each-roll; no Team Up card in the game |
 | 152 | 2024-08 | Monster Manual, Krampus | Monster Manual wins over Krampus | **Fixed** (Q-76); tests krampus/monster-manual-comes-first, moms_eye_shadow/no-pick-against-monster-manual; R-ATK-03 updated |
-| 153 | 2024-08 | Keeper's Box | Setup cards don't enter play | Holds (setup triggers nothing, 19.25) |
+| 153 | 2024-08 | Keeper's Box | Setup cards don't enter play | Holds (setup triggers nothing, 19.25); test `TestRulingKeepersBoxDealtAtSetup` (`cards/r/interactions_test.go`) |
 | 154 | 2024-09 | Events, Boss Rush! | An event goes to discard as its abilities go on the stack | **Fixed** (Q-78); tests golden_troll_bomb/2-damage-then-4-cards-down-the-deck, mothers_shadow/the-players-with-the-most-items-die; R-CARD-15, R-CARD-16, R-CHAL-12 updated |
 | 155 | 2024-10 | VIII. Justice, Blank Card | Values are fixed as the ability goes on the stack | **Fixed** (Q-67); test viii_justice/a-copy-counts-as-it-went-on-the-stack; Jera, Two of Diamonds, Two of Spades, Ace of Diamonds, Divorce Papers, Consolation Prize, Curse of the Hollow, Rock Bottom too |
-| 156 | 2024-10 | Incubus, Lilith | The chosen player may respond | Holds (R-ABIL-04) |
-| 157 | 2024-11 | Death, purchase | As row 138 | Holds (R-DEATH-12) |
+| 156 | 2024-10 | Incubus, Lilith | The chosen player may respond | Holds (R-ABIL-04); test incubus/the-chosen-player-may-respond |
+| 157 | 2024-11 | Death, purchase | As row 138 | **Fixed** in 19.271 (R-DEATH-12); test bomb/kills-the-buyer-before-the-item-is-chosen (as row 138) |
 | 158 | 2024-11 | D8 | Flipping a D8 roll gives 9 minus it | Not in the game |
 | 159 | 2025-01 | Isaac's Last Will | — | Not in the game |
-| 160 | 2025-01 | Soul of Pride, Devil Deal | As row 102 | Holds |
-| 161 | 2025-01 | Blank Card | It copies a loot, not a loot card: no loot play | Holds (R-MECH-09, R-MECH-10) |
-| 162 | 2025-02 | Dice Shard, XV. The Devil | A loot can't be played without a valid target | Holds (R-ABIL-40) |
-| 163 | 2025-02 | Soul of Pride, The Cage | As row 29 | Holds |
+| 160 | 2025-01 | Soul of Pride, Devil Deal | As row 102 | Holds; test interactions/cursed-chest-soul-of-pride (as row 102) |
+| 161 | 2025-01 | Blank Card | It copies a loot, not a loot card: no loot play | Holds (R-MECH-09, R-MECH-10); test blank_card/the-copy-needs-no-loot-play |
+| 162 | 2025-02 | Dice Shard, XV. The Devil | A loot can't be played without a valid target | Holds (R-ABIL-40); tests dice_shard/refused-with-no-roll, xv_the_devil/refused-with-no-item |
+| 163 | 2025-02 | Soul of Pride, The Cage | As row 29 | Holds; test soul_of_pride/a-reward-of-2-treasures-puts-2-counters (as row 29) |
 | 164 | 2025-02 | XIV. Temperance, Devil Deal | Temperance pays once the damage is on the stack; "when you do" waits for it | Temperance holds; Devil Deal **Fixed** (Q-65); tests devil_deal/no-search-when-the-damage-is-prevented, devil_deal/search-after-the-damage-is-taken |
-| 165 | 2025-02 | Cursed Mulliboom | With two deaths, if it dies first it doesn't see the second | Not checked; test in 3.11 |
-| 166 | 2025-03 | Mega Bean | Cancelling your attack targets you | Holds (R-ABIL-40) |
-| 167 | 2025-03 | Contract From Below, Bag Lunch | A destroy cost counts as paid even if the item survives | Holds |
-| 168 | 2025-04 | Red Candle, Dead Weight | Its created trigger belongs to Red Candle | Likely holds; test in 3.11 |
-| 169 | 2025-04 | Punching Bag, Red Key | Put in a room slot, it is no item: it can't be attacked | Not checked; test in 3.11 |
+| 165 | 2025-02 | Cursed Mulliboom | With two deaths, if it dies first it doesn't see the second | Holds; tests interactions/black-rune-cursed-mulliboom-dies-first, interactions/black-rune-cursed-mulliboom-dies-last |
+| 166 | 2025-03 | Mega Bean | Cancelling your attack targets you | **Fixed** in 19.273 (R-ABIL-40): Gnawed Leaf sees it; test interactions/emergency-contact-gnawed-leaf; Mega Bean not in the game |
+| 167 | 2025-03 | Contract From Below, Bag Lunch | A destroy cost counts as paid even if the item survives | Holds (R-ABIL-07); test interactions/contract-from-below-bag-lunch |
+| 168 | 2025-04 | Red Candle, Dead Weight | Its created trigger belongs to Red Candle | Holds; test `TestRulingDeadWeightCancelsRedCandle` (`cards/r/interactions_test.go`) |
+| 169 | 2025-04 | Punching Bag, Red Key | Put in a room slot, it is no item: it can't be attacked | **Fixed** in 19.274 (R-MECH-04); test punching_bag/in-a-room-slot-it-cannot-be-attacked; no card in the game puts an item in a room slot; familiars not in the game |
 | 170 | 2025-04 | Finger!, XV. The Devil | Finger! chooses on the stack; The Devil chooses on resolution | **Fixed** (Q-75); Go test cards/b2/finger_test.go TestFingerChoosesAsItGoesOnTheStack; Ability.ChooseOnStack lets other triggers do the same |
 | 171 | 2025-05 | Conjoined D6 | Rolls over 6 are 6 | Holds (R-DICE-01); card not in the game |
-| 172 | 2025-06 | Abyss, Bag Lunch | A replaced destruction fails "if you do" | Holds; test |
-| 173 | 2025-06 | — | Gaining 0 is not gaining | Holds for Counterfeit Penny |
+| 172 | 2025-06 | Abyss, Bag Lunch | A replaced destruction fails "if you do" | Holds; test abyss/a-saved-bag-lunch-gives-no-counter |
+| 173 | 2025-06 | — | Gaining 0 is not gaining | Holds for Counterfeit Penny; test interactions/crooked-penny-counterfeit-penny |
 | 174 | 2025-07 | Emergency Contact, The Harbingers, Ambush! | The Harbingers goes to the monster deck; Ambush! to the loot discard | **Fixed** (Q-79); test emergency_contact/the-harbingers-goes-to-the-monster-deck; R-CARD-40 updated; no Ambush! monster exists in our sets, so that part has no test |
 | 175 | 2025-10 | Stacy | — | Not in the game |
 | 176 | 2026-02 | Guppy's Hairball, Soul Heart | A "would" trigger doesn't happen if the damage is prevented | **Fixed** (Q-71); test guppys_hairball/no-roll-when-already-prevented; every "would take damage" trigger (The Duke Of Flies, The Scourge, Hornfel) |

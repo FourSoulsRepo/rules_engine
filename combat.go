@@ -500,7 +500,9 @@ func (g *Game) attackTargets() []ObjectID {
 		}
 	}
 	for _, s := range g.Rooms {
-		if top, ok := s.TopOf(); ok && g.def(top).Attackable {
+		// Only a room card is attackable as a room; "this item can be
+		// attacked" is no room's (S-DCR #169, 19.274).
+		if top, ok := s.TopOf(); ok && g.def(top).Attackable && g.def(top).Kind == RoomCard {
 			out = append(out, top)
 		}
 	}
@@ -1036,6 +1038,9 @@ func (g *Game) playerDeath(p PlayerID) {
 	g.emit(Event{Kind: EvDied, Player: p, Object: g.Players[p].Character, Card: g.Object(g.Players[p].Character).Card, By: g.Players[p].KilledBy})
 	if p == g.Turn.Active {
 		g.endAttack() // R-DEATH-12
+		// The declared purchase stops too: no item is chosen (R-DEATH-12,
+		// S-DCR #138, 19.271).
+		g.Purchase = PurchaseState{}
 		g.Turn.DeathEnd = true
 	}
 	if tp, ok := g.AttackedPlayer(); ok && tp == p {

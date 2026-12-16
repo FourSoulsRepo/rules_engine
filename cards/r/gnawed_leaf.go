@@ -1,8 +1,6 @@
 package r
 
 import (
-	"slices"
-
 	engine "github.com/FourSoulsRepo/rules_engine"
 	"github.com/FourSoulsRepo/rules_engine/cards/cardkit"
 )
@@ -37,9 +35,7 @@ var gnawedLeaf = engine.CardDef{
 			}
 			for _, it := range g.Stack {
 				if it.Kind == engine.StackLoot && it.Source == e.Object && it.Controller != me {
-					return slices.ContainsFunc(it.Targets, func(t engine.Chosen) bool {
-						return (t.Kind == engine.TargetPlayer && t.Player == me) || (t.Object != 0 && g.Object(t.Object).Controller == me)
-					})
+					return g.TargetsPlayer(it, me) // an attack it cancels too (S-DCR #166)
 				}
 			}
 			return false

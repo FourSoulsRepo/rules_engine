@@ -230,14 +230,7 @@ func (g *Game) resolveTop() {
 	case StackPenalty:
 		g.payPenalty(it.Target.Player)
 	case StackDeathStep:
-		switch it.Amount {
-		case stepRewards:
-			g.rewardsStep(it.Target.Object)
-		case stepRewardsGiven:
-			g.rewardsGiven(g.receiver(it.Target.Object), it.Target.Object)
-		default:
-			g.soulStep(it.Target.Object)
-		}
+		g.deathStep(it)
 	}
 	if (len(g.Queue) > 0 || len(g.PendingTriggers) > 0) && g.Waiting.Kind == PromptPriority {
 		// Queued steps (e.g. death rewards) happen and new triggers go on
@@ -391,6 +384,12 @@ func (g *Game) CancelStackItem(id int) {
 			g.payPenalty(it.Target.Player)
 			return
 		}
+		if it.Kind == StackDeathStep {
+			// So do a monster's death steps: its rewards and soul can't
+			// be cancelled (R-DEATH-10, S-DCR #139, 19.272).
+			g.deathStep(it)
+			return
+		}
 		g.emit(Event{Kind: EvCancelled, Player: it.Controller, Object: it.Source, Card: it.Card, Label: it.Label})
 		if o := g.Object(it.Source); o.Role == RoleEvent && !g.waitingRoll(it.Source) {
 			g.enqueue(Action{Kind: ActFinishEvent, Player: NoPlayer, Object: it.Source}) // R-CARD-15
@@ -399,6 +398,18 @@ func (g *Game) CancelStackItem(id int) {
 			g.discardFromStack(it)
 		}
 		return
+	}
+}
+
+// deathStep runs a monster death step that waited under triggers.
+func (g *Game) deathStep(it StackItem) {
+	switch it.Amount {
+	case stepRewards:
+		g.rewardsStep(it.Target.Object)
+	case stepRewardsGiven:
+		g.rewardsGiven(g.receiver(it.Target.Object), it.Target.Object)
+	default:
+		g.soulStep(it.Target.Object)
 	}
 }
 

@@ -1,0 +1,25 @@
+{
+  "title": "Isaac's attack roll of 6 on the Fly waits on the stack; Cain plays Emergency Contact on his attack: cancelling Isaac's attack targets Isaac, so may his Gnawed Leaf cancel the loot, and does the hit kill the Fly?",
+  "source": ["card gnawed_leaf", "card emergency_contact", "S-DCR #166", "R-ABIL-40", "R-ATK-12"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [
+      {"character": "isaac", "items": ["gnawed_leaf"]},
+      {"character": "cain", "hand": ["emergency_contact"], "deactivated": ["character"], "extra_loot_plays": 1}
+    ],
+    "active": 0,
+    "monsters": ["fly", "clotty"],
+    "decks": {"monster": ["dip"]},
+    "stack": [{"kind": "attack_roll", "dice_roll": 6, "card": "fly", "owner": 0}],
+    "priority": 1
+  },
+  "action": {"player": 1, "kind": "play", "card": "emergency_contact", "choices": ["ask.yes"]},
+  "expect": {
+    "allowed": true,
+    "resolved_rolls": [6],
+    "events": [{"kind": "cancelled", "player": 1}],
+    "monsters": [{"card": "fly", "dead": true}, {"slot": 1, "card": "dip"}, {"slot": 2, "card": "clotty"}],
+    "discards": {"loot": ["emergency_contact"]},
+    "after": [{"player": 0, "cents": 1}, {"player": 1, "hand_cards": []}]
+  }
+}

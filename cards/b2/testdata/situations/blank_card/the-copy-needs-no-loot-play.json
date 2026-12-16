@@ -1,0 +1,16 @@
+{
+  "title": "Isaac has one loot play; he uses Blank Card, then plays A Nickel!: Blank Card copies the loot, not the loot card, so does the copy need no loot play and give 5¢ more?",
+  "source": ["card blank_card", "card a_nickel", "S-DCR #161", "R-MECH-09", "R-MECH-10"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["blank_card"], "hand": ["a_nickel", "a_penny"]}, {"character": "cain"}],
+    "active": 0,
+    "loot_plays": 1
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "blank_card"},
+    {"player": 0, "kind": "play", "card": "a_nickel",
+     "expect": {"allowed": true, "loot_plays": 0, "after": [{"player": 0, "cents": 10, "hand_cards": ["a_penny"]}]}}
+  ],
+  "expect": {"allowed": true}
+}

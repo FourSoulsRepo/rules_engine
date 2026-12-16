@@ -1,0 +1,20 @@
+{
+  "title": "Isaac (1 HP left) declared a purchase with 10¢; Cain's Bomb! on him waits on the stack: once Isaac dies, does his purchase stop, so he gets no item and keeps 9¢ after the penalty?",
+  "source": ["card bomb", "S-DCR #138", "S-DCR #157", "R-DEATH-12", "R-DEATH-14", "R-DEATH-16"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "damage": 1, "cents": 10}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["clotty", "fly"],
+    "shop": ["lucky_foot", "spoon_bender"],
+    "declared": "purchase",
+    "stack": [{"kind": "play", "card": "bomb", "owner": 1, "choices": ["player 1 (isaac)"]}]
+  },
+  "steps": [
+    {"player": 1, "kind": "pass",
+     "expect": {"allowed": true, "active": 1, "resolved": ["bomb"],
+       "events": [{"kind": "died", "player": 0}, {"kind": "purchased", "none": true}],
+       "after": [{"player": 0, "cents": 9, "items": []}]}}
+  ],
+  "expect": {"allowed": true}
+}

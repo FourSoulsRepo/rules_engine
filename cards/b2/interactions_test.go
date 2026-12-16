@@ -283,3 +283,47 @@ func TestRulingAttackGoesOnAtZeroHPWithAStack(t *testing.T) {
 		t.Error("Isaac gained no ¢ for the Fly")
 	}
 }
+
+// S-DCR #139 (Yuggy): the monster death steps don't use the stack, so
+// nobody can deny the rewards and soul of a monster already dead
+// (R-DEATH-10). Isaac kills Chub (1 HP left); The Midas Touch triggers
+// on its death, and the rewards step waits under that trigger. Cain
+// plays O. The Fool: the trigger is cancelled and Isaac's turn ends,
+// but he still gains Chub's 7¢ and its soul (card chub).
+func TestRulingTheFoolCannotStopTheRewards(t *testing.T) {
+	tb := enginetest.NewSetup(t, engine.SituationSetup{
+		Players: []engine.SituationPlayer{
+			{Character: "isaac", Items: []engine.CardRef{"the_midas_touch"}},
+			{Character: "cain", Hand: []engine.CardRef{"o_the_fool"}, ExtraLootPlays: 1},
+		},
+		Monsters:      []engine.CardRef{"chub", "fly"},
+		MonsterDamage: map[engine.CardRef]int{"chub": 3},
+		Decks:         map[string][]engine.CardRef{"monster": {"clotty"}},
+		Rolls:         []int{6},
+	}, Set)
+	if _, err := tb.G.Apply(engine.Intent{Player: 0, Kind: engine.IntentAttack}); err != nil {
+		t.Fatal(err)
+	}
+	midas := func(it engine.StackItem) bool { return it.Card == "the_midas_touch" }
+	driveUntil(tb, func() bool { return onStack(tb.G, midas) }, "chub")
+	if !onStack(tb.G, func(it engine.StackItem) bool { return it.Kind == engine.StackDeathStep }) {
+		t.Fatal("no rewards step waits under The Midas Touch")
+	}
+	for tb.G.Prompt().Player != 1 {
+		tb.Pass(int(tb.G.Prompt().Player))
+	}
+	ev := tb.Play(1, "o_the_fool")
+	if !enginetest.Has(ev, engine.EvTurnEndedEarly, 0) {
+		t.Error("O. The Fool did not end Isaac's turn")
+	}
+	// The Midas Touch's 3¢ is cancelled; Chub's 7¢ reward is not.
+	if c := tb.G.Players[0].Cents; c != 7 {
+		t.Errorf("Isaac's cents %d, want 7", c)
+	}
+	if !slices.ContainsFunc(tb.G.Players[0].InPlay, func(id engine.ObjectID) bool {
+		o := tb.G.Object(id)
+		return o.Card == "chub" && o.Role == engine.RoleSoul
+	}) {
+		t.Error("Isaac did not gain Chub's soul")
+	}
+}

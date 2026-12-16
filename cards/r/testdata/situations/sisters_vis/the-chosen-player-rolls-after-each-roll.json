@@ -1,0 +1,26 @@
+{
+  "title": "Sisters Vis at 4 HP: Isaac chooses Samson; Isaac hits, Samson hits, Isaac hits again, then Samson again and kills it: does Samson roll after each of Isaac's rolls, all through the attack?",
+  "source": ["card sisters_vis", "S-DCR #151", "R-ABIL-25", "R-ATK-21"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain"}, {"character": "samson"}],
+    "active": 0,
+    "monsters": ["sisters_vis"],
+    "monster_damage": {"sisters_vis": 2},
+    "decks": {"monster": ["clotty"], "treasure": ["book_of_sin", "the_d6"]},
+    "rolls": [6, 6, 6, 6]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["sisters_vis", "player 3 (samson)"]}
+  ],
+  "expect": {
+    "allowed": true,
+    "resolved_rolls": [6, 6, 6, 6],
+    "after": [
+      {"player": 0, "souls": 1, "soul_cards": ["sisters_vis"]},
+      {"player": 1, "souls": 0, "items": []},
+      {"player": 2, "souls": 0}
+    ],
+    "monsters": [{"card": "sisters_vis", "dead": true}, {"slot": 1, "card": "clotty"}]
+  }
+}

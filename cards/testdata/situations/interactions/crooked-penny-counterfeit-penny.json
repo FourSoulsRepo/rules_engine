@@ -1,0 +1,12 @@
+{
+  "title": "Isaac (0¢) has Counterfeit Penny and uses Crooked Penny on himself, rolling a 2: doubling 0¢ gains 0¢, which is no gain, so does Counterfeit Penny add nothing and he stays at 0¢?",
+  "source": ["card crooked_penny", "card counterfeit_penny", "S-DCR #173", "R-MECH-26"],
+  "sets": ["b2", "g2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["crooked_penny", "counterfeit_penny"]}, {"character": "cain"}],
+    "active": 0,
+    "rolls": [2]
+  },
+  "action": {"player": 0, "kind": "activate", "card": "crooked_penny", "choices": ["player 1 (isaac)"]},
+  "expect": {"allowed": true, "resolved_rolls": [2], "after": [{"player": 0, "cents": 0}]}
+}
