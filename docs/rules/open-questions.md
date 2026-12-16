@@ -1338,47 +1338,47 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 90 | 2023-05 | Dice Room | Priority passes in the room step only for a room's trigger | Holds (R-TURN-17); test `TestRulingDiceRoomTriggerPassesPriority` (`cards/r/interactions_test.go`) |
 | 91 | 2023-05 | Two-sided cards | The other side of a card in a public zone is public | Holds (R-ZONE-02); no test: public information, nothing to play out |
 | 92 | 2023-05 | Birthright, Lazarus' Rags | "After paying penalties" triggers after them: a copy destroyed as the penalty gives nothing | Holds; tests lazarus_rags/gains-a-treasure-after-the-penalty, interactions/birthright-lazarus-rags-destroyed-as-the-penalty |
-| 93 | 2023-06 | Lemegeton, Spindown Dice, Epic Fetus | Each use targets on the stack; the same item may be picked; both have non-eternal errata | Holds (Q-15, Q-16); Epic Fetus not in the game |
+| 93 | 2023-06 | Lemegeton, Spindown Dice, Epic Fetus | Each use targets on the stack; the same item may be picked; both have non-eternal errata | Holds (Q-15, Q-16); tests lemegeton/two-uses-destroy-one-item, lemegeton/eternal-items-are-not-offered, spindown_dice/eternal-items-are-not-offered; Lemegeton's target on the stack: triggers wait for 3.12 (ADR 042); Epic Fetus not in the game |
 | 94 | 2023-06 | Epic Fetus | — | Not in the game |
-| 95 | 2023-07 | Laser Eye!, Soul of Pride | Looting 3 at once triggers Laser Eye! once | Holds; test (loot 1 only) |
-| 96 | 2023-07 | Deaths | Players dying at once pay penalties in turn order from the active player | Holds (R-MECH-27) |
+| 95 | 2023-07 | Laser Eye!, Soul of Pride | Looting 3 at once triggers Laser Eye! once | Holds; tests laser_eye/looting-3-at-once-deals-1-damage, interactions/viii-justice-laser-eye; Soul of Pride: soul_of_pride/a-reward-of-2-treasures-puts-2-counters |
+| 96 | 2023-07 | Deaths | Players dying at once pay penalties in turn order from the active player | Holds (R-MECH-27); test wrath/players-dying-at-once-pay-in-turn-order |
 | 97 | 2023-07 | Shadow, Counterfeit Penny | Shadow gains the ¢, so Counterfeit Penny adds 1 | **Fixed** (Q-74); test shadow/counterfeit-penny-adds-to-the-penalty-cent |
-| 98 | 2023-08 | Blastocyst | Slots refill after the monster has finished dying | Holds (R-SHOP-07) |
-| 99 | 2023-08 | Attack | It ends at a death, or at 0 HP before the next roll | Holds (R-ATK-14) |
+| 98 | 2023-08 | Blastocyst | Slots refill after the monster has finished dying | Holds (R-SHOP-07); tests holy_greedling/the-refill-waits-for-its-reward-roll, blastocyst/dies-expands-slots-and-gives-a-deck-attack |
+| 99 | 2023-08 | Attack | It ends at a death, or at 0 HP before the next roll | Holds (R-ATK-14); test `TestRulingAttackGoesOnAtZeroHPWithAStack` (`cards/b2/interactions_test.go`) |
 | 100 | 2023-08 | A Lucky Penny!, Blank Card | Doubling rewards twice gives four times | **Fixed** (Q-63); test a_lucky_penny/two-double-rewards-twice |
-| 101 | 2023-08 | Two of Clubs | Stacking is up to the table; Ed says no | Holds (Q-09) |
-| 102 | 2023-08 | Cursed Chest, Soul of Pride | A searched Guppy item counts as gaining a treasure | Holds; test |
-| 103 | 2023-08 | Loot play | The turn's loot play lasts till the turn ends | Holds (R-TURN-05) |
-| 104 | 2023-08 | Rooms | No priority after the room step | Holds (R-TURN-11) |
+| 101 | 2023-08 | Two of Clubs | Stacking is up to the table; Ed says no | Holds (Q-09); test `TestRulingTwoOfClubsTwice` (`cards/b2/interactions_test.go`) |
+| 102 | 2023-08 | Cursed Chest, Soul of Pride | A searched Guppy item counts as gaining a treasure | Holds; test interactions/cursed-chest-soul-of-pride |
+| 103 | 2023-08 | Loot play | The turn's loot play lasts till the turn ends | Holds (R-TURN-05); test turn/the-loot-play-lasts-into-the-end-phase |
+| 104 | 2023-08 | Rooms | No priority after the room step | **Fixed** in 19.268 (R-TURN-11, R-TURN-17); test `TestRulingNoPriorityAfterTheRoomStep` (`cards/r/interactions_test.go`) |
 | 105 | 2023-08 | Cursed Mom's Hand | A 6 after a kill: the monster dies but gives no reward | Superseded by row 139 |
 | 106 | 2023-08 | Eden's Blessing (room) | Its start-of-turn choice comes before anything you could do | Not in the game |
-| 107 | 2023-09 | Gello | It must answer before the damage resolves | Holds (S-DIS row 16) |
-| 108 | 2023-09 | Pandora's Box, Modeling Clay | A box that became a soul keeps its abilities | Holds (R-CARD-38) |
+| 107 | 2023-09 | Gello | It must answer before the damage resolves | Holds (S-DIS row 16); tests gello/cancels-isaacs-attack-heals-the-pooter-kills-the-fly, `TestRulingGelloNotOnAMonsterAtZeroHP` (`cards/r/interactions_test.go`) |
+| 108 | 2023-09 | Pandora's Box, Modeling Clay | A box that became a soul keeps its abilities | Holds (R-CARD-38); tests pandoras_box/a-soul-box-keeps-its-ability, modeling_clay/a-destroyed-copy-is-clay-again |
 | 109 | 2023-09 | Stony | A covered monster doesn't see the death of the one above | Holds (R-ZONE-11); card not in the game |
 | 110 | 2023-09 | Mom's Eye Shadow, Monster Manual | Eye Shadow can't pick a monster the attacker can't attack | **Fixed** (Q-76); tests krampus/monster-manual-comes-first, moms_eye_shadow/no-pick-against-monster-manual; R-ATK-03 updated |
 | 111 | 2023-09 | Lust For Blood! | The active player may choose themselves | **Fixed** (Q-73); test lust_for_blood/may-choose-yourself |
-| 112 | 2023-09 | Boss Rush!, Delirium, Dogma | Only monsters with a soul are bosses | Holds (Boss Rush! checks the soul) |
+| 112 | 2023-09 | Boss Rush!, Delirium, Dogma | Only monsters with a soul are bosses | Holds (Boss Rush! checks the soul); test interactions/boss-rush-delirium-dogma |
 | 113 | 2023-09 | Events | Covering removes an event's abilities; uncovered, they trigger again | Superseded by row 154 |
 | 114 | 2023-10 | Ambush! | Two deck attacks in total this turn; earlier ones count | **Fixed** (Q-64); test ambush/must-attack-the-deck-once-more |
 | 115 | 2023-10 | Monstro's Tooth | Errata: a non-eternal item | **Fixed** (Q-72); test monstros_tooth/eternal-items-are-not-offered |
 | 116 | 2023-10 | Magic Marker, Gurdy (alt art) | A change ends as soon as the card leaves play | Not in the game |
-| 117 | 2023-10 | Shadow Of War | Errata: a non-eternal item | Holds (the engine offers non-eternal only) |
-| 118 | 2023-11 | Krampus, Champion Belt | A forced attack takes the first attack of the turn | Holds (R-ATK-22) |
+| 117 | 2023-10 | Shadow Of War | Errata: a non-eternal item | Holds (the engine offers non-eternal only); test shadow_of_war/eternal-items-are-not-offered |
+| 118 | 2023-11 | Krampus, Champion Belt | A forced attack takes the first attack of the turn | Holds (R-ATK-22); test krampus/champion-belt-first-attack-goes-to-krampus |
 | 119 | 2023-11 | Krampus, Monster Manual | With several forced targets the attacker picks, but Monster Manual wins | **Fixed** (Q-76); tests krampus/monster-manual-comes-first, moms_eye_shadow/no-pick-against-monster-manual; R-ATK-03 updated |
-| 120 | 2023-12 | Friendly Ball, Gurdy (alt art) | A monster under Friendly Ball is not "covered in a slot" | Holds (R-ZONE-13) |
+| 120 | 2023-12 | Friendly Ball, Gurdy (alt art) | A monster under Friendly Ball is not "covered in a slot" | Holds (R-ZONE-13); test friendly_ball/a-caught-monster-is-not-covered-in-a-slot; Gurdy (alt art) not in the game |
 | 121 | 2024-01 | Black Champions | Static HP changes count for "monsters with 2 or less HP" | Not in the game |
 | 122 | 2024-01 | Glitch, Belly Button | Each copy adds a loot play while it exists | **Fixed** (Q-66); test glitch/a-gained-end-trigger-works-that-turn |
 | 123 | 2024-01 | Black Champions, Polycephalus | Setting ATK to 1 doesn't remove other bonuses | Not in the game: no card sets ATK |
-| 124 | 2024-02 | Sibling Rivalry | A shared "steal a shop item" reward refills the slot after both steals | Not checked; test in 3.11 |
-| 125 | 2024-02 | Marbles | "Card" may mean out of play; "item" means in play | Holds (R-ZONE-03) |
-| 126 | 2024-02 | Blank Card | A Blank Card copy is not "played" | Holds (R-MECH-09) |
+| 124 | 2024-02 | Sibling Rivalry | A shared "steal a shop item" reward refills the slot after both steals | Not in the game: no monster's reward steals a shop item; shared rewards: test sibling_rivalry/cain-rolls-too-and-both-gain-the-reward |
+| 125 | 2024-02 | Marbles | "Card" may mean out of play; "item" means in play | Holds (R-ZONE-03); test marbles/a-bonus-soul-is-not-offered |
+| 126 | 2024-02 | Blank Card | A Blank Card copy is not "played" | Holds (R-MECH-09); test interactions/blank-card-gnawed-leaf |
 | 127 | 2024-02 | Focus, Pill | A fully prevented hit doesn't count as the first hit taken | Holds (R-MECH-46); cards not in the game |
-| 128 | 2024-02 | Battle Royale!!!, Bag Lunch | The item is given, not destroyed: Bag Lunch can't save it | Holds |
-| 129 | 2024-02 | Fire Mind | Two Fire Minds double twice | Holds (each one applies) |
-| 130 | 2024-02 | {HP} counters, Dingle | Special counters work only while on the object | Holds (R-MECH-14) |
-| 131 | 2024-02 | Copies, Black Heart | A copy takes abilities, name, stats, reward and soul icon | Holds (R-MECH-08, R-MECH-28) |
-| 132 | 2024-02 | Ambush!, trinkets | Uncovered, they become monsters and items again | Holds (R-ZONE-11) |
-| 133 | 2024-02 | Wrath | Monster death steps don't use the stack | Holds (R-DEATH-10) |
+| 128 | 2024-02 | Battle Royale!!!, Bag Lunch | The item is given, not destroyed: Bag Lunch can't save it | Holds; test battle_royale/bag-lunch-is-given-not-saved |
+| 129 | 2024-02 | Fire Mind | Two Fire Minds double twice | Holds (each one applies); test interactions/golden-trinket-fire-mind |
+| 130 | 2024-02 | {HP} counters, Dingle | Special counters work only while on the object | Holds (R-MECH-14); no test: no card in the game puts {HP}, {ATK} or poo counters |
+| 131 | 2024-02 | Copies, Black Heart | A copy takes abilities, name, stats, reward and soul icon | Holds (R-MECH-08, R-MECH-28); tests black_heart/deaths-come-in-turn-order, modeling_clay/copies-an-item-for-good |
+| 132 | 2024-02 | Ambush!, trinkets | Uncovered, they become monsters and items again | Holds (R-ZONE-11); test boss_rush/a-boss-in-its-own-slot; no ambush loot in the game, and no trinket is covered in a slot |
+| 133 | 2024-02 | Wrath | Monster death steps don't use the stack | Holds (R-DEATH-10); test wrath/its-trigger-kills-the-attacker-who-still-gains-it; the screenshot's question is cut off |
 | 134 | 2024-02 | Ouija Board, Sleight Of Hand | Players may show their hidden cards to others | Not in the game: no showing |
 | 135 | 2024-03 | Devil Deal, The Dead Cat | Its errata: the damage must be taken for the search | **Fixed** (Q-65); tests devil_deal/no-search-when-the-damage-is-prevented, devil_deal/search-after-the-damage-is-taken |
 | 136 | 2024-04 | The Real Left Hand | It may change -1 to -2 | Not in the game |

@@ -1,0 +1,19 @@
+{
+  "title": "Laser Eye! is the room; Isaac plays Pills and rolls a 3, looting 3 at once: is that one loot, so he takes 1 damage, not 3?",
+  "source": ["card laser_eye", "card pills", "S-DCR #95"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "hand": ["pills"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rooms": ["laser_eye"],
+    "rolls": [3]
+  },
+  "action": {"player": 0, "kind": "play", "card": "pills"},
+  "expect": {
+    "allowed": true,
+    "resolved_rolls": [3],
+    "events": [{"kind": "died", "player": 0, "none": true}],
+    "after": [{"player": 0, "hand": 3, "damage": 1}]
+  }
+}

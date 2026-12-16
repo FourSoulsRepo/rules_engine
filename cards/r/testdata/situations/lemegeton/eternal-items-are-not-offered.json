@@ -1,0 +1,17 @@
+{
+  "title": "The Zealot uses Lemegeton and gains Breakfast; Lemegeton itself is eternal: at her turn's end, are only her non-eternal items offered for the destruction?",
+  "source": ["card lemegeton", "S-DCR #93", "R-TURN-10"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "the_zealot", "items": ["lemegeton", "spoon_bender"]}, {"character": "cain"}],
+    "active": 0,
+    "decks": {"treasure": ["breakfast"]}
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "lemegeton",
+     "expect": {"allowed": true, "after": [{"player": 0, "items": ["lemegeton", "spoon_bender", "breakfast"]}]}},
+    {"player": 0, "kind": "end_turn",
+     "expect": {"allowed": true, "prompt": {"player": 0, "options": ["spoon_bender", "breakfast"]}}}
+  ],
+  "expect": {"allowed": true}
+}

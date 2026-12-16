@@ -1,0 +1,26 @@
+{
+  "title": "Isaac plays Black Heart on Cain, then two Mega Bomb! on him: Cain dies; Samson and Maggy take 2 damage and die: does Samson, first in turn order from Isaac, pay his penalty first?",
+  "source": ["card black_heart", "card mega_bomb", "S-DCR #131", "R-MECH-27", "R-MECH-28", "R-DEATH-14"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [
+      {"character": "isaac", "hand": ["black_heart", "mega_bomb", "mega_bomb"]},
+      {"character": "cain"},
+      {"character": "samson", "items": ["spoon_bender", "boomerang"]},
+      {"character": "maggy", "items": ["box", "jawbone"]}
+    ],
+    "active": 0,
+    "loot_plays": 3
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "black_heart", "choices": ["player 2 (cain)"]},
+    {"player": 0, "kind": "play", "card": "mega_bomb", "choices": ["player 2 (cain)"]},
+    {"player": 0, "kind": "play", "card": "mega_bomb", "choices": ["player 2 (cain)"],
+     "expect": {"allowed": true, "prompt": {"player": 2, "options": ["spoon_bender", "boomerang"]}}},
+    {"kind": "choose", "choices": ["spoon_bender"],
+     "expect": {"allowed": true, "prompt": {"player": 3, "options": ["box", "jawbone"]}}},
+    {"kind": "choose", "choices": ["box"],
+     "expect": {"allowed": true, "after": [{"player": 1, "dead": true}, {"player": 2, "dead": true, "items": ["boomerang"]}, {"player": 3, "dead": true, "items": ["jawbone"]}]}}
+  ],
+  "expect": {"allowed": true}
+}

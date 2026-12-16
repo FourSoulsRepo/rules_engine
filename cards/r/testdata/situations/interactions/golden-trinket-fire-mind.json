@@ -1,0 +1,15 @@
+{
+  "title": "Isaac (1 ATK) has Fire Mind with a gold counter, so Golden Trinket has its ability too; he hits the Fatty (4 HP) with a 6: is the damage doubled twice, 4, so one hit kills it?",
+  "source": ["card fire_mind", "card golden_trinket", "card fatty", "S-DCR #129", "R-ATK-12"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["golden_trinket", "fire_mind"], "counters": [{"card": "fire_mind", "name": "gold", "count": 1}]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fatty", "fly"],
+    "rolls": [6]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["fatty"]}
+  ],
+  "expect": {"allowed": true, "resolved_rolls": [6], "monsters": [{"card": "fatty", "dead": true}], "after": [{"player": 0, "hand": 1}]}
+}

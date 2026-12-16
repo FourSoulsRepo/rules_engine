@@ -1,0 +1,17 @@
+{
+  "title": "Isaac reveals Cursed Chest and rolls a 6; he searches the treasure deck for Guppy's Head and gains it: does Soul of Pride get a counter?",
+  "source": ["card cursed_chest", "card soul_of_pride", "S-DCR #102", "R-CARD-37"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly"],
+    "bonus_souls": ["soul_of_pride"],
+    "rolls": [6]
+  },
+  "action": {"player": 0, "kind": "reveal", "card": "cursed_chest", "choices": ["guppys_head"]},
+  "expect": {"allowed": true,
+    "resolved_rolls": [6],
+    "counters": [{"card": "soul_of_pride", "count": 1}],
+    "after": [{"player": 0, "items": ["guppys_head"]}]}
+}

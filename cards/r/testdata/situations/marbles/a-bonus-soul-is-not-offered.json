@@ -1,0 +1,16 @@
+{
+  "title": "Soul of Pride, a bonus soul, has 3 counters; Isaac uses Marbles: is only his Jar Of Flies offered, since a bonus soul is not a card in play?",
+  "source": ["card marbles", "S-DCR #125", "R-ZONE-03", "R-ZONE-13"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["marbles", "jar_of_flies"], "counters": [{"card": "jar_of_flies", "count": 1}]}, {"character": "cain"}],
+    "active": 0,
+    "bonus_souls": ["soul_of_pride"],
+    "counters": [{"card": "soul_of_pride", "count": 3}]
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "marbles",
+     "expect": {"allowed": true, "prompt": {"player": 0, "options": ["jar_of_flies"]}}}
+  ],
+  "expect": {"allowed": true}
+}

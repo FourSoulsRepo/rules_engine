@@ -241,3 +241,45 @@ func TestRulingKillTheMonsterAfterAMiss(t *testing.T) {
 		t.Errorf("Isaac's damage %d, want 0: the miss's damage leaves with the attack", d)
 	}
 }
+
+// S-DCR #99 (Yuggy): the attack ends at a death, or when either side
+// has 0 HP as the next attack roll would be made, so not while the
+// stack still holds something (R-ATK-14). Isaac (1 HP left) misses the
+// Fly and takes its 1 damage; with his death on the stack he plays
+// Bomb! on the Fly. The Fly dies first and Isaac, the active player,
+// gains its 1¢ (R-CARD-13); then his own death resolves.
+func TestRulingAttackGoesOnAtZeroHPWithAStack(t *testing.T) {
+	tb := enginetest.NewSetup(t, engine.SituationSetup{
+		Players: []engine.SituationPlayer{
+			{Character: "isaac", Hand: []engine.CardRef{"bomb"}, Damage: 1},
+			{Character: "cain"},
+		},
+		Monsters: []engine.CardRef{"fly", "leech"},
+		Decks:    map[string][]engine.CardRef{"monster": {"clotty"}},
+		Rolls:    []int{1},
+	}, Set)
+	if _, err := tb.G.Apply(engine.Intent{Player: 0, Kind: engine.IntentAttack}); err != nil {
+		t.Fatal(err)
+	}
+	death := func(it engine.StackItem) bool {
+		return it.Kind == engine.StackDeath && it.Target.IsPlayer && it.Target.Player == 0
+	}
+	driveUntil(tb, func() bool { return onStack(tb.G, death) }, "fly")
+	for tb.G.Prompt().Player != 0 {
+		tb.Pass(int(tb.G.Prompt().Player))
+	}
+	ev := tb.Play(0, "bomb", "fly")
+	fly := slices.IndexFunc(ev, func(e engine.Event) bool { return e.Kind == engine.EvDied && e.Card == "fly" })
+	isaac := slices.IndexFunc(ev, func(e engine.Event) bool { return e.Kind == engine.EvDied && e.Player == 0 })
+	switch {
+	case fly < 0:
+		t.Fatal("the Fly did not die")
+	case isaac < 0:
+		t.Fatal("Isaac did not die")
+	case fly > isaac:
+		t.Error("Isaac died before the Fly: the Bomb! was on top of his death")
+	}
+	if !enginetest.Has(ev[fly:], engine.EvGainedCents, 0) {
+		t.Error("Isaac gained no ¢ for the Fly")
+	}
+}

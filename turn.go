@@ -256,8 +256,13 @@ func (g *Game) advanceFrom(s Step) {
 		}
 		if g.Turn.RoomReplaced {
 			g.Turn.RoomReplaced = false
-			g.openWindow(g.Turn.Active) // the new room's "enters play" (R-TURN-18)
-			return
+			// Only the new room's "enters play" triggers get a window
+			// (R-TURN-17, R-TURN-18); with none, nobody has priority
+			// (R-TURN-11, 19.268).
+			if len(g.Stack) > 0 || len(g.PendingTriggers) > 0 {
+				g.openWindow(g.Turn.Active)
+				return
+			}
 		}
 		g.goTo(StepCleanup)
 	case StepCleanup:

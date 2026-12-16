@@ -1,0 +1,14 @@
+{
+  "title": "The Broken uses Spindown Dice; Cain has an eternal The D6, a Spoon Bender and a Jawbone: are only the non-eternal items offered?",
+  "source": ["card spindown_dice", "S-DCR #93", "Q-16"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "the_broken", "items": ["spindown_dice"]}, {"character": "cain", "items": ["the_d6", "spoon_bender", "jawbone"], "eternal": ["the_d6"]}],
+    "active": 0
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "spindown_dice",
+     "expect": {"allowed": true, "prompt": {"player": 0, "options": ["spoon_bender", "jawbone", "ask.cancel"]}}}
+  ],
+  "expect": {"allowed": true}
+}

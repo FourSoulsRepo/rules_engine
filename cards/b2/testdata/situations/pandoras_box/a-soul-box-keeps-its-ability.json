@@ -1,0 +1,20 @@
+{
+  "title": "Isaac's Pandora's Box rolls a 6 and becomes his soul; on his next turn he uses the soul and rolls a 2: is the soul destroyed and does he gain 6¢?",
+  "source": ["card pandoras_box", "S-DCR #108", "R-CARD-38", "R-TURN-02"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["pandoras_box"]}, {"character": "cain"}],
+    "active": 0,
+    "rolls": [6, 2]
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "pandoras_box",
+     "expect": {"allowed": true, "after": [{"player": 0, "items": [], "soul_cards": ["pandoras_box"]}]}},
+    {"player": 0, "kind": "end_turn", "expect": {"allowed": true, "active": 1}},
+    {"player": 1, "kind": "end_turn", "expect": {"allowed": true, "active": 0}},
+    {"player": 0, "kind": "activate", "card": "pandoras_box",
+     "expect": {"allowed": true, "resolved_rolls": [2], "discards": {"treasure": ["pandoras_box"]},
+       "after": [{"player": 0, "cents": 6, "souls": 0, "soul_cards": []}]}}
+  ],
+  "expect": {"allowed": true}
+}

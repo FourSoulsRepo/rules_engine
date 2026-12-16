@@ -1,0 +1,20 @@
+{
+  "title": "Isaac catches the Leech in Friendly Ball and the Fly fills its slot; he kills the Fly: does the Dip fill the slot, not the Leech, since a caught monster is not covered in a slot?",
+  "source": ["card friendly_ball", "S-DCR #120", "R-ZONE-11", "R-ZONE-13", "R-SHOP-07", "R-ATK-12"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["friendly_ball"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["leech", "clotty"],
+    "decks": {"monster": ["fly", "dip"]},
+    "rolls": [6]
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "friendly_ball", "choices": ["leech"],
+     "expect": {"allowed": true, "monsters": [{"slot": 1, "card": "fly"}, {"slot": 2, "card": "clotty"}]}},
+    {"player": 0, "kind": "attack", "choices": ["fly"],
+     "expect": {"allowed": true, "monsters": [{"card": "fly", "dead": true}, {"slot": 1, "card": "dip"}, {"slot": 2, "card": "clotty"}],
+       "after": [{"player": 0, "cents": 1}]}}
+  ],
+  "expect": {"allowed": true}
+}

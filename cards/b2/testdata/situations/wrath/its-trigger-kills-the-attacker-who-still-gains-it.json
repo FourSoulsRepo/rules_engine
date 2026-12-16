@@ -1,0 +1,24 @@
+{
+  "title": "Isaac (1 HP left) kills Wrath; its roll of 1 deals 1 damage to each player and Isaac dies: are Wrath's rewards and soul, death steps off the stack, still his once his turn ends?",
+  "source": ["card wrath", "S-DCR #133", "R-DEATH-05", "R-DEATH-06", "R-DEATH-08", "R-DEATH-10", "R-DEATH-14", "R-DEATH-16", "R-DEATH-12"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "damage": 1}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["wrath", "fly"],
+    "monster_damage": {"wrath": 2},
+    "decks": {"monster": ["pooter"]},
+    "rolls": [6, 1]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["wrath"]}
+  ],
+  "expect": {
+    "allowed": true,
+    "resolved_rolls": [6, 1],
+    "events": [{"kind": "died", "player": 0}],
+    "monsters": [{"card": "wrath", "dead": true}, {"slot": 1, "card": "pooter"}],
+    "active": 1,
+    "after": [{"player": 0, "cents": 6, "soul_cards": ["wrath"]}]
+  }
+}

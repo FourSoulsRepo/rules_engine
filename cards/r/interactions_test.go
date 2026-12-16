@@ -137,3 +137,53 @@ func TestRulingDiceRoomTriggerPassesPriority(t *testing.T) {
 	driveUntil(tb, func() bool { return onStack(tb.G, room) }, "blessing_of_greed")
 	passTo(tb, 1)
 }
+
+// S-DCR #104 (Blacknenko, after Yuggy's #103): nobody has priority
+// after the room step (R-TURN-11), so the turn's loot play is gone once
+// the room changed. Isaac killed the Fly and puts Blessing Of Greed into
+// discard as his turn ends; Laser Eye!, with no "enters play" trigger,
+// takes its slot, and no one gets priority before Cain's turn.
+func TestRulingNoPriorityAfterTheRoomStep(t *testing.T) {
+	tb := setup(t, engine.SituationSetup{
+		Players:  []engine.SituationPlayer{{Character: "isaac", Hand: []engine.CardRef{"a_penny"}}, seat("cain")},
+		Monsters: []engine.CardRef{"fly", "leech"},
+		Rooms:    []engine.CardRef{"blessing_of_greed"},
+		Decks:    map[string][]engine.CardRef{"room": {"laser_eye"}},
+	})
+	tb.Attack("fly", 6)
+	if _, err := tb.G.Apply(engine.Intent{Player: 0, Kind: engine.IntentEndTurn}); err != nil {
+		t.Fatal(err)
+	}
+	labels := []string{"blessing_of_greed"}
+	for range 100 {
+		if tb.G.Turn.Active == 1 {
+			break
+		}
+		switch w := tb.G.Prompt(); w.Kind {
+		case engine.PromptChoose:
+			if len(labels) == 0 {
+				t.Fatalf("a question with no label left: %v", tb.Options())
+			}
+			tb.Choose(labels[0])
+			labels = labels[1:]
+		case engine.PromptPriority:
+			if s := tb.G.Turn.Step; s == engine.StepHandSize || s == engine.StepRoom || s == engine.StepCleanup {
+				t.Fatalf("player %d has priority in step %d of Isaac's turn", w.Player, s)
+			}
+			tb.Pass(int(w.Player))
+		case engine.PromptThrow:
+			tb.ThrowPending()
+		default:
+			t.Fatalf("the game waits for %v", w.Kind)
+		}
+	}
+	if tb.G.Turn.Active != 1 {
+		t.Fatal("Cain's turn never came")
+	}
+	if len(labels) != 0 {
+		t.Fatal("Blessing Of Greed was never offered for the room step")
+	}
+	if id, ok := tb.G.Rooms[0].TopOf(); !ok || tb.G.Object(id).Card != "laser_eye" {
+		t.Error("Laser Eye! is not the room")
+	}
+}

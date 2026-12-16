@@ -1,0 +1,12 @@
+{
+  "title": "Hero A's end phase, after the end-of-turn triggers: may Hero A still use the turn's loot play?",
+  "source": ["S-DCR #103", "R-TURN-05", "R-TURN-10"],
+  "sets": ["test", "abilities"],
+  "setup": {
+    "players": [{"character": "hero_a", "hand": ["penny"]}, {"character": "hero_b"}],
+    "active": 0,
+    "phase": "end"
+  },
+  "action": {"player": 0, "kind": "play", "card": "penny"},
+  "expect": {"allowed": true, "active": 0, "loot_plays": 0, "after": [{"player": 0, "hand": 0}]}
+}
