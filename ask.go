@@ -247,7 +247,9 @@ func (g *Game) askOrder(a *Asking, q Question, c *Ctx) bool {
 	return true
 }
 
-// deckLook is the look at cards that all lie in one deck, or nil (20.18).
+// deckLook is the look at cards that are one deck's top cards, or nil
+// (20.18). Cards set aside elsewhere in a deck, as Boss Rush!'s revealed
+// bosses at its bottom (19.260), are no look at that deck.
 func (g *Game) deckLook(ids []ObjectID) *DeckLook {
 	if len(ids) == 0 {
 		return nil
@@ -255,6 +257,11 @@ func (g *Game) deckLook(ids []ObjectID) *DeckLook {
 	d := g.Object(ids[0]).Zone
 	for _, id := range ids {
 		if z := g.Object(id).Zone; z.Kind != ZoneDeck || z.Deck != d.Deck {
+			return nil
+		}
+	}
+	for _, id := range g.DeckTop(d.Deck, len(ids)) {
+		if !slices.Contains(ids, id) {
 			return nil
 		}
 	}

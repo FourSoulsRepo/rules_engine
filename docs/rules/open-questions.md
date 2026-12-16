@@ -1278,7 +1278,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 30 | 2022-09 | XIV. Temperance | "Take damage" is not "when you take damage": triggers need damage taken | Holds (R-MECH-51); test interactions/xiv-temperance-callus-fanny-pack |
 | 31 | 2022-09 | Daddy Long Legs, Holy Brain | DC changes add up before the cap: +3 then -1 is still 6 | Holds (Evasion sums, then caps); test interactions/daddy-long-legs-holy-brain-dc-sums-before-the-cap |
 | 32 | 2022-09 | Holy Brain, Lodestone | A DC change from a roll counts from the next roll | Holds; tests holy_brain/the-3-that-triggers-it-still-misses, lodestone/the-3-that-triggers-it-still-misses |
-| 33 | 2022-09 | Boss Rush! | An event enters a slot, resolves, then goes to discard; both bosses may share a slot, in an order the player picks | Holds in part; tests boss_rush/two-bosses-in-one-slot, boss_rush/one-slot-only-the-top-boss-may-be-attacked; the player's choice of order is bug 19.260, not fixed; see row 154 |
+| 33 | 2022-09 | Boss Rush! | An event enters a slot, resolves, then goes to discard; both bosses may share a slot, in an order the player picks | **Fixed** in 19.260: the player orders the bosses, top first; tests boss_rush/two-bosses-in-one-slot, boss_rush/one-slot-only-the-top-boss-may-be-attacked, boss_rush/monstro-on-top-in-one-slot, `TestBossRushOrderPromptIsNoDeckLook`; see row 154 |
 | 34 | 2022-09 | Modeling Clay, Eden | Eden's eternal Modeling Clay loses Eternal when it copies | **Fixed** (Q-77); test interactions/eden-modeling-clay-copy-loses-eternal |
 | 35 | 2022-10 | — | Everything with HP heals to full at the end of every turn | Holds (R-TURN-13); test turn/everything-heals-at-the-end-of-the-turn |
 | 36 | 2022-10 | — | — | Not a ruling: card texts |

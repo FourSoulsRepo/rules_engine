@@ -9,7 +9,7 @@
     "decks": {"monster": ["spider", "monstro", "dip", "widow", "clotty"]}
   },
   "steps": [
-    {"player": 0, "kind": "reveal", "card": "boss_rush", "choices": ["ask.slot 1", "ask.slot 2"],
+    {"player": 0, "kind": "reveal", "card": "boss_rush", "choices": ["monstro", "widow", "ask.slot 1", "ask.slot 2"],
      "expect": {"allowed": true, "monsters": [{"slot": 1, "card": "monstro"}, {"slot": 2, "card": "widow"}]}},
     {"player": 0, "kind": "activate", "card": "tech_x", "ability": 1, "choices": ["monstro"],
      "expect": {"allowed": true, "monsters": [{"card": "monstro", "dead": true}]}},

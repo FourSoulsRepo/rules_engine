@@ -9,7 +9,7 @@
     "decks": {"monster": ["delirium", "monstro", "dogma", "widow"]}
   },
   "steps": [
-    {"player": 0, "kind": "reveal", "card": "boss_rush", "choices": ["ask.slot 1", "ask.slot 2"],
+    {"player": 0, "kind": "reveal", "card": "boss_rush", "choices": ["monstro", "widow", "ask.slot 1", "ask.slot 2"],
      "expect": {"allowed": true,
        "monsters": [{"slot": 1, "card": "monstro"}, {"slot": 2, "card": "widow"}],
        "discards": {"monster": ["delirium", "dogma", "boss_rush"]}}}

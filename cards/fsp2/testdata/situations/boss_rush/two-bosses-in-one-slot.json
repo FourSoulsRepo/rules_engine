@@ -1,6 +1,6 @@
 {
-  "title": "Isaac reveals Boss Rush!; the deck holds Spider, Monstro, Dip, Widow: are both bosses put in slot 2, Widow on top, the rest discarded, and must he attack once more?",
-  "source": ["card boss_rush", "R-ATK-03", "R-ZONE-10", "R-CARD-15"],
+  "title": "Isaac reveals Boss Rush!; the deck holds Spider, Monstro, Dip, Widow: are both bosses put in slot 2, Widow on top as he orders them, the rest discarded, and must he attack once more?",
+  "source": ["card boss_rush", "S-DCR #33", "R-ATK-03", "R-ZONE-10", "R-CARD-15"],
   "sets": ["b2", "fsp2"],
   "setup": {
     "players": [{"character": "isaac"}, {"character": "cain"}],
@@ -9,7 +9,7 @@
     "decks": {"monster": ["spider", "monstro", "dip", "widow"]}
   },
   "steps": [
-    {"player": 0, "kind": "reveal", "card": "boss_rush", "choices": ["ask.slot 2", "ask.slot 2"],
+    {"player": 0, "kind": "reveal", "card": "boss_rush", "choices": ["widow", "monstro", "ask.slot 2", "ask.slot 2"],
      "expect": {"allowed": true,
        "monsters": [{"slot": 1, "card": "fatty"}, {"slot": 2, "card": "widow"}],
        "discards": {"monster": ["spider", "dip", "boss_rush"]},

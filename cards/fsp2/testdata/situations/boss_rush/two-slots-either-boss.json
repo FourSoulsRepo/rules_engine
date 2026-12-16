@@ -9,7 +9,7 @@
     "decks": {"monster": ["spider", "monstro", "dip", "widow"]}
   },
   "steps": [
-    {"player": 0, "kind": "reveal", "card": "boss_rush", "choices": ["ask.slot 1", "ask.slot 2"],
+    {"player": 0, "kind": "reveal", "card": "boss_rush", "choices": ["monstro", "widow", "ask.slot 1", "ask.slot 2"],
      "expect": {"allowed": true, "monsters": [{"slot": 1, "card": "monstro"}, {"slot": 2, "card": "widow"}], "attacks": 1}},
     {"player": 0, "kind": "end_turn",
      "expect": {"allowed": false, "rule": "R-ATK-03", "active": 0}},

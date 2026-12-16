@@ -14,6 +14,7 @@ var (
 	askGiveCardTo          = engine.NewKey("ask.give_card_to")
 	askGiveWhichItem       = engine.NewKey("ask.give_which_item")
 	askLookAtThe           = engine.NewKey("ask.look_at_the_top_cards")
+	askOrderBosses         = engine.NewKey("ask.order_bosses")
 	askPutCardInSlot       = engine.NewKey("ask.put_card_in_slot")
 	askRerollWhichOf       = engine.NewKey("ask.reroll_which_of_their_items")
 )
@@ -525,6 +526,12 @@ func mostSouls(g *engine.Game) []engine.PlayerID {
 // discard; the active player must make one more attack, on one of them
 // (19.241). In one slot the top boss covers the other (R-ZONE-10), so
 // only the top one can be attacked.
+//
+// The controller first orders the bosses with an order question, top
+// first, as "put them back in any order" reads: the first boss is the
+// one on top if both share a slot (S-DCR #33, 19.260). Then one slot
+// question per boss, in that order; the bosses are placed bottom first,
+// so the first one ends on top.
 var revealTwoBosses = engine.EffectFunc(func(c *engine.Ctx) {
 	var bosses []engine.ObjectID
 	for len(bosses) < 2 {
@@ -542,23 +549,42 @@ var revealTwoBosses = engine.EffectFunc(func(c *engine.Ctx) {
 		}
 		c.G.MillTop(engine.MonsterDeck)
 	}
-	qs := make([]engine.Question, 0, len(bosses))
-	for _, id := range bosses {
-		card := c.G.Object(id).Card
-		qs = append(qs, engine.Question{Text: askPutCardInSlot, Args: cardArgs(card), Subject: func(*engine.Ctx, []int) engine.ObjectID { return id }, Options: func(c *engine.Ctx, _ []int) []engine.Msg {
-			var out []engine.Msg
-			for _, i := range freeSlots(c.G) {
-				out = append(out, engine.SlotOption(i+1, ""))
-			}
-			return out
-		}})
+	// ordered is the bosses top first: the order answer, or as revealed
+	// while there is none (one boss, or none).
+	ordered := func(c *engine.Ctx) []engine.ObjectID {
+		if len(c.Order) == len(bosses) {
+			return c.Order
+		}
+		return bosses
+	}
+	qs := []engine.Question{{
+		Text:  askOrderBosses,
+		Order: func(*engine.Ctx, []int) []engine.ObjectID { return bosses },
+	}}
+	for i := range bosses {
+		boss := func(c *engine.Ctx) engine.ObjectID { return ordered(c)[i] }
+		qs = append(qs, engine.Question{
+			Text: askPutCardInSlot,
+			Args: func(c *engine.Ctx, _ []int) []engine.Arg {
+				return []engine.Arg{engine.CardArg("card", c.G.Object(boss(c)).Card)}
+			},
+			Subject: func(c *engine.Ctx, _ []int) engine.ObjectID { return boss(c) },
+			Options: func(c *engine.Ctx, _ []int) []engine.Msg {
+				var out []engine.Msg
+				for _, i := range freeSlots(c.G) {
+					out = append(out, engine.SlotOption(i+1, ""))
+				}
+				return out
+			},
+		})
 	}
 	c.Do(engine.Ask(func(c *engine.Ctx, a []int) {
 		slots := freeSlots(c.G)
+		order := ordered(c)
 		var placed []engine.ObjectID
-		for i, id := range bosses {
-			if i < len(a) && a[i] >= 0 && a[i] < len(slots) {
-				placed = append(placed, c.G.PlaceFromDeck(id, slots[a[i]]))
+		for i := len(order) - 1; i >= 0; i-- { // bottom first: the first ends on top
+			if s := a[1+i]; s >= 0 && s < len(slots) {
+				placed = append(placed, c.G.PlaceFromDeck(order[i], slots[s]))
 			}
 		}
 		c.G.ForceAttackOn(placed...) // "on one of them" (19.241)
