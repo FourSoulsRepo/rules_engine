@@ -1,0 +1,18 @@
+{
+  "title": "Isaac played Joker choosing Cain as it went on the stack; Cain responds with his Bomb! on Isaac: does Joker then find only A Sack to steal?",
+  "source": ["card joker", "card bomb", "S-DCR #50", "R-ABIL-04", "R-ABIL-05"],
+  "sets": ["b2", "g2"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain", "hand": ["bomb", "a_sack"], "extra_loot_plays": 1}],
+    "active": 0,
+    "stack": [{"kind": "play", "card": "joker", "owner": 0, "choices": ["player 2 (cain)"]}],
+    "priority": 1
+  },
+  "steps": [
+    {"player": 1, "kind": "play", "card": "bomb", "choices": ["player 1 (isaac)", "a_sack"]}
+  ],
+  "expect": {"allowed": true,
+    "resolved": ["bomb", "joker"],
+    "discards": {"loot": ["bomb", "joker"]},
+    "after": [{"player": 0, "damage": 1, "hand_cards": ["a_sack"]}, {"player": 1, "hand_cards": []}]}
+}

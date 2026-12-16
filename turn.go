@@ -151,10 +151,17 @@ func (g *Game) closeIfAllPassed() bool {
 // stack (R-STACK-07). The stack itself comes in step 4.4.
 func (g *Game) windowClosed() {
 	switch g.Turn.Step { //nolint:exhaustive // other steps never open a window
-	case StepStartTriggers:
-		g.goTo(StepLoot)
-	case StepLootWindow:
-		g.goTo(StepAction)
+	case StepStartTriggers, StepLootWindow:
+		switch {
+		case g.Turn.DeathEnd:
+			// Dead before the action phase: straight to the end phase,
+			// the loot step skipped (R-DEATH-16, S-DCR #57).
+			g.goTo(StepEndTriggers)
+		case g.Turn.Step == StepStartTriggers:
+			g.goTo(StepLoot)
+		default:
+			g.goTo(StepAction)
+		}
 	case StepAction:
 		switch {
 		case g.Turn.DeathEnd, g.Turn.EndDeclared:

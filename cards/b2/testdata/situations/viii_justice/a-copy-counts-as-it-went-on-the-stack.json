@@ -8,7 +8,7 @@
   },
   "steps": [
     {"player": 0, "kind": "activate", "card": "blank_card"},
-    {"player": 0, "kind": "play", "card": "viii_justice", "choices": ["player 2 (cain)"]}
+    {"player": 0, "kind": "play", "card": "viii_justice", "choices": ["player 2 (cain)", "player 2 (cain)"]}
   ],
   "expect": {"allowed": true, "after": [{"player": 0, "hand": 6}, {"player": 1, "hand": 3}]}
 }

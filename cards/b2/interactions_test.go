@@ -5,7 +5,13 @@ package b2
 // S-RU FAQ rulings in docs/rules/open-questions.md, and Yuggy's rulings.
 // The simple ones are situation files (ADR 034): testdata/situations/.
 
-import "testing"
+import (
+	"slices"
+	"testing"
+
+	engine "github.com/FourSoulsRepo/rules_engine"
+	"github.com/FourSoulsRepo/rules_engine/enginetest"
+)
 
 // R-07 #4, narrowed by Q-07: a dead player takes untargeted damage, but
 // nothing is marked (R-MECH-16). The rest of this case is the file
@@ -37,5 +43,109 @@ func TestRulingTwoOfClubsTwice(t *testing.T) {
 		if h := len(tb.G.Players[0].Hand); h != 2 {
 			t.Errorf("%d uses: hand = %d, want 2", uses, h)
 		}
+	}
+}
+
+// driveUntil passes priority and answers choose prompts with labels, in
+// order, one move at a time, until done holds. It fails the test if
+// done never holds.
+func driveUntil(tb *enginetest.Table, done func() bool, labels ...string) {
+	tb.T.Helper()
+	for range 50 {
+		if done() {
+			return
+		}
+		switch w := tb.G.Prompt(); w.Kind {
+		case engine.PromptChoose:
+			if len(labels) == 0 {
+				tb.T.Fatalf("a question with no label left: %v", tb.Options())
+			}
+			tb.Choose(labels[0])
+			labels = labels[1:]
+		case engine.PromptPriority:
+			tb.Pass(int(w.Player))
+		case engine.PromptThrow:
+			tb.ThrowPending()
+		default:
+			tb.T.Fatalf("the game waits for %v", w.Kind)
+		}
+	}
+	tb.T.Fatal("the state never came")
+}
+
+// onStack reports whether a stack item matches.
+func onStack(g *engine.Game, ok func(engine.StackItem) bool) bool {
+	return slices.ContainsFunc(g.Stack, ok)
+}
+
+// S-DCR #39 (Yuggy): an event's abilities go on the stack and priority
+// passes before they resolve, so Golden Razor Blade may be used before
+// Greed! takes effect (R-CARD-15, R-PRIO-02). A response mid-stack to
+// an event's trigger has no situation field, so this stays Go.
+func TestRulingEventTriggerTakesResponses(t *testing.T) {
+	tb := enginetest.NewSetup(t, engine.SituationSetup{
+		Players: []engine.SituationPlayer{
+			{Character: "isaac"},
+			{Character: "cain", Items: []engine.CardRef{"golden_razor_blade"}, Cents: 9},
+		},
+		Monsters: []engine.CardRef{"fly"},
+	}, Set)
+	tb.G.PutOnDeck(engine.MonsterDeck, "greed_event")
+	if _, err := tb.G.Apply(engine.Intent{Player: 0, Kind: engine.IntentAttack}); err != nil {
+		t.Fatal(err)
+	}
+	greed := func(it engine.StackItem) bool { return it.Card == "greed_event" }
+	driveUntil(tb, func() bool { return onStack(tb.G, greed) }, "ask.deck.monster", "ask.slot_card 1 fly")
+	// R-PRIO-02: the active player first; Isaac passes, so Cain may act.
+	if w := tb.G.Prompt(); w.Kind != engine.PromptPriority || w.Player != 0 {
+		t.Fatalf("prompt %+v, want Isaac's priority over Greed!", w)
+	}
+	tb.Pass(0)
+	if w := tb.G.Prompt(); w.Kind != engine.PromptPriority || w.Player != 1 {
+		t.Fatalf("prompt %+v, want Cain's priority over Greed!", w)
+	}
+	// Cain pays 5¢ to hit Isaac; then Greed! takes his other 4¢, as he
+	// is still the richest (card greed_event, card golden_razor_blade).
+	ev := tb.Activate(1, "golden_razor_blade", 0, me, foe)
+	if r, g := enginetest.ResolvedAt(ev, "golden_razor_blade"), enginetest.ResolvedAt(ev, "greed_event"); r < 0 || g < 0 || r > g {
+		t.Errorf("Golden Razor Blade resolved at %d, Greed! at %d; want the blade first", r, g)
+	}
+	if d, c := tb.G.Players[0].Damage, tb.G.Players[1].Cents; d != 1 || c != 0 {
+		t.Errorf("Isaac's damage %d, Cain's cents %d; want 1 and 0", d, c)
+	}
+}
+
+// S-DCR #45 (Yuggy): the death penalty does not use the stack, so
+// cancelling everything after the death does not stop it (R-DEATH-14).
+// Greed's Gullet's trigger waits above the penalty (R-DEATH-13); O. The
+// Fool cancels the trigger, but Isaac still pays. A response mid-stack
+// after a death has no situation field, so this stays Go.
+func TestRulingPenaltyIsNotCancelled(t *testing.T) {
+	tb := enginetest.NewSetup(t, engine.SituationSetup{
+		Players: []engine.SituationPlayer{
+			{Character: "isaac", Items: []engine.CardRef{"greeds_gullet"}, Hand: []engine.CardRef{"xiii_death"}, Cents: 3},
+			{Character: "cain", Hand: []engine.CardRef{"o_the_fool"}, ExtraLootPlays: 1},
+		},
+		Monsters: []engine.CardRef{"fly", "leech"},
+	}, Set)
+	if _, err := tb.G.Apply(engine.Intent{Player: 0, Kind: engine.IntentPlayLoot, Objects: []engine.ObjectID{tb.Find(0, "xiii_death")}}); err != nil {
+		t.Fatal(err)
+	}
+	gullet := func(it engine.StackItem) bool { return it.Card == "greeds_gullet" }
+	driveUntil(tb, func() bool { return onStack(tb.G, gullet) }, me)
+	if !onStack(tb.G, func(it engine.StackItem) bool { return it.Kind == engine.StackPenalty }) {
+		t.Fatal("no death penalty waits under Greed's Gullet")
+	}
+	for tb.G.Prompt().Player != 1 {
+		tb.Pass(int(tb.G.Prompt().Player))
+	}
+	tb.Play(1, "o_the_fool", "greeds_gullet")
+	// The Gullet's 8¢ is cancelled; the penalty still costs 1¢ and the
+	// Gullet, Isaac's only non-eternal item (R-DEATH-14).
+	if c := tb.G.Players[0].Cents; c != 2 {
+		t.Errorf("Isaac's cents %d, want 2", c)
+	}
+	if hasItem(tb.G, 0, "greeds_gullet") {
+		t.Error("Isaac still has Greed's Gullet; the penalty destroys it")
 	}
 }

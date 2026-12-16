@@ -1,0 +1,19 @@
+{
+  "title": "As Eve's turn starts, The Curse puts Curse of Greed from the monster deck into discard: does it stay there, given to nobody?",
+  "source": ["card the_curse", "card curse_of_greed", "S-DCR #37", "R-ABIL-20"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "eve", "items": ["the_curse"], "cents": 5}, {"character": "cain", "cents": 5}],
+    "active": 1,
+    "decks": {"monster": ["curse_of_greed"]}
+  },
+  "steps": [
+    {"player": 1, "kind": "end_turn", "choices": ["ask.deck.monster"],
+     "expect": {"allowed": true, "active": 0, "discards": {"monster": ["curse_of_greed"]}}},
+    {"player": 0, "kind": "end_turn",
+     "expect": {"allowed": true, "active": 1, "after": [{"player": 0, "cents": 5}]}},
+    {"player": 1, "kind": "end_turn", "choices": ["ask.deck.loot"],
+     "expect": {"allowed": true, "active": 0, "after": [{"player": 1, "cents": 5}], "discards": {"monster": ["curse_of_greed"]}}}
+  ],
+  "expect": {"allowed": true}
+}

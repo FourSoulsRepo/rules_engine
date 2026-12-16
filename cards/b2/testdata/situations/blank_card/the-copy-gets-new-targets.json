@@ -1,0 +1,17 @@
+{
+  "title": "Isaac uses Blank Card, then plays Bomb! on Cain: may the copy hit Isaac himself, a new target?",
+  "source": ["card blank_card", "card bomb", "S-DCR #38", "R-MECH-09"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["blank_card"], "hand": ["bomb"]}, {"character": "cain"}],
+    "active": 0
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "blank_card"},
+    {"player": 0, "kind": "play", "card": "bomb", "choices": ["player 2 (cain)"],
+     "expect": {"allowed": true, "prompt": {"player": 0, "options": ["player 1 (isaac)", "player 2 (cain)"]}}},
+    {"kind": "choose", "choices": ["player 1 (isaac)"],
+     "expect": {"allowed": true, "after": [{"player": 0, "damage": 1}, {"player": 1, "damage": 1}]}}
+  ],
+  "expect": {"allowed": true}
+}

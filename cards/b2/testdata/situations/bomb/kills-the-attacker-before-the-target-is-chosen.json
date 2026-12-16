@@ -1,0 +1,19 @@
+{
+  "title": "Isaac (1 HP left) declared an attack; Cain's Bomb! on him waits on the stack: once Isaac dies, does his attack end with no target and no roll?",
+  "source": ["card bomb", "card isaac", "S-DCR #43", "R-DEATH-12", "R-DEATH-16"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "damage": 1}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["clotty", "fly"],
+    "declared": "attack",
+    "stack": [{"kind": "play", "card": "bomb", "owner": 1, "choices": ["player 1 (isaac)"]}]
+  },
+  "steps": [
+    {"player": 1, "kind": "pass",
+     "expect": {"allowed": true, "active": 1, "resolved": ["bomb"], "resolved_rolls": [],
+       "events": [{"kind": "died", "player": 0}],
+       "monsters": [{"card": "clotty", "damage": 0}, {"card": "fly", "damage": 0}]}}
+  ],
+  "expect": {"allowed": true}
+}

@@ -43,17 +43,6 @@ func centsEqualToRoll() engine.RollTable {
 	return t
 }
 
-// pickAnotherPlayer asks the controller for another living player.
-func pickAnotherPlayer(text engine.Key) engine.Question {
-	return engine.Question{Text: text, Options: func(c *engine.Ctx, _ []int) []engine.Msg {
-		var out []engine.Msg
-		for _, p := range livingPlayers(c.G, c.Controller) {
-			out = append(out, cardkit.PlayerLabel(c.G, p))
-		}
-		return out
-	}}
-}
-
 // forTarget runs effects as if target 0, a player, controlled them:
 // "they gain …".
 func forTarget(effects ...engine.Effect) engine.Effect {

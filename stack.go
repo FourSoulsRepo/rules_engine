@@ -384,6 +384,13 @@ func (g *Game) CancelStackItem(id int) {
 			continue
 		}
 		g.Stack = append(g.Stack[:i:i], g.Stack[i+1:]...)
+		if it.Kind == StackPenalty {
+			// The penalty only waits there for the death triggers; it
+			// doesn't use the stack, so a cancel can't stop it
+			// (R-DEATH-14, S-DCR #45).
+			g.payPenalty(it.Target.Player)
+			return
+		}
 		g.emit(Event{Kind: EvCancelled, Player: it.Controller, Object: it.Source, Card: it.Card, Label: it.Label})
 		if o := g.Object(it.Source); o.Role == RoleEvent && !g.waitingRoll(it.Source) {
 			g.enqueue(Action{Kind: ActFinishEvent, Player: NoPlayer, Object: it.Source}) // R-CARD-15

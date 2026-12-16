@@ -1,0 +1,13 @@
+{
+  "title": "Can the active player declare a purchase while something is on the stack?",
+  "source": ["S-DCR #44", "R-SHOP-01"],
+  "sets": ["test"],
+  "setup": {
+    "players": [{"character": "hero_a", "cents": 10}, {"character": "hero_b"}],
+    "active": 0,
+    "monsters": ["gaper", "gaper"],
+    "stack": [{"dice_roll": 3, "owner": 0}]
+  },
+  "action": {"player": 0, "kind": "purchase"},
+  "expect": {"allowed": false, "rule": "R-SHOP-01"}
+}

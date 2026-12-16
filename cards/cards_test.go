@@ -275,7 +275,6 @@ func TestTakes(t *testing.T) {
 		"b2/monstros_tooth/0 others", "b2/pride/0 others", "b2/remote_detonator/0 others",
 		"b2/ring_of_flies/0 others", "b2/scolex/0 event", "b2/tarot_cloth/0 event",
 		"b2/the_lamb/0 others", "b2/wizoob/0 others", "b2/xv_the_devil/0 others",
-		"g2/joker/0 others",
 		"fsp2/forget_me_now/0 others", "fsp2/magnet/0 event", "fsp2/pills_fsp2/0 others",
 		"r/betrayal/0 others", "r/charmed_fatty/1 event", "r/charmed_keeper/1 event",
 		"r/clog/0 others", "r/dice_room_2/0 others", "r/dice_room_6/0 others",

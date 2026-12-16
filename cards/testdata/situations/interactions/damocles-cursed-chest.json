@@ -1,0 +1,15 @@
+{
+  "title": "Isaac has Damocles and reveals Cursed Chest; on a 6 he searches the treasure deck for a Guppy item: does Damocles add a treasure?",
+  "source": ["card damocles", "card cursed_chest", "card guppys_head", "S-DCR #41"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["damocles"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly"],
+    "rolls": [6]
+  },
+  "action": {"player": 0, "kind": "reveal", "card": "cursed_chest", "choices": ["guppys_head"]},
+  "expect": {"allowed": true,
+    "resolved_rolls": [6],
+    "after": [{"player": 0, "items": ["damocles", "guppys_head"], "damage": 0}]}
+}

@@ -9,6 +9,10 @@ type Activation struct {
 	Source  ObjectID   `json:"source"`
 	Ability AbilityRef `json:"ability"`
 	Loot    bool       `json:"loot,omitempty"` // a loot card from hand
+	// Copy: a copy of the loot Source on the stack (Blank Card) gets its
+	// own mode and targets; nothing is paid and it can't be cancelled
+	// (R-MECH-09, S-DCR #38).
+	Copy bool `json:"copy,omitempty"`
 	// Mode is the chosen "choose one-" option; -1 until it is chosen.
 	Mode   int      `json:"mode"`
 	Chosen []Chosen `json:"chosen,omitempty"`
@@ -121,7 +125,9 @@ func (g *Game) startActivation(a Activation) {
 	for _, m := range modes {
 		labels = append(labels, AskWords.Msg(Str("text", ab.Modes[m].Text)))
 	}
-	labels = append(labels, AskCancel.Msg())
+	if !a.Copy {
+		labels = append(labels, AskCancel.Msg())
+	}
 	// The card is the subject, so the chooser's dialog shows it (15.58).
 	g.ask(Choice{Purpose: ChooseMode, Player: a.Player, Rule: "R-ABIL-04", Indexes: modes, Subject: a.Source}, labels)
 }
@@ -150,7 +156,9 @@ func (g *Game) nextTarget() {
 	specs := g.targetSpecs(a.Ability, a.Mode)
 	if len(a.Chosen) < len(specs) {
 		opts, labels := g.targetOptions(specs[len(a.Chosen)], a.Player, a.Source)
-		labels = append(labels, AskCancel.Msg())
+		if !a.Copy {
+			labels = append(labels, AskCancel.Msg())
+		}
 		g.ask(Choice{Purpose: ChooseTarget, Player: a.Player, Rule: "R-ABIL-04", Targets: opts}, labels)
 		return
 	}
@@ -189,13 +197,19 @@ func (g *Game) finishActivation() {
 		g.emit(Event{Kind: EvLootPlayed, Player: a.Player, Object: nid, Card: card})
 		g.push(g.activationItem(a, nid))
 		if pl := &g.Players[a.Player]; pl.CopyNextLoot && !g.def(nid).Trinket {
-			// A copy of the loot goes on the stack above it (Blank Card).
+			// A copy of the loot goes on the stack above it (Blank Card),
+			// with new targets and choices (R-MECH-09, S-DCR #38).
 			pl.CopyNextLoot, pl.CopySource = false, 0
-			g.push(StackItem{
-				Kind: StackAbility, Controller: a.Player, Source: nid, Card: card, Ability: a.Ability,
-				Mode: a.Mode, Targets: a.Chosen, Label: eventCopyOf.Msg(CardArg("card", card)),
-			})
+			g.startCopy(a.Player, nid, a.Ability)
 		}
+		return
+	}
+	if a.Copy {
+		card := g.Object(a.Source).Card
+		g.push(StackItem{
+			Kind: StackAbility, Controller: a.Player, Source: a.Source, Card: card, Ability: a.Ability,
+			Mode: a.Mode, Targets: a.Chosen, Label: eventCopyOf.Msg(CardArg("card", card)),
+		})
 		return
 	}
 	for _, c := range ab.Costs {
@@ -208,6 +222,15 @@ func (g *Game) finishActivation() {
 	g.Players[a.Player].Activations++
 	g.emit(Event{Kind: EvActivated, Player: a.Player, Object: a.Source, Card: a.Ability.Card, Text: ab.Text})
 	g.push(g.activationItem(a, a.Source))
+}
+
+// startCopy asks the mode and targets of a copy of the loot src on the
+// stack; with no mode or target to choose there is no copy (R-ABIL-40).
+func (g *Game) startCopy(p PlayerID, src ObjectID, ref AbilityRef) {
+	if g.targetsAvailable(g.ability(ref), p, src) != nil {
+		return
+	}
+	g.startActivation(Activation{Player: p, Source: src, Ability: ref, Copy: true})
 }
 
 // activationItem is what a finished activation puts on the stack: the

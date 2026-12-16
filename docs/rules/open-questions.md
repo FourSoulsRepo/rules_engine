@@ -1280,29 +1280,29 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 32 | 2022-09 | Holy Brain, Lodestone | A DC change from a roll counts from the next roll | Holds; tests holy_brain/the-3-that-triggers-it-still-misses, lodestone/the-3-that-triggers-it-still-misses |
 | 33 | 2022-09 | Boss Rush! | An event enters a slot, resolves, then goes to discard; both bosses may share a slot, in an order the player picks | Holds in part; tests boss_rush/two-bosses-in-one-slot, boss_rush/one-slot-only-the-top-boss-may-be-attacked; the player's choice of order is bug 19.260, not fixed; see row 154 |
 | 34 | 2022-09 | Modeling Clay, Eden | Eden's eternal Modeling Clay loses Eternal when it copies | **Resolved** (Q-77); fix in 3.11 |
-| 35 | 2022-10 | — | Everything with HP heals to full at the end of every turn | Holds (R-TURN-13) |
+| 35 | 2022-10 | — | Everything with HP heals to full at the end of every turn | Holds (R-TURN-13); test turn/everything-heals-at-the-end-of-the-turn |
 | 36 | 2022-10 | — | — | Not a ruling: card texts |
-| 37 | 2022-10 | Curses | A curse put into discard stays there; only entering play gives it to a player | Holds (R-ABIL-20) |
-| 38 | 2022-10 | Pop Pop | A copied effect gets new targets | Holds (R-MECH-09, R-MECH-11) |
-| 39 | 2022-10 | Greed!, Golden Razor Blade | An event's abilities go on the stack; players may respond | Holds (R-CARD-15) |
+| 37 | 2022-10 | Curses | A curse put into discard stays there; only entering play gives it to a player | Holds (R-ABIL-20); test the_curse/a-milled-curse-stays-in-discard |
+| 38 | 2022-10 | Pop Pop | A copied effect gets new targets | **Fixed** in 19.261 (R-MECH-09, R-MECH-11): Blank Card's copy asks new targets; test blank_card/the-copy-gets-new-targets |
+| 39 | 2022-10 | Greed!, Golden Razor Blade | An event's abilities go on the stack; players may respond | Holds (R-CARD-15); test `TestRulingEventTriggerTakesResponses` (`cards/b2/interactions_test.go`) |
 | 40 | 2022-11 | Magic Marker, Seraphim | "Nth" works for any N | Not in the game (Seraphim); Magic Marker limits: Q-14 |
-| 41 | 2022-11 | Damocles, Cursed Chest | Damocles adds only to "gain N treasures", not to a searched item | Holds (it replaces only gaining treasure) |
+| 41 | 2022-11 | Damocles, Cursed Chest | Damocles adds only to "gain N treasures", not to a searched item | Holds (it replaces only gaining treasure); test interactions/damocles-cursed-chest |
 | 42 | 2022-11 | Death, purchase | A declared purchase still goes through after death | Superseded by row 138 |
-| 43 | 2022-11 | Death, attack | A declared attack ends at once outside the action phase | Holds (R-DEATH-12) |
-| 44 | 2022-11 | Purchase | A purchase starts only on an empty stack | Holds (R-SHOP-01) |
-| 45 | 2022-11 | Death penalty | Penalties don't use the stack; cancelling after the death doesn't stop them | Holds (R-DEATH-14) |
-| 46 | 2022-11 | Deck attack | A revealed monster's abilities work once it is in the slot | Holds (R-ATK-06) |
-| 47 | 2022-12 | Votes | One vote at a time, in turn order from who starts it | Holds (R-MECH-49) |
-| 48 | 2022-12 | Curse of Blood Lust | "Must attack this turn" still allows a purchase first | Holds; see Q-62 |
-| 49 | 2022-12 | "Each player" | Deaths and damage to all players resolve in turn order | Holds (R-MECH-28) |
-| 50 | 2022-12 | Joker | Targets are chosen as the ability goes on the stack; the chosen player may respond | Holds (R-ABIL-04) |
+| 43 | 2022-11 | Death, attack | A declared attack ends at once outside the action phase | Holds (R-DEATH-12); test bomb/kills-the-attacker-before-the-target-is-chosen |
+| 44 | 2022-11 | Purchase | A purchase starts only on an empty stack | Holds (R-SHOP-01); test shop/no-purchase-with-a-stack |
+| 45 | 2022-11 | Death penalty | Penalties don't use the stack; cancelling after the death doesn't stop them | **Fixed** in 19.262 (R-DEATH-14); test `TestRulingPenaltyIsNotCancelled` (`cards/b2/interactions_test.go`) |
+| 46 | 2022-11 | Deck attack | A revealed monster's abilities work once it is in the slot | Holds (R-ATK-06); test pride/a-deck-attack-triggers-before-the-roll |
+| 47 | 2022-12 | Votes | One vote at a time, in turn order from who starts it | Holds (R-MECH-49); test remote_detonator/votes-start-with-its-user |
+| 48 | 2022-12 | Curse of Blood Lust | "Must attack this turn" still allows a purchase first | Holds; see Q-62; test curse_of_blood_lust/may-buy-before-the-attack |
+| 49 | 2022-12 | "Each player" | Deaths and damage to all players resolve in turn order | Holds (R-MECH-28); test interactions/mega-troll-bomb-bloody-penny |
+| 50 | 2022-12 | Joker | Targets are chosen as the ability goes on the stack; the chosen player may respond | Joker **Fixed** in 19.263 (R-ABIL-04); test joker/the-chosen-player-may-respond; triggers wait for 3.12 (ADR 042) |
 | 51 | 2022-12 | — | — | Not a ruling: unclear chat |
 | 52 | 2022-12 | Glitch, Purple Heart | "As each turn starts" comes after recharging, before start-of-turn triggers | **Resolved** (Q-66); fix in 3.11 |
-| 53 | 2022-12 | Curses | Curses are events | Holds (R-CARD-17) |
-| 54 | 2022-12 | "Each player loots" | Each-player effects resolve in turn order | Holds (R-MECH-27); supports Q-57 (b) |
-| 55 | 2022-12 | "As" | "As" is a replacement: no stack, no response | Holds (R-ABIL-30); Glitch: Q-66 |
-| 56 | 2022-12 | Rooms | The room changes after end-of-turn triggers; only a room's trigger gives a response | Holds (R-TURN-12, R-TURN-17) |
-| 57 | 2022-12 | Death | An active player dead before the loot step skips it; triggers already on the stack resolve | Holds (R-DEATH-16); no test |
+| 53 | 2022-12 | Curses | Curses are events | Holds (R-CARD-17); test curse_of_greed/a-revealed-curse-ends-the-attack |
+| 54 | 2022-12 | "Each player loots" | Each-player effects resolve in turn order | Holds (R-MECH-27); supports Q-57 (b); test dice_room_2/each-player-discards-and-loots-3 |
+| 55 | 2022-12 | "As" | "As" is a replacement: no stack, no response | Does not hold: bug 19.265, not fixed (Glitch's and Trick/Treat's "as" use the stack); R-ABIL-30; Glitch: Q-66 |
+| 56 | 2022-12 | Rooms | The room changes after end-of-turn triggers; only a room's trigger gives a response | Holds (R-TURN-12, R-TURN-17); tests red_key/a-room-covers-the-room-slot, interactions/blessing-of-greed-dice-room-5 |
+| 57 | 2022-12 | Death | An active player dead before the loot step skips it; triggers already on the stack resolve | **Fixed** in 19.264 (R-DEATH-16); test interactions/bomb-the-curse-death-skips-the-loot-step |
 | 58 | 2022-12 | Golden Trinket, Guppy | The Guppy keyword is copied too | Likely holds; test in 3.11 |
 | 59 | 2022-12 | Challenges | — | Not a ruling: news |
 | 60 | 2023-01 | "Takes 1 damage" | Untargeted "take damage" has no player as source | Holds (R-MECH-18) |

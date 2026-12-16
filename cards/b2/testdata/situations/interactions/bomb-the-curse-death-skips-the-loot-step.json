@@ -1,0 +1,23 @@
+{
+  "title": "Isaac's turn starts with The Curse's trigger on the stack; Cain's Bomb! kills him (1 HP left): does the trigger still resolve, and is his loot step skipped?",
+  "source": ["card the_curse", "card bomb", "card isaac", "S-DCR #57", "R-DEATH-16", "R-TURN-04"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["the_curse"], "damage": 1}, {"character": "cain"}],
+    "active": 0,
+    "phase": "start",
+    "decks": {"loot": ["a_penny", "a_dime", "a_nickel"]},
+    "stack": [
+      {"kind": "trigger", "card": "the_curse", "owner": 0},
+      {"kind": "play", "card": "bomb", "owner": 1, "choices": ["player 1 (isaac)"]}
+    ]
+  },
+  "steps": [
+    {"player": 1, "kind": "pass", "choices": ["ask.deck.loot"],
+     "expect": {"allowed": true, "active": 1, "resolved": ["bomb", "the_curse"],
+       "events": [{"kind": "died", "player": 0}],
+       "discards": {"loot": ["bomb", "a_penny"]},
+       "after": [{"player": 0, "hand_cards": []}, {"player": 1, "hand_cards": ["a_dime"]}]}}
+  ],
+  "expect": {"allowed": true}
+}

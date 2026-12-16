@@ -1,0 +1,22 @@
+{
+  "title": "Hero A ends the turn with players and a monster damaged and Hero B dead: does everything heal to full, and is Hero B alive again?",
+  "source": ["S-DCR #35", "R-TURN-13", "R-DEATH-18"],
+  "sets": ["test"],
+  "setup": {
+    "players": [
+      {"character": "hero_a", "damage": 1},
+      {"character": "hero_b", "damage": 2, "dead": true},
+      {"character": "hero_c", "damage": 2}
+    ],
+    "active": 0,
+    "monsters": ["boss", "gaper"],
+    "monster_damage": {"boss": 3, "gaper": 1}
+  },
+  "steps": [
+    {"player": 0, "kind": "end_turn",
+     "expect": {"allowed": true, "active": 1,
+       "after": [{"player": 0, "damage": 0}, {"player": 1, "damage": 0, "dead": false}, {"player": 2, "damage": 0}],
+       "monsters": [{"card": "boss", "damage": 0, "hp": 4}, {"card": "gaper", "damage": 0, "hp": 2}]}}
+  ],
+  "expect": {"allowed": true}
+}
