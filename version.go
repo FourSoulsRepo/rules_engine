@@ -12,7 +12,8 @@ const Version = "0.5.14"
 // 3: a saved state holds no nested ask; a save made while one waits
 // keeps the last clean state and the steps to replay after it (19.177).
 // A state from before may hold one that loads as the wrong question.
-const StateMeaning = 3
+// 4: Bum-Bo!'s levels are level counters, not general ones (19.270).
+const StateMeaning = 4
 
 // throwVersion is the first engine version where every roll waits for
 // its roller's throw, the first-player roll too (15.43, ADR 014). Older
