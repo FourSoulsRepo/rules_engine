@@ -8,7 +8,8 @@ import (
 
 // TestTurnStartPriority: every character's player holds priority as
 // their turn starts, and may do more than pass. The character was
-// recharged, and its tap ability needs no target. So the server never
+// recharged, and its tap ability needs no target. An "as your turn
+// starts" question (Glitch) comes before that priority (R-ABIL-41). So the server never
 // passes for them (N-05), and the e2e turn banner test always finds
 // Pass live under the banner, whatever the deal (19.125).
 func TestTurnStartPriority(t *testing.T) {
@@ -31,6 +32,7 @@ func TestTurnStartPriority(t *testing.T) {
 			}
 			for turn := 2; turn <= 3; turn++ {
 				toTurn(t, g, turn)
+				answerAs(t, g)
 				p := g.Prompt()
 				if p.Kind != engine.PromptPriority || p.Player != g.Turn.Active || g.Turn.Step != engine.StepStartTriggers {
 					t.Fatalf("%s seed %d turn %d: prompt %+v at step %d, want the active player's priority", c, seed, turn, p, g.Turn.Step)
@@ -73,4 +75,23 @@ func toTurn(t *testing.T, g *engine.Game, n int) {
 		}
 	}
 	t.Fatalf("turn %d never started", n)
+}
+
+// answerAs answers the questions of "as" abilities that come before the
+// start-of-turn priority (R-ABIL-41, S-DCR #52): the first option each.
+func answerAs(t *testing.T, g *engine.Game) {
+	t.Helper()
+	for range 10 {
+		p := g.Prompt()
+		if p.Kind == engine.PromptPriority || g.Turn.Step != engine.StepStartTriggers {
+			return
+		}
+		allowed := g.Allowed(p.Player)
+		if len(allowed) == 0 {
+			t.Fatalf("nothing allowed, prompt %+v", p)
+		}
+		if _, err := g.Apply(allowed[0]); err != nil {
+			t.Fatalf("%+v refused: %v", allowed[0], err)
+		}
+	}
 }

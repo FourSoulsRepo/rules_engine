@@ -593,6 +593,9 @@ On 2026-10-09 the owner parked every open decision for later.
    6. "Till end of turn" results of the old side end with the turn as usual.
 4. Status: **Owner** (2026-11-11): keep the proposal for now; the engine may use it.
 5. Basis: **House**: no ruling found.
+6. Changed in 19.265 (owner, 2026-12-16): items 3.2 and 3.3 no longer hold.
+   1. The flip is an "as" ability: at once, off the stack (S-DCR #55, R-ABIL-41).
+   2. It is asked after recharging, before the start-of-turn triggers (S-DCR #52).
 
 ### Q-44 "You" on the Trick/Treat card
 
@@ -948,6 +951,9 @@ On 2026-10-09 the owner parked every open decision for later.
 5. Status: **Resolved** (owner, 2026-12-15): (a), follow Yuggy; a test confirms the engine first.
 6. Basis: **Official** (Yuggy).
 7. Fixed in 3.11: test glitch/a-gained-end-trigger-works-that-turn.
+8. 19.265: Glitch's abilities are "as" abilities, off the stack (R-ABIL-41).
+   1. They happen before the turn's triggers trigger.
+   2. So the gained card's start or end trigger triggers with them.
 
 ### Q-67 Values fixed when an ability goes on the stack
 
@@ -1297,10 +1303,10 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 49 | 2022-12 | "Each player" | Deaths and damage to all players resolve in turn order | Holds (R-MECH-28); test interactions/mega-troll-bomb-bloody-penny |
 | 50 | 2022-12 | Joker | Targets are chosen as the ability goes on the stack; the chosen player may respond | Joker **Fixed** in 19.263 (R-ABIL-04); test joker/the-chosen-player-may-respond; triggers wait for 3.12 (ADR 042) |
 | 51 | 2022-12 | — | — | Not a ruling: unclear chat |
-| 52 | 2022-12 | Glitch, Purple Heart | "As each turn starts" comes after recharging, before start-of-turn triggers | **Fixed** in part (Q-66); test glitch/a-gained-end-trigger-works-that-turn; off the stack waits for 19.265 |
+| 52 | 2022-12 | Glitch, Purple Heart | "As each turn starts" comes after recharging, before start-of-turn triggers | **Fixed** in 19.265 (R-ABIL-41, Q-66); tests `TestGlitchAsTurnStartsOffTheStack`, `TestGlitchAsTurnEndsOffTheStack` (`cards/r/glitch_test.go`), `TestTrickFlipOffTheStack` (`cards/challenge`), glitch/a-gained-end-trigger-works-that-turn |
 | 53 | 2022-12 | Curses | Curses are events | Holds (R-CARD-17); test curse_of_greed/a-revealed-curse-ends-the-attack |
 | 54 | 2022-12 | "Each player loots" | Each-player effects resolve in turn order | Holds (R-MECH-27); supports Q-57 (b); test dice_room_2/each-player-discards-and-loots-3 |
-| 55 | 2022-12 | "As" | "As" is a replacement: no stack, no response | Does not hold: bug 19.265, not fixed (Glitch's and Trick/Treat's "as" use the stack); R-ABIL-30; Glitch: Q-66 |
+| 55 | 2022-12 | "As" | "As" is a replacement: no stack, no response | **Fixed** in 19.265 (R-ABIL-30, R-ABIL-41): Glitch and Trick/Treat; tests `TestGlitchAsTurnStartsOffTheStack`, `TestGlitchAsTurnEndsOffTheStack`, `TestGlitchAsQuestionSurvivesALoad`, `TestTrickFlipOffTheStack`; Krampus's present roll waits for the owner (19.265) |
 | 56 | 2022-12 | Rooms | The room changes after end-of-turn triggers; only a room's trigger gives a response | Holds (R-TURN-12, R-TURN-17); tests red_key/a-room-covers-the-room-slot, interactions/blessing-of-greed-dice-room-5 |
 | 57 | 2022-12 | Death | An active player dead before the loot step skips it; triggers already on the stack resolve | **Fixed** in 19.264 (R-DEATH-16); test interactions/bomb-the-curse-death-skips-the-loot-step |
 | 58 | 2022-12 | Golden Trinket, Guppy | The Guppy keyword is copied too | **Fixed** in 19.266 (R-ABIL-22, R-ABIL-38); test interactions/golden-trinket-guppys-paw-soul-of-guppy |
@@ -1461,7 +1467,7 @@ Every row of "Card rulings from Discord (S-DIS)" is Community too.
 | Q-40 | Pilfering Krampus | Presents not in play; flip ¢, loot, treasure, soul | House |
 | Q-41 | Pilfering Krampus (Hard, Ultra Hard) | Minions counted once, before the first roll | House |
 | Q-42 | Co-op | Partners see each other's hands | House |
-| Q-43 | Trick/Treat | The active player may flip it as a start-of-turn trigger | House |
+| Q-43 | Trick/Treat | The active player may flip it as the turn starts, off the stack (19.265) | House |
 | Q-44 | Trick/Treat | "You" is the active player; the card is not in play | House |
 | Q-46 | Trick/Treat (Hard, Ultra Hard) | Rolls one at a time; equal results stack, 1¢ does not | House |
 | Q-47 | Trick/Treat | Gains every text ability; passed triggers do not fire | House |

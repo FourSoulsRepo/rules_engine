@@ -281,8 +281,7 @@ func (g *Game) enterStep() {
 		g.endCopiesTillYourTurn(p)
 		g.recharge(p)
 	case StepStartTriggers:
-		g.emit(Event{Kind: EvStartOfTurn, Player: p}) // R-TURN-03
-		g.openWindow(p)
+		g.turnMoment(p) // R-TURN-03
 	case StepLoot:
 		g.enqueue(Action{Kind: ActLoot, Player: p, Amount: 1 + g.bonus(StatLootStep, p, 0)}) // R-TURN-04
 	case StepLootWindow:
@@ -291,8 +290,7 @@ func (g *Game) enterStep() {
 		g.Turn.LootPlays, g.Turn.Attacks, g.Turn.Purchases = 1, 1, 1 // R-TURN-05, R-TURN-07
 		g.openWindow(p)
 	case StepEndTriggers:
-		g.emit(Event{Kind: EvEndOfTurn, Player: p}) // R-TURN-10
-		g.openWindow(p)
+		g.turnMoment(p) // R-TURN-10
 	case StepHandSize:
 		if extra := len(g.Players[p].Hand) - g.maxHand(p); extra > 0 {
 			g.Waiting = Prompt{Kind: PromptDiscard, Player: p, Count: extra}
@@ -303,6 +301,34 @@ func (g *Game) enterStep() {
 		g.healAll()
 		g.emit(Event{Kind: EvTurnEnded, Player: p})
 	}
+}
+
+// turnMoment starts the turn's start or end triggers (R-TURN-03,
+// R-TURN-10). Its "as" abilities happen first, at once, off the stack;
+// their questions are asked before the triggers trigger (R-ABIL-41,
+// S-DCR #52, #55). What they gain is there for those triggers (Q-66).
+func (g *Game) turnMoment(p PlayerID) {
+	if g.doAsAbilities(g.turnEvent(p)) {
+		g.enqueue(Action{Kind: ActTurnTriggers, Player: p})
+		return
+	}
+	g.turnTriggers()
+}
+
+// turnEvent is the event of the step's turn moment.
+func (g *Game) turnEvent(p PlayerID) Event {
+	if g.Turn.Step == StepEndTriggers {
+		return Event{Kind: EvEndOfTurn, Player: p}
+	}
+	return Event{Kind: EvStartOfTurn, Player: p}
+}
+
+// turnTriggers: the step's triggers trigger and priority passes,
+// starting with the active player (R-TURN-03, R-TURN-10).
+func (g *Game) turnTriggers() {
+	p := g.Turn.Active
+	g.emit(g.turnEvent(p))
+	g.openWindow(p)
 }
 
 func (g *Game) startNextTurn() {

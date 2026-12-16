@@ -35,6 +35,43 @@ func TestTrickFlipQuestionText(t *testing.T) {
 	}
 }
 
+// R-TRICK-11, R-ABIL-41: "As each turn starts, you may flip this" is
+// asked with no stack item and no priority before it (S-DCR #55),
+// after recharging and before start-of-turn triggers such as Purple
+// Heart's (S-DCR #52).
+func TestTrickFlipOffTheStack(t *testing.T) {
+	tb := trick(t, engine.DifficultyNormal, engine.SituationPlayer{},
+		engine.SituationPlayer{Items: []engine.CardRef{"purple_heart", "the_d6"}, Deactivated: []engine.CardRef{"the_d6"}})
+	g := tb.G
+	if _, err := g.Apply(engine.Intent{Player: 0, Kind: engine.IntentEndTurn}); err != nil {
+		t.Fatal(err)
+	}
+	for range 100 {
+		if w := g.Prompt(); w.Kind != engine.PromptPriority || g.Turn.Active != 0 {
+			break
+		}
+		tb.Pass(int(g.Prompt().Player))
+	}
+	w := g.Prompt()
+	if w.Player != 1 || w.Text.Key.String() != "card.trick_treat.flip_to_treat" {
+		t.Fatalf("want the flip question for Cain, prompt %+v", w)
+	}
+	if g.Turn.Step != engine.StepStartTriggers || len(g.Stack) != 0 || len(g.PendingTriggers) != 0 || g.Priority.Open {
+		t.Fatalf("flip question: step %d, stack %d, pending %d, priority %v; want no stack and no priority (S-DCR #55)",
+			g.Turn.Step, len(g.Stack), len(g.PendingTriggers), g.Priority.Open)
+	}
+	if !g.Object(tb.Find(1, "the_d6")).Charged {
+		t.Error("the recharge comes before \"as each turn starts\" (S-DCR #52)")
+	}
+	tb.Choose("ask.yes")
+	if g.CardOf(g.Challenge.Card) != "treat_normhardultra" {
+		t.Errorf("a yes flips it: %s", g.CardOf(g.Challenge.Card))
+	}
+	if w := g.Prompt(); w.Kind != engine.PromptPriority || w.Player != 1 || len(g.Stack) != 1 || g.Stack[0].Card != "purple_heart" {
+		t.Fatalf("after the flip Purple Heart's trigger goes on the stack (S-DCR #52); prompt %+v, stack %d", w, len(g.Stack))
+	}
+}
+
 // 18.29, ADR 037: the view sends what makes a player take more damage.
 // Expected from the card texts: Ghostly Trickery on Hard rolls 2x,
 // each "1-2: Damage you would take is increased by 1 till end of turn";

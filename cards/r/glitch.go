@@ -20,13 +20,15 @@ var glitch = engine.CardDef{
 	Outside: true,
 	Abilities: []engine.Ability{
 		{
-			Kind:    engine.Triggered,
+			// "As …" happens at once, off the stack, before the turn's
+			// triggers (R-ABIL-41, S-DCR #52, #55).
+			Kind:    engine.AsAbility,
 			Text:    "As your turn starts, choose a shop item. This gains the abilities of that item till end of turn.",
 			Trigger: engine.AtStartOfYourTurn(),
 			Effects: []engine.Effect{gainShopAbilities(engine.GainEndOfTurn)},
 		},
 		{
-			Kind:    engine.Triggered,
+			Kind:    engine.AsAbility,
 			Text:    "As your turn ends, choose a shop item. This gains the abilities of that item till the start of your next turn. Recharge this.",
 			Trigger: engine.AtEndOfYourTurn(),
 			Effects: []engine.Effect{gainShopAbilities(engine.GainTillYourTurn), engine.RechargeSelf()},
@@ -40,14 +42,9 @@ func gainShopAbilities(till int) engine.Effect {
 	return engine.Ask(func(c *engine.Ctx, a []int) {
 		if items := c.G.ShopItems(); a[0] >= 0 && a[0] < len(items) {
 			card := c.G.CardOf(items[a[0]])
-			c.G.GainAbilities(c.Source, card, till)
-			// "As your turn starts/ends" is a replacement: the gained
+			// "As" comes before the turn's triggers, so the gained
 			// card's own start or end trigger still happens (Q-66).
-			on := engine.EvStartOfTurn
-			if till == engine.GainTillYourTurn {
-				on = engine.EvEndOfTurn
-			}
-			c.G.TriggerGained(c.Source, card, engine.Event{Kind: on, Player: c.Controller})
+			c.G.GainAbilities(c.Source, card, till)
 		}
 	}, engine.Question{Text: glitchGainTheAbilities, Options: func(c *engine.Ctx, _ []int) []engine.Msg {
 		return labelsOf(c.G, c.G.ShopItems())

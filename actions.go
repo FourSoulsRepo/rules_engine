@@ -34,6 +34,7 @@ const (
 	ActThrow                                // Player throws the die of the roll Amount (15.59)
 	ActPassCurse                            // Player gives the curse Object to another player of their choice
 	ActChooseFirstPlayer                    // after the start-of-game choices: Cain, or the first-player roll (19.142)
+	ActTurnTriggers                         // after the step's "as" abilities: its triggers trigger, priority passes (R-ABIL-41)
 )
 
 // Action is a pending change. It sits in the queue, may be rewritten by
@@ -352,6 +353,8 @@ func (g *Game) perform(a Action) {
 		g.askStartingItem(a.Player, a.Amount)
 	case ActChooseFirstPlayer:
 		g.chooseFirstPlayer()
+	case ActTurnTriggers:
+		g.turnTriggers()
 	case ActGiveCurse:
 		g.askCurseTarget(a.Object)
 	case ActPlayLootFree:

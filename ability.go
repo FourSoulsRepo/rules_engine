@@ -10,6 +10,11 @@ const (
 	Activated   AbilityKind = iota // ↷ or $ ability (R-ABIL-08)
 	LootAbility                    // on a loot card, done when it resolves (R-ABIL-17)
 	Triggered                      // goes on the stack when its trigger happens (R-ABIL-13)
+	// AsAbility is "as your turn starts", "as each turn ends": a
+	// replacement that happens at once, off the stack, with no priority
+	// and no response. Its Trigger names the turn moment; the turn step
+	// does it before that moment's triggers (R-ABIL-41, S-DCR #52, #55).
+	AsAbility
 )
 
 // Ability is one ability of a card, built from blocks: costs, targets,
@@ -30,7 +35,9 @@ type Ability struct {
 	// targets, so the other players may respond to them (R-ABIL-05,
 	// S-DCR #170, Q-75). On resolution that Ask is skipped.
 	ChooseOnStack func(c *Ctx, answers []int) []Chosen
-	Trigger       Trigger
+	// Trigger says when a Triggered ability triggers, and at which turn
+	// moment an AsAbility happens (EvStartOfTurn or EvEndOfTurn only).
+	Trigger Trigger
 	// Modes are "choose one-" options, picked on activation before the
 	// targets (R-ABIL-04). An ability with modes uses the targets and
 	// effects of the chosen mode instead of its own.

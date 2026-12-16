@@ -103,7 +103,7 @@ Owner (2026-11-11): the second challenge; co-op only, like Krampus.
 51. **R-TRICK-08** Fear counters are on the player, not the character; they stay when the player dies or the character changes (R-MECH-13, Q-45).
 52. **R-TRICK-09** For every 2 fear counters on the active player, every monster has +1 evasion, up to 6 (R-ATK-18). A change after an attack roll resolves does not turn its hit or miss (S-MAE FAQ, Q-52).
 53. **R-TRICK-10** Each time a monster dies, the active player rolls a D6 (a triggered ability of the boss). 4–6: the active player removes a fear counter from a player of their choice, themselves included (S-MAE FAQ, Q-51).
-54. **R-TRICK-11** **Trick or Treating** (both sides): as each turn starts, the active player may flip the Trick/Treat card. Only the side up has abilities (Q-43).
+54. **R-TRICK-11** **Trick or Treating** (both sides): as each turn starts, the active player may flip the Trick/Treat card, off the stack (R-ABIL-41). Only the side up has abilities (Q-43).
 55. **R-TRICK-12** **Nobody's Fool** (Trick): each time a monster is killed, a trick counter is removed from the final boss (Q-54).
 56. **R-TRICK-13** **Ghostly Trickery** (Trick): at the start of each attack against a monster, the active player rolls a D6; on Hard 2 rolls, on Ultra Hard 3 (Q-46, Q-53). Each result lasts till end of turn:
 

@@ -152,10 +152,12 @@ func haunt(d engine.CardDef, fearText string, each bool) engine.CardDef {
 // --- Trick/Treat ---
 
 // trickOrTreating: "As each turn starts, you may flip this" (R-TRICK-11,
-// Q-43): a start-of-turn trigger; the active player says yes or no.
+// Q-43): an "as" ability, at once and off the stack, before the
+// start-of-turn triggers (R-ABIL-41, S-DCR #52, #55); the active player
+// says yes or no.
 func trickOrTreating(ask engine.Key) engine.Ability {
 	return engine.Ability{
-		Kind:    engine.Triggered,
+		Kind:    engine.AsAbility,
 		Text:    "As each turn starts, you may flip this.",
 		Trigger: engine.AtStartOfEachTurn(),
 		Effects: []engine.Effect{cardkit.May(ask, engine.FlipThis())},
