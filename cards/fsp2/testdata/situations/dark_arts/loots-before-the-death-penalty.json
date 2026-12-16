@@ -1,0 +1,17 @@
+{
+  "title": "Dark Judas has Dark Arts; Cain (3¢, 1 HP left) dies to his Bomb!: \"when a player dies\" comes before penalties by default, so does Dark Arts resolve before Cain pays 1¢?",
+  "source": ["card dark_arts", "card bomb", "S-DCR #80", "R-DEATH-13", "R-DEATH-14"],
+  "sets": ["b2", "fsp2"],
+  "setup": {
+    "players": [{"character": "dark_judas", "items": ["dark_arts"], "hand": ["bomb"]}, {"character": "cain", "damage": 1, "cents": 3}],
+    "active": 0,
+    "decks": {"loot": ["a_penny"]}
+  },
+  "action": {"player": 0, "kind": "play", "card": "bomb", "choices": ["player 2 (cain)"]},
+  "expect": {
+    "allowed": true,
+    "resolved": ["dark_arts", "death_penalty"],
+    "events": [{"kind": "died", "player": 1}],
+    "after": [{"player": 0, "hand_cards": ["a_penny"]}, {"player": 1, "dead": true, "cents": 2}]
+  }
+}

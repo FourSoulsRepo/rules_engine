@@ -1,0 +1,23 @@
+{
+  "title": "Isaac (2 HP) with Fire Mind and Game Breaking Bug! misses the Pooter (1 ATK) with a 1: the doubled 2 damage is on the stack before the Bug's trigger, so does rerolling Fire Mind still leave 2 damage and kill him?",
+  "source": ["card fire_mind", "card game_breaking_bug", "card pooter", "card isaac", "S-DCR #66", "R-ATK-13", "R-DICE-06"],
+  "sets": ["b2", "r", "fsp2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["fire_mind", "game_breaking_bug"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["pooter"],
+    "decks": {"treasure": ["book_of_sin"]},
+    "rolls": [1]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["pooter", "fire_mind", "book_of_sin"]}
+  ],
+  "expect": {
+    "allowed": true,
+    "resolved_rolls": [1],
+    "events": [{"kind": "died", "player": 0}],
+    "monsters": [{"card": "pooter", "damage": 0}],
+    "discards": {"treasure": ["fire_mind", "book_of_sin"]},
+    "after": [{"player": 0, "items": ["game_breaking_bug"]}]
+  }
+}

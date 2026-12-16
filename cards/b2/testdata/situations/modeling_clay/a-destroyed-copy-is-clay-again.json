@@ -1,0 +1,20 @@
+{
+  "title": "Isaac's Modeling Clay copies Cain's Breakfast, then Isaac destroys the Clay with Chaos Card: is the copy gone, so Modeling Clay is in the discard and Isaac is back to 2 HP?",
+  "source": ["card modeling_clay", "card breakfast", "card chaos_card", "card isaac", "S-DCR #61", "R-ZONE-01", "R-MECH-08"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["modeling_clay", "chaos_card"]}, {"character": "cain", "items": ["breakfast"]}],
+    "active": 0,
+    "monsters": ["fly", "leech"]
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "modeling_clay", "choices": ["breakfast"],
+     "expect": {"allowed": true, "after": [{"player": 0, "hp": 3}]}},
+    {"player": 0, "kind": "activate", "card": "chaos_card", "choices": ["Destroy an item or soul.", "modeling_clay"]}
+  ],
+  "expect": {
+    "allowed": true,
+    "discards": {"treasure": ["chaos_card", "modeling_clay"]},
+    "after": [{"player": 0, "items": [], "hp": 2}, {"player": 1, "items": ["breakfast"]}]
+  }
+}

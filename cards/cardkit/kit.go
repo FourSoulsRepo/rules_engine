@@ -556,11 +556,12 @@ func EachMonsterGains(stat engine.Stat) engine.Effect {
 	})
 }
 
-// GuppyItems counts the Guppy items p controls.
+// GuppyItems counts the Guppy items p controls; a gained -Guppy-
+// counts too (S-DCR #58).
 func GuppyItems(g *engine.Game, p engine.PlayerID) int {
 	n := 0
 	for _, id := range g.Players[p].InPlay {
-		if g.Object(id).Role == engine.RoleItem && g.Def(id).Guppy {
+		if g.Object(id).Role == engine.RoleItem && g.Guppy(id) {
 			n++
 		}
 	}

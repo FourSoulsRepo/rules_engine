@@ -1,0 +1,16 @@
+{
+  "title": "Isaac (5¢) has Bum-Bo! and uses Crooked Penny on himself, rolling a 2: doubling his ¢ is gaining 5¢, so does Bum-Bo! level up by 5 instead?",
+  "source": ["card crooked_penny", "card bum_bo", "S-DCR #87", "R-MECH-26"],
+  "sets": ["b2", "g2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["crooked_penny", "bum_bo"], "cents": 5}, {"character": "cain"}],
+    "active": 0,
+    "rolls": [2]
+  },
+  "action": {"player": 0, "kind": "activate", "card": "crooked_penny", "choices": ["player 1 (isaac)"]},
+  "expect": {
+    "allowed": true,
+    "resolved_rolls": [2],
+    "after": [{"player": 0, "cents": 5, "counters": [{"card": "bum_bo", "count": 5}]}]
+  }
+}

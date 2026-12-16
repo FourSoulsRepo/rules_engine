@@ -149,3 +149,95 @@ func TestRulingPenaltyIsNotCancelled(t *testing.T) {
 		t.Error("Isaac still has Greed's Gullet; the penalty destroys it")
 	}
 }
+
+// S-DCR #73 (Yuggy), Q-13 (a): damage at 0 HP still triggers, so a
+// loop is legal. Isaac (1 HP left) uses Forever Alone with Cursed Psy
+// Horf out: its 1 damage takes him to 0 HP and recharges Forever Alone
+// while his death waits, so he may use it again. A response mid-stack
+// after a death has no situation field, so this stays Go.
+func TestRulingDamageLoopAtZeroHP(t *testing.T) {
+	tb := enginetest.NewSetup(t, engine.SituationSetup{
+		Players: []engine.SituationPlayer{
+			{Character: "isaac", Items: []engine.CardRef{"forever_alone"}, Damage: 1},
+			{Character: "cain", Cents: 5},
+		},
+		Monsters: []engine.CardRef{"cursed_psy_horf"},
+	}, Set)
+	fa := tb.Find(0, "forever_alone")
+	if _, err := tb.G.Apply(engine.Intent{Player: 0, Kind: engine.IntentActivate, Objects: []engine.ObjectID{fa}}); err != nil {
+		t.Fatal(err)
+	}
+	death := func(it engine.StackItem) bool { return it.Kind == engine.StackDeath }
+	recharged := func() bool { return onStack(tb.G, death) && tb.G.Object(fa).Charged }
+	driveUntil(tb, recharged, "Steal 1¢ from another player.", foe)
+	if hp := tb.G.PlayerHP(0); hp != 0 {
+		t.Fatalf("Isaac's HP %d, want 0", hp)
+	}
+	for tb.G.Prompt().Player != 0 {
+		tb.Pass(int(tb.G.Prompt().Player))
+	}
+	// Forever Alone again, with his death still on the stack (Q-13 (a)).
+	if _, err := tb.G.Apply(engine.Intent{Player: 0, Kind: engine.IntentActivate, Objects: []engine.ObjectID{fa}}); err != nil {
+		t.Fatalf("a second use at 0 HP is refused: %v", err)
+	}
+}
+
+// S-DCR #84 (Yuggy): healing doesn't stop a death on the stack; only a
+// cancel or a prevention does (R-MECH-40). Isaac (1 HP left) plays
+// Bomb! on himself; with his death on the stack he plays VI. The Lovers
+// for +2 HP, and still dies. A response mid-stack after a death has no
+// situation field, so this stays Go.
+func TestRulingHealingDoesNotStopADeath(t *testing.T) {
+	tb := enginetest.NewSetup(t, engine.SituationSetup{
+		Players: []engine.SituationPlayer{
+			{Character: "isaac", Hand: []engine.CardRef{"bomb", "vi_the_lovers"}, Damage: 1, ExtraLootPlays: 1},
+			{Character: "cain"},
+		},
+		Monsters: []engine.CardRef{"fly", "leech"},
+	}, Set)
+	if _, err := tb.G.Apply(engine.Intent{Player: 0, Kind: engine.IntentPlayLoot, Objects: []engine.ObjectID{tb.Find(0, "bomb")}}); err != nil {
+		t.Fatal(err)
+	}
+	death := func(it engine.StackItem) bool { return it.Kind == engine.StackDeath }
+	driveUntil(tb, func() bool { return onStack(tb.G, death) }, me)
+	for tb.G.Prompt().Player != 0 {
+		tb.Pass(int(tb.G.Prompt().Player))
+	}
+	ev := tb.Play(0, "vi_the_lovers", me)
+	if !enginetest.Has(ev, engine.EvDied, 0) {
+		t.Error("Isaac did not die; +2 HP after the death can't save him (R-MECH-40)")
+	}
+}
+
+// S-DCR #89 (Yuggy, Sevenut): after a miss, players may still kill the
+// monster before its combat damage resolves; the attack ends and the
+// damage is removed (R-ATK-13, R-ATK-15). Isaac misses the Leech with a
+// 1, then plays Bomb! on it in response to its damage. A response to
+// combat damage has no situation field, so this stays Go.
+func TestRulingKillTheMonsterAfterAMiss(t *testing.T) {
+	tb := enginetest.NewSetup(t, engine.SituationSetup{
+		Players: []engine.SituationPlayer{
+			{Character: "isaac", Hand: []engine.CardRef{"bomb"}},
+			{Character: "cain"},
+		},
+		Monsters: []engine.CardRef{"leech", "fly"},
+		Rolls:    []int{1},
+	}, Set)
+	if _, err := tb.G.Apply(engine.Intent{Player: 0, Kind: engine.IntentAttack}); err != nil {
+		t.Fatal(err)
+	}
+	hit := func(it engine.StackItem) bool {
+		return it.Kind == engine.StackDamage && it.Target.IsPlayer && it.Target.Player == 0
+	}
+	driveUntil(tb, func() bool { return onStack(tb.G, hit) }, "leech")
+	for tb.G.Prompt().Player != 0 {
+		tb.Pass(int(tb.G.Prompt().Player))
+	}
+	ev := tb.Play(0, "bomb", "leech")
+	if !enginetest.Has(ev, engine.EvDied, engine.NoPlayer) {
+		t.Error("the Leech did not die")
+	}
+	if d := tb.G.Players[0].Damage; d != 0 {
+		t.Errorf("Isaac's damage %d, want 0: the miss's damage leaves with the attack", d)
+	}
+}

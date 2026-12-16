@@ -1,0 +1,23 @@
+{
+  "title": "Isaac's Birthright copies his Lazarus' Rags and loses eternal; he dies to the Fly and destroys the copy as the penalty: does only the real Rags give him a treasure?",
+  "source": ["card birthright", "card lazarus_rags", "card fly", "S-DCR #92", "R-DEATH-14", "R-MECH-08"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["lazarus_rags", "birthright"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly"],
+    "decks": {"treasure": ["dinner", "breakfast"]},
+    "rolls": [1, 1]
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "birthright", "choices": ["lazarus_rags"]},
+    {"player": 0, "kind": "attack", "choices": ["fly", "birthright"]}
+  ],
+  "expect": {
+    "allowed": true,
+    "events": [{"kind": "died", "player": 0}],
+    "discards": {"treasure": ["birthright"]},
+    "decks": {"treasure": ["breakfast"]},
+    "after": [{"player": 0, "items": ["lazarus_rags", "dinner"]}]
+  }
+}

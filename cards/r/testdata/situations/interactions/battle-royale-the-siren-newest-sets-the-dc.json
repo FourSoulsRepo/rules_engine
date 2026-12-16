@@ -1,0 +1,24 @@
+{
+  "title": "Battle Royale (players 3+ DC) is the room; Isaac kills the Fly and The Siren (players 4+ DC) fills its slot: the newest effect sets the DC, so do Isaac's 3s miss Cain and kill Isaac?",
+  "source": ["card battle_royale", "card the_siren", "card fly", "card cain", "card isaac", "S-DCR #77", "R-MECH-06", "R-ATK-13", "R-ATK-20"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain"}],
+    "active": 0,
+    "attacks": 2,
+    "monsters": ["fly", "leech"],
+    "rooms": ["battle_royale"],
+    "decks": {"monster": ["the_siren"]},
+    "rolls": [6, 3, 3]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["fly"],
+     "expect": {"allowed": true, "monsters": [{"card": "fly", "dead": true}, {"slot": 1, "card": "the_siren"}]}},
+    {"player": 0, "kind": "attack", "choices": ["player 2 (cain)", "ask.keep"]}
+  ],
+  "expect": {
+    "allowed": true,
+    "resolved_rolls": [6, 3, 3],
+    "events": [{"kind": "died", "player": 0}, {"kind": "died", "player": 1, "none": true}]
+  }
+}

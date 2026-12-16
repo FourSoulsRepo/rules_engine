@@ -1,0 +1,16 @@
+{
+  "title": "On Isaac's turn he destroys Cain's Punching Bag with Chaos Card, outside any attack: does Isaac, the active player, gain its 5¢ reward, and Cain nothing?",
+  "source": ["card punching_bag", "card chaos_card", "S-DCR #70", "R-MECH-05"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["chaos_card"]}, {"character": "cain", "items": ["punching_bag"]}],
+    "active": 0,
+    "monsters": ["fly", "leech"]
+  },
+  "action": {"player": 0, "kind": "activate", "card": "chaos_card", "choices": ["Destroy an item or soul.", "punching_bag"]},
+  "expect": {
+    "allowed": true,
+    "discards": {"treasure": ["chaos_card", "punching_bag"]},
+    "after": [{"player": 0, "cents": 5, "items": []}, {"player": 1, "cents": 0, "items": [], "hp": 2}]
+  }
+}

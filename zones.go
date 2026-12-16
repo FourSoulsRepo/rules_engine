@@ -338,6 +338,7 @@ func (g *Game) DestroyObject(p PlayerID, id ObjectID) bool {
 		g.emit(Event{Kind: EvGainedSoul, Player: p, Object: id, Card: o.Card, Text: TextBecameSoul})
 		return false
 	}
+	attackable := o.Role == RoleItem && g.def(id).Attackable
 	g.Players[p].InPlay = remove(g.Players[p].InPlay, id)
 	var nid ObjectID
 	if d, ok := g.kindOf(id).Deck(); ok {
@@ -346,6 +347,12 @@ func (g *Game) DestroyObject(p PlayerID, id ObjectID) bool {
 		nid = g.move(id, Zone{Kind: ZoneOutside}, NoPlayer)
 	}
 	g.emit(Event{Kind: EvDestroyed, Player: p, Object: nid, Card: g.Object(nid).Card, Prev: id})
+	if attackable {
+		// Destroyed any way, an attackable item gives the active player
+		// its rewards (R-MECH-05, S-DCR #70: Punching Bag).
+		g.moveRewardChanges(id, nid)
+		g.rewardsStep(nid)
+	}
 	return true
 }
 

@@ -1,0 +1,20 @@
+{
+  "title": "Cursed Tumor is out; Isaac (1 HP left) attacks the Fly and rolls a 4: the Tumor's 1 damage kills him first, so is the attack's combat damage cancelled and the Fly alive?",
+  "source": ["card cursed_tumor", "card fly", "card isaac", "S-DCR #75", "R-ATK-15", "R-DEATH-12"],
+  "sets": ["b2", "fsp2"],
+  "setup": {
+    "players": [{"character": "isaac", "damage": 1}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "cursed_tumor"],
+    "rolls": [4]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["fly"]}
+  ],
+  "expect": {
+    "allowed": true,
+    "resolved_rolls": [4],
+    "events": [{"kind": "died", "player": 0}],
+    "monsters": [{"card": "fly", "damage": 0}]
+  }
+}

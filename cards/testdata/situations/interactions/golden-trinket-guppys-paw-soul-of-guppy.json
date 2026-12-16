@@ -1,0 +1,16 @@
+{
+  "title": "Isaac has Guppy's Paw and plays Golden Trinket with its gold counter on the Paw: the trinket has the Paw's -Guppy- too, so does Isaac control 2 Guppy items and gain Soul of Guppy?",
+  "source": ["card golden_trinket", "card guppys_paw", "card soul_of_guppy", "S-DCR #58", "R-ABIL-22", "R-ABIL-38"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["guppys_paw"], "hand": ["golden_trinket"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "bonus_souls": ["soul_of_guppy"]
+  },
+  "action": {"player": 0, "kind": "play", "card": "golden_trinket", "choices": ["guppys_paw"]},
+  "expect": {
+    "allowed": true,
+    "after": [{"player": 0, "items": ["guppys_paw", "golden_trinket"], "soul_cards": ["soul_of_guppy"]}, {"player": 1, "soul_cards": []}]
+  }
+}

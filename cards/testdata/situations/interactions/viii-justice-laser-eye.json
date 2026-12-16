@@ -1,0 +1,20 @@
+{
+  "title": "Laser Eye! is the room; Isaac (no cards) plays VIII. Justice on Cain (3 cards) and loots 3 at once: is that one loot, so he takes 1 damage, not 3?",
+  "source": ["card viii_justice", "card laser_eye", "card isaac", "S-DCR #64"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [
+      {"character": "isaac", "hand": ["viii_justice"]},
+      {"character": "cain", "hand": ["a_dime", "a_dime", "bomb"]}
+    ],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rooms": ["laser_eye"]
+  },
+  "action": {"player": 0, "kind": "play", "card": "viii_justice", "choices": ["player 2 (cain)"]},
+  "expect": {
+    "allowed": true,
+    "events": [{"kind": "died", "player": 0, "none": true}],
+    "after": [{"player": 0, "hand": 3, "damage": 1}, {"player": 1, "hand": 3, "damage": 0}]
+  }
+}

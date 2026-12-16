@@ -141,6 +141,22 @@ func (g *Game) Eternal(id ObjectID) bool {
 	return kept || g.boosted(StatEternal, id)
 }
 
+// Guppy reports whether an object has the -Guppy- tag: printed, copied
+// or gained (R-ABIL-22, R-ABIL-38: Golden Trinket, Glitch; S-DCR #58).
+// A card that lost all abilities lost the tag too, as Eternal (Q-23).
+func (g *Game) Guppy(id ObjectID) bool {
+	if g.Object(id).NoAbilities {
+		return false
+	}
+	found := false
+	g.eachFace(id, func(c CardRef) {
+		if d, ok := g.cards.find(c); ok && d.Guppy {
+			found = true
+		}
+	})
+	return found
+}
+
 // DestroyableSouls are the souls p controls that can be destroyed: the
 // options of "destroy a soul you control" (Q-23).
 func (g *Game) DestroyableSouls(p PlayerID) []ObjectID {

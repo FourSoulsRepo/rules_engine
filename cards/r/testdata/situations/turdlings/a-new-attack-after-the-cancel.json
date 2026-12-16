@@ -1,0 +1,25 @@
+{
+  "title": "Turdlings cancels Isaac's attack after his second roll; he has a second attack and attacks it again: is that allowed, and does his 2 kill it?",
+  "source": ["card turdlings", "S-DCR #71", "R-ATK-11", "R-ATK-12"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain"}],
+    "active": 0,
+    "attacks": 2,
+    "monsters": ["turdlings", "fly"],
+    "decks": {"monster": ["clotty"]},
+    "rolls": [6, 2, 2]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["turdlings"],
+     "expect": {"allowed": true, "resolved_rolls": [6, 2], "attacks": 1, "monsters": [{"slot": 1, "card": "turdlings", "damage": 1}]}},
+    {"player": 0, "kind": "attack", "choices": ["turdlings"]}
+  ],
+  "expect": {
+    "allowed": true,
+    "resolved_rolls": [6, 2, 2],
+    "attacks": 0,
+    "monsters": [{"card": "turdlings", "dead": true}],
+    "after": [{"player": 0, "damage": 0, "souls": 1}]
+  }
+}

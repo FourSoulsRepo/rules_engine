@@ -1303,41 +1303,41 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 55 | 2022-12 | "As" | "As" is a replacement: no stack, no response | Does not hold: bug 19.265, not fixed (Glitch's and Trick/Treat's "as" use the stack); R-ABIL-30; Glitch: Q-66 |
 | 56 | 2022-12 | Rooms | The room changes after end-of-turn triggers; only a room's trigger gives a response | Holds (R-TURN-12, R-TURN-17); tests red_key/a-room-covers-the-room-slot, interactions/blessing-of-greed-dice-room-5 |
 | 57 | 2022-12 | Death | An active player dead before the loot step skips it; triggers already on the stack resolve | **Fixed** in 19.264 (R-DEATH-16); test interactions/bomb-the-curse-death-skips-the-loot-step |
-| 58 | 2022-12 | Golden Trinket, Guppy | The Guppy keyword is copied too | Likely holds; test in 3.11 |
+| 58 | 2022-12 | Golden Trinket, Guppy | The Guppy keyword is copied too | **Fixed** in 19.266 (R-ABIL-22, R-ABIL-38); test interactions/golden-trinket-guppys-paw-soul-of-guppy |
 | 59 | 2022-12 | Challenges | — | Not a ruling: news |
-| 60 | 2023-01 | "Takes 1 damage" | Untargeted "take damage" has no player as source | Holds (R-MECH-18) |
-| 61 | 2023-01 | Modeling Clay, Birthright, The Dead Cat | Copies and counters are gone once a card is in discard | Holds (R-ZONE-01, R-MECH-12) |
-| 62 | 2023-01 | Levels | Level counters have their own rules | Holds (R-MECH-41) |
+| 60 | 2023-01 | "Takes 1 damage" | Untargeted "take damage" has no player as source | Holds (R-MECH-18); test interactions/cursed-psy-horf-head-of-the-keeper |
+| 61 | 2023-01 | Modeling Clay, Birthright, The Dead Cat | Copies and counters are gone once a card is in discard | Holds (R-ZONE-01, R-MECH-12); tests modeling_clay/a-destroyed-copy-is-clay-again, `TestMoveCreatesNewObject` (`state_test.go`: a new object, no counters) |
+| 62 | 2023-01 | Levels | Level counters have their own rules | Holds (R-MECH-41); tests bum_bo/levels-up-instead-of-gaining-cents, golden_trinket/a-gold-counter-is-no-bum-bo-level |
 | 63 | 2023-01 | Pink Proglottid | Counters on a player stay when the character changes | Holds (R-MECH-13); card not in the game |
-| 64 | 2023-01 | VIII. Justice | Looting 3 at once is one loot | Holds |
+| 64 | 2023-01 | VIII. Justice | Looting 3 at once is one loot | Holds; test interactions/viii-justice-laser-eye |
 | 65 | 2023-01 | Counters | A count of counters is read when the ability goes on the stack | **Resolved** (Q-67); fix in 3.11 |
-| 66 | 2023-01 | Fire Mind, Game Breaking Bug! | Damage is doubled as it goes on the stack; rerolling Fire Mind after doesn't stop it | Holds; tests (doubling only) |
+| 66 | 2023-01 | Fire Mind, Game Breaking Bug! | Damage is doubled as it goes on the stack; rerolling Fire Mind after doesn't stop it | Holds; tests fire_mind/a-1-doubles-damage-taken, interactions/fire-mind-game-breaking-bug |
 | 67 | 2023-01 | Glitch, Goat Head | Glitch can copy Goat Head at both ends of a turn: two uses | **Resolved** (Q-66); fix in 3.11 |
-| 68 | 2023-01 | Magic Skin | A comma means "then", except in an "and" list | Holds (R-MECH-02) |
+| 68 | 2023-01 | Magic Skin | A comma means "then", except in an "and" list | Holds (R-MECH-02); test magic_skin/gains-a-treasure-and-goes-to-cain |
 | 69 | 2023-01 | Marked | A roll set to 5 once can't be set again after a reroll | Not in the game |
-| 70 | 2023-01 | Punching Bag | Destroyed any way, its reward goes to the active player | Holds (R-MECH-05, S-YUG row 38); test |
-| 71 | 2023-01 | Turdlings | It cancels after the 2nd attack roll of the turn; a new attack on it is allowed | Holds; test (cancel only) |
+| 70 | 2023-01 | Punching Bag | Destroyed any way, its reward goes to the active player | **Fixed** in 19.267 (R-MECH-05, S-YUG row 38); tests punching_bag/killed-gives-the-attacker-5-cents, punching_bag/destroyed-outside-an-attack-pays-the-active-player |
+| 71 | 2023-01 | Turdlings | It cancels after the 2nd attack roll of the turn; a new attack on it is allowed | Holds; tests turdlings/only-a-2-hurts-and-the-second-roll-cancels, turdlings/a-new-attack-after-the-cancel |
 | 72 | 2023-01 | Cambion Conception | A player may take more damage than their HP | **Fixed** (Q-70); test dople/overdamage-is-passed-whole |
-| 73 | 2023-01 | Forever Alone, Cursed Psy Horf | Damage at 0 HP still triggers: an endless loop is legal | Holds (Q-13) |
-| 74 | 2023-02 | Counters | "Counter" means any kind of counter | Holds (R-MECH-12) |
-| 75 | 2023-02 | Cursed Tumor | Unresolved combat damage is cancelled when either side dies | Holds (R-ATK-15) |
+| 73 | 2023-01 | Forever Alone, Cursed Psy Horf | Damage at 0 HP still triggers: an endless loop is legal | Holds (Q-13); test `TestRulingDamageLoopAtZeroHP` (`cards/b2/interactions_test.go`) |
+| 74 | 2023-02 | Counters | "Counter" means any kind of counter | Differs from the owner's answer in 18.15 (Tech X pays from general counters only; test golden_trinket/a-gold-counter-pays-no-tech-x-cost); waits for the owner; no test |
+| 75 | 2023-02 | Cursed Tumor | Unresolved combat damage is cancelled when either side dies | Holds (R-ATK-15); test interactions/cursed-tumor-a-4-kills-the-attacker-first |
 | 76 | 2023-02 | Eggy, Evis, Teratoma | — | Not a ruling: card texts |
-| 77 | 2023-02 | Player attacks | With several "players can be attacked" effects the newest sets the DC | Holds (R-MECH-06) |
+| 77 | 2023-02 | Player attacks | With several "players can be attacked" effects the newest sets the DC | Holds (R-MECH-06); test interactions/battle-royale-the-siren-newest-sets-the-dc |
 | 78 | 2023-02 | Conquest | "Must make an additional attack" is at once; "this turn" allows a purchase first | **Fixed** (Q-62); test conquest/no-purchase-before-the-attack; Portal, Envy, Gutted Fatty, Gaper, I Am Error!, Lust For Blood! too |
 | 79 | 2023-02 | Pestilence | 2 to one target is one hit; 1 and 1 to two targets are two | **Fixed** (Q-69); test pestilence/two-to-one-target-is-one-instance |
-| 80 | 2023-02 | Bloody Penny, Dark Arts | "When a player dies" is before penalties by default | Holds (R-DEATH-13) |
-| 81 | 2023-03 | XIX. The Sun, Blank Card | A copy can't go to the bottom of a deck; it does nothing | Holds in effect: one extra turn either way |
+| 80 | 2023-02 | Bloody Penny, Dark Arts | "When a player dies" is before penalties by default | Holds (R-DEATH-13); tests bloody_penny/loots-before-the-death-penalty, dark_arts/loots-before-the-death-penalty |
+| 81 | 2023-03 | XIX. The Sun, Blank Card | A copy can't go to the bottom of a deck; it does nothing | Holds; test interactions/blank-card-xix-the-sun |
 | 82 | 2023-03 | No monster slots | A deck attack reveals the card, puts it back, and ends | Not in the game: slots never drop to 0 |
 | 83 | 2023-03 | Events, a chest | An event can be covered before it resolves, then triggers again | Superseded by row 154 |
-| 84 | 2023-04 | The Lamb, VI. The Lovers | Healing doesn't stop a death on the stack | Holds (R-MECH-40) |
-| 85 | 2023-04 | Gello | A monster at 0 HP ends the attack and can't be chosen; healing doesn't save it | Holds (S-DIS row 16) |
-| 86 | 2023-05 | "Discard" | Only loot cards are discarded; others are put into discard | Holds (R-MECH-25) |
-| 87 | 2023-05 | Bum-Bo! | Doubling your ¢ is gaining them | Holds (R-MECH-26) |
-| 88 | 2023-05 | Mystery Sack, Dead Weight, Pandora's Box | A roll ability's results are triggers: they can be cancelled | Holds (R-ABIL-24); see row 150 |
-| 89 | 2023-05 | Attack | After a miss, players may still kill the monster before its damage | Holds (R-ATK-13) |
-| 90 | 2023-05 | Dice Room | Priority passes in the room step only for a room's trigger | Holds (R-TURN-17) |
-| 91 | 2023-05 | Two-sided cards | The other side of a card in a public zone is public | Holds (R-ZONE-02) |
-| 92 | 2023-05 | Birthright, Lazarus' Rags | "After paying penalties" triggers after them: a copy destroyed as the penalty gives nothing | Holds; test (Rags) |
+| 84 | 2023-04 | The Lamb, VI. The Lovers | Healing doesn't stop a death on the stack | Holds (R-MECH-40); test `TestRulingHealingDoesNotStopADeath` (`cards/b2/interactions_test.go`) |
+| 85 | 2023-04 | Gello | A monster at 0 HP ends the attack and can't be chosen; healing doesn't save it | Holds (S-DIS row 16); test `TestRulingGelloNotOnAMonsterAtZeroHP` (`cards/r/interactions_test.go`) |
+| 86 | 2023-05 | "Discard" | Only loot cards are discarded; others are put into discard | Holds (R-MECH-25); no test: a word's meaning |
+| 87 | 2023-05 | Bum-Bo! | Doubling your ¢ is gaining them | Holds (R-MECH-26); test interactions/crooked-penny-bum-bo |
+| 88 | 2023-05 | Mystery Sack, Dead Weight, Pandora's Box | A roll ability's results are triggers: they can be cancelled | Holds (R-ABIL-24); see row 150; test `TestRulingDeadWeightCancelsARollResult` (`cards/r/interactions_test.go`) |
+| 89 | 2023-05 | Attack | After a miss, players may still kill the monster before its damage | Holds (R-ATK-13); test `TestRulingKillTheMonsterAfterAMiss` (`cards/b2/interactions_test.go`) |
+| 90 | 2023-05 | Dice Room | Priority passes in the room step only for a room's trigger | Holds (R-TURN-17); test `TestRulingDiceRoomTriggerPassesPriority` (`cards/r/interactions_test.go`) |
+| 91 | 2023-05 | Two-sided cards | The other side of a card in a public zone is public | Holds (R-ZONE-02); no test: public information, nothing to play out |
+| 92 | 2023-05 | Birthright, Lazarus' Rags | "After paying penalties" triggers after them: a copy destroyed as the penalty gives nothing | Holds; tests lazarus_rags/gains-a-treasure-after-the-penalty, interactions/birthright-lazarus-rags-destroyed-as-the-penalty |
 | 93 | 2023-06 | Lemegeton, Spindown Dice, Epic Fetus | Each use targets on the stack; the same item may be picked; both have non-eternal errata | Holds (Q-15, Q-16); Epic Fetus not in the game |
 | 94 | 2023-06 | Epic Fetus | — | Not in the game |
 | 95 | 2023-07 | Laser Eye!, Soul of Pride | Looting 3 at once triggers Laser Eye! once | Holds; test (loot 1 only) |
