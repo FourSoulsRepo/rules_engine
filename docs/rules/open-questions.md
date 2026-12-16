@@ -1251,7 +1251,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 3 | 2021-11 | Tainted Lazarus | Flipping a character doesn't heal; everyone heals at the end of each turn | Not in the game; R-TURN-13 holds |
 | 4 | 2021-11 | Meat!, Synthoil | Static roll changes don't use the stack; they apply as the roll resolves | Holds (R-DICE-06); test interactions/meat-book-of-belial |
 | 5 | 2021-11 | — | Giving ¢ is not gaining it | Holds (R-MECH-35, R-BARTER-11); test barter/accepted-offer-moves-the-cents |
-| 6 | 2021-12 | Holy Chest | "Prevent the next 2 damage" stops two hits of 1 or one hit of 2 | **Resolved** (Q-58); fix in 3.11 |
+| 6 | 2021-12 | Holy Chest | "Prevent the next 2 damage" stops two hits of 1 or one hit of 2 | **Fixed** (Q-58); test holy_chest/prevents-two-hits-of-1 |
 | 7 | 2022-01 | Headless Horseman, Chaos Card | Its first death each turn is prevented; it has 2 HP, +1 DC, -1 ATK till end of turn | Holds; test headless_horseman/first-death-each-turn-is-prevented |
 | 8 | 2022-01 | Sacred Heart, Dry Baby | "When", "at", "each time" are triggers; activated and paid abilities are not | Holds (R-ABIL-13, R-ABIL-30); test sacred_heart/a-trigger-that-uses-the-stack; "if" alone is no replacement (row 176) |
 | 9 | 2022-01 | Hornfel, Callus | Only damage from an attack roll is combat damage; Callus stops Hornfel's 1 damage | Holds; tests hornfel/combat-damage-to-isaac-is-prevented, interactions/hornfel-callus |
@@ -1271,7 +1271,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 23 | 2022-06 | Two of Clubs | It doesn't stack (Ed) | Holds (Q-09, R-ABIL-36); test `TestRulingTwoOfClubsTwice` (`cards/b2/interactions_test.go`) |
 | 24 | 2022-06 | Keeper's Box | Passive abilities don't work in the shop; entering play is the exception | Holds (R-CARD-05); tests keepers_box/entering-a-shop-slot-adds-2-shop-slots, keepers_box/in-the-shop-gives-nothing |
 | 25 | 2022-06 | My Little Unicorn | No window between an attack roll and its damage (unsure) | Superseded by row 89 |
-| 26 | 2022-07 | Lost Soul, Curse of the Soulless | Lost Soul is gained as an item, then becomes a soul: the curse doesn't stop it | **Resolved** (Q-60); fix in 3.11 |
+| 26 | 2022-07 | Lost Soul, Curse of the Soulless | Lost Soul is gained as an item, then becomes a soul: the curse doesn't stop it | **Fixed** (Q-60); test curse_of_the_soulless/lost-soul-still-becomes-a-soul |
 | 27 | 2022-08 | Placebo, Pandora's Box, The Bone | An item that becomes a soul is worth its printed value, else 0 | **Fixed** in 19.256 (Q-61); test placebo/copies-pandoras-box-6-placebo-becomes-the-soul |
 | 28 | 2022-09 | The Mark, Satanic Bible, The Nail | — | Not a ruling: card texts |
 | 29 | 2022-09 | Soul of Pride | One counter per treasure gained, also several at once | Holds; test soul_of_pride/a-reward-of-2-treasures-puts-2-counters |
@@ -1279,7 +1279,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 31 | 2022-09 | Daddy Long Legs, Holy Brain | DC changes add up before the cap: +3 then -1 is still 6 | Holds (Evasion sums, then caps); test interactions/daddy-long-legs-holy-brain-dc-sums-before-the-cap |
 | 32 | 2022-09 | Holy Brain, Lodestone | A DC change from a roll counts from the next roll | Holds; tests holy_brain/the-3-that-triggers-it-still-misses, lodestone/the-3-that-triggers-it-still-misses |
 | 33 | 2022-09 | Boss Rush! | An event enters a slot, resolves, then goes to discard; both bosses may share a slot, in an order the player picks | Holds in part; tests boss_rush/two-bosses-in-one-slot, boss_rush/one-slot-only-the-top-boss-may-be-attacked; the player's choice of order is bug 19.260, not fixed; see row 154 |
-| 34 | 2022-09 | Modeling Clay, Eden | Eden's eternal Modeling Clay loses Eternal when it copies | **Resolved** (Q-77); fix in 3.11 |
+| 34 | 2022-09 | Modeling Clay, Eden | Eden's eternal Modeling Clay loses Eternal when it copies | **Fixed** (Q-77); test interactions/eden-modeling-clay-copy-loses-eternal |
 | 35 | 2022-10 | — | Everything with HP heals to full at the end of every turn | Holds (R-TURN-13); test turn/everything-heals-at-the-end-of-the-turn |
 | 36 | 2022-10 | — | — | Not a ruling: card texts |
 | 37 | 2022-10 | Curses | A curse put into discard stays there; only entering play gives it to a player | Holds (R-ABIL-20); test the_curse/a-milled-curse-stays-in-discard |
@@ -1297,7 +1297,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 49 | 2022-12 | "Each player" | Deaths and damage to all players resolve in turn order | Holds (R-MECH-28); test interactions/mega-troll-bomb-bloody-penny |
 | 50 | 2022-12 | Joker | Targets are chosen as the ability goes on the stack; the chosen player may respond | Joker **Fixed** in 19.263 (R-ABIL-04); test joker/the-chosen-player-may-respond; triggers wait for 3.12 (ADR 042) |
 | 51 | 2022-12 | — | — | Not a ruling: unclear chat |
-| 52 | 2022-12 | Glitch, Purple Heart | "As each turn starts" comes after recharging, before start-of-turn triggers | **Resolved** (Q-66); fix in 3.11 |
+| 52 | 2022-12 | Glitch, Purple Heart | "As each turn starts" comes after recharging, before start-of-turn triggers | **Fixed** in part (Q-66); test glitch/a-gained-end-trigger-works-that-turn; off the stack waits for 19.265 |
 | 53 | 2022-12 | Curses | Curses are events | Holds (R-CARD-17); test curse_of_greed/a-revealed-curse-ends-the-attack |
 | 54 | 2022-12 | "Each player loots" | Each-player effects resolve in turn order | Holds (R-MECH-27); supports Q-57 (b); test dice_room_2/each-player-discards-and-loots-3 |
 | 55 | 2022-12 | "As" | "As" is a replacement: no stack, no response | Does not hold: bug 19.265, not fixed (Glitch's and Trick/Treat's "as" use the stack); R-ABIL-30; Glitch: Q-66 |
@@ -1310,9 +1310,9 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 62 | 2023-01 | Levels | Level counters have their own rules | Holds (R-MECH-41); tests bum_bo/levels-up-instead-of-gaining-cents, golden_trinket/a-gold-counter-is-no-bum-bo-level |
 | 63 | 2023-01 | Pink Proglottid | Counters on a player stay when the character changes | Holds (R-MECH-13); card not in the game |
 | 64 | 2023-01 | VIII. Justice | Looting 3 at once is one loot | Holds; test interactions/viii-justice-laser-eye |
-| 65 | 2023-01 | Counters | A count of counters is read when the ability goes on the stack | **Resolved** (Q-67); fix in 3.11 |
+| 65 | 2023-01 | Counters | A count of counters is read when the ability goes on the stack | **Fixed** (Q-67); test viii_justice/a-copy-counts-as-it-went-on-the-stack |
 | 66 | 2023-01 | Fire Mind, Game Breaking Bug! | Damage is doubled as it goes on the stack; rerolling Fire Mind after doesn't stop it | Holds; tests fire_mind/a-1-doubles-damage-taken, interactions/fire-mind-game-breaking-bug |
-| 67 | 2023-01 | Glitch, Goat Head | Glitch can copy Goat Head at both ends of a turn: two uses | **Resolved** (Q-66); fix in 3.11 |
+| 67 | 2023-01 | Glitch, Goat Head | Glitch can copy Goat Head at both ends of a turn: two uses | **Fixed** (Q-66); test glitch/a-gained-end-trigger-works-that-turn |
 | 68 | 2023-01 | Magic Skin | A comma means "then", except in an "and" list | Holds (R-MECH-02); test magic_skin/gains-a-treasure-and-goes-to-cain |
 | 69 | 2023-01 | Marked | A roll set to 5 once can't be set again after a reroll | Not in the game |
 | 70 | 2023-01 | Punching Bag | Destroyed any way, its reward goes to the active player | **Fixed** in 19.267 (R-MECH-05, S-YUG row 38); tests punching_bag/killed-gives-the-attacker-5-cents, punching_bag/destroyed-outside-an-attack-pays-the-active-player |
