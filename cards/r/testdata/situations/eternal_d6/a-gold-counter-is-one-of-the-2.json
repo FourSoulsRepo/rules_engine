@@ -1,0 +1,11 @@
+{
+  "title": "Eternal D6 has 1 counter and a gold counter: may Isaac remove the 2?",
+  "source": ["card eternal_d6", "S-DCR #74", "R-MECH-12", "R-ABIL-07"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["eternal_d6"], "counters": [{"card": "eternal_d6", "count": 1}, {"card": "eternal_d6", "name": "gold", "count": 1}]}, {"character": "cain"}],
+    "active": 0
+  },
+  "action": {"player": 0, "kind": "activate", "card": "eternal_d6", "ability": 1},
+  "expect": {"allowed": true, "after": [{"player": 0, "counters": [{"card": "eternal_d6", "count": 0}, {"card": "eternal_d6", "name": "gold", "count": 0}]}]}
+}

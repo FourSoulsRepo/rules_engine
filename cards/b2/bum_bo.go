@@ -33,8 +33,10 @@ var bumBo = engine.CardDef{
 	}}},
 }
 
-// bumBoLevel: Bum-bo's controller is p and it has at least level counters.
+// bumBoLevel: Bum-bo's controller is p and it has at least level
+// level counters. Only level counters count: a gold counter is no level
+// (R-MECH-41, 18.15, 19.270).
 func bumBoLevel(g *engine.Game, self engine.ObjectID, p engine.PlayerID, level int) bool {
 	o := g.Object(self)
-	return o.Controller == p && o.CountersOf("") >= level
+	return o.Controller == p && o.CountersOf(engine.LevelCounter) >= level
 }

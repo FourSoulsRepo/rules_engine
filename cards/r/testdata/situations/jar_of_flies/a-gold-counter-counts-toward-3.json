@@ -1,0 +1,21 @@
+{
+  "title": "Jar Of Flies has 2 counters and a gold counter; Isaac pays with the gold one and removes all 3: does he deal 1 damage to the Fly instead of looting?",
+  "source": ["card jar_of_flies", "card fly", "S-DCR #74", "R-MECH-12", "R-ABIL-07"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["jar_of_flies"],
+      "counters": [{"card": "jar_of_flies", "count": 2}, {"card": "jar_of_flies", "name": "gold", "count": 1}]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "decks": {"monster": ["clotty"]}
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "jar_of_flies", "ability": 1,
+     "expect": {"allowed": true, "prompt": {"player": 0, "options": ["ask.counter.remove", "ask.counter.remove_named gold", "ask.cancel"]}}},
+    {"kind": "choose", "choices": ["ask.counter.remove_named gold", "3", "fly"]}
+  ],
+  "expect": {"allowed": true, "monsters": [{"card": "fly", "dead": true}, {"slot": 1, "card": "clotty"}], "after": [
+    {"player": 0, "hand": 0, "deactivated": ["jar_of_flies"],
+     "counters": [{"card": "jar_of_flies", "count": 1}, {"card": "jar_of_flies", "name": "gold", "count": 0}]}
+  ]}
+}

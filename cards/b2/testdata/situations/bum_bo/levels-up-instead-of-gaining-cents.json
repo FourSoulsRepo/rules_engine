@@ -11,6 +11,6 @@
   "expect": {
     "allowed": true,
     "discards": {"loot": ["a_dime"]},
-    "after": [{"player": 0, "cents": 0, "atk": 2, "counters": [{"card": "bum_bo", "count": 10}]}]
+    "after": [{"player": 0, "cents": 0, "atk": 2, "counters": [{"card": "bum_bo", "name": "level", "count": 10}]}]
   }
 }

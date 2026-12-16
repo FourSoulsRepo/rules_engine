@@ -13,7 +13,7 @@
   "steps": [
     {"player": 0, "kind": "activate", "card": "golden_trinket", "ability": 1,
      "expect": {"allowed": true, "after": [{"player": 0, "deactivated": ["golden_trinket"],
-       "counters": [{"card": "golden_trinket", "count": 1}, {"card": "tech_x", "count": 0}, {"card": "bum_bo", "count": 0}]}]}},
+       "counters": [{"card": "golden_trinket", "count": 1}, {"card": "tech_x", "count": 0}, {"card": "bum_bo", "name": "level", "count": 0}]}]}},
     {"player": 0, "kind": "activate", "card": "golden_trinket", "ability": 2, "choices": ["player 2 (cain)"],
      "expect": {"allowed": false, "rule": "R-ABIL-07"}},
     {"player": 0, "kind": "activate", "card": "golden_trinket", "ability": 3,

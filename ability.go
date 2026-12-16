@@ -305,17 +305,20 @@ func (destroySelfCost) label() string                                  { return 
 
 type removeCountersCost struct{ n int }
 
-// RemoveCounters removes n counters from the object: "Remove 2 counters
-// from this:".
+// RemoveCounters removes n counters of any kind from the object:
+// "Remove 2 counters from this:" (R-MECH-12, S-DCR #74). With several
+// kinds the player picks which as they activate (Activation.Counters).
 func RemoveCounters(n int) Cost { return removeCountersCost{n} }
 
 func (c removeCountersCost) canPay(g *Game, _ PlayerID, self ObjectID) bool {
-	return g.Object(self).CountersOf("") >= c.n
+	return g.Object(self).AnyCounters() >= c.n
 }
 
-func (c removeCountersCost) pay(g *Game, p PlayerID, self ObjectID) {
-	g.Object(self).addCounters("", -c.n)
-	g.emit(Event{Kind: EvCounters, Player: p, Object: self, Card: g.Object(self).Card, Amount: -c.n})
+func (c removeCountersCost) pay(g *Game, p PlayerID, self ObjectID) { c.payPicked(g, p, self, nil) }
+
+// payPicked removes the picked kinds, then the rest that is forced.
+func (c removeCountersCost) payPicked(g *Game, p PlayerID, self ObjectID, picks []string) {
+	g.removeCounterKinds(self, p, counterTake(g.Object(self).CounterKinds(), c.n, picks))
 }
 func (c removeCountersCost) label() string { return "remove counters" }
 

@@ -46,7 +46,7 @@ var theHarbingers = engine.CardDef{
 				c.Do(engine.GainTreasure(1))
 				c.Do(engine.CancelAttack())
 				g.HealObject(c.Source, g.Object(c.Source).Damage)
-				if g.Object(c.Source).CountersOf("") >= 4 {
+				if g.Object(c.Source).AnyCounters() >= 4 {
 					g.Flip(c.Source)
 				}
 			})},

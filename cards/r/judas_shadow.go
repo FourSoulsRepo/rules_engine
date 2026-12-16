@@ -23,7 +23,7 @@ var judasShadow = engine.CardDef{
 			Trigger: engine.WhenThisIsDestroyed(),
 			// The destroyed object keeps the counters it had.
 			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
-				if x := c.G.Object(c.Source).CountersOf(""); x > 0 {
+				if x := c.G.Object(c.Source).AnyCounters(); x > 0 {
 					c.Do(engine.GainCents(x), engine.Loot(x))
 				}
 			})},

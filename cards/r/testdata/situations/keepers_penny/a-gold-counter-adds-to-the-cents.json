@@ -1,0 +1,14 @@
+{
+  "title": "Isaac's Keeper's Penny has a gold counter; its ↷ puts a counter on it: does he gain 2¢, one for each counter, and give it to Cain?",
+  "source": ["card keepers_penny", "S-DCR #74", "R-MECH-12"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["keepers_penny"], "counters": [{"card": "keepers_penny", "name": "gold", "count": 1}]}, {"character": "cain"}],
+    "active": 0
+  },
+  "action": {"player": 0, "kind": "activate", "card": "keepers_penny", "ability": 1, "choices": ["player 2 (cain)"]},
+  "expect": {"allowed": true, "after": [
+    {"player": 0, "cents": 2, "items": []},
+    {"player": 1, "items": ["keepers_penny"], "counters": [{"card": "keepers_penny", "count": 1}, {"card": "keepers_penny", "name": "gold", "count": 1}]}
+  ]}
+}

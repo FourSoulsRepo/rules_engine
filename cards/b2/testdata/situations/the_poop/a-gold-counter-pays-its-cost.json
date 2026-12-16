@@ -1,0 +1,11 @@
+{
+  "title": "The Poop has only a gold counter: may Isaac remove it to prevent the next 1 damage?",
+  "source": ["card the_poop", "S-DCR #74", "R-MECH-12", "R-ABIL-07"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["the_poop"], "counters": [{"card": "the_poop", "name": "gold", "count": 1}]}, {"character": "cain"}],
+    "active": 0
+  },
+  "action": {"player": 0, "kind": "activate", "card": "the_poop", "ability": 1},
+  "expect": {"allowed": true, "after": [{"player": 0, "counters": [{"card": "the_poop", "name": "gold", "count": 0}]}]}
+}

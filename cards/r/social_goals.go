@@ -34,12 +34,14 @@ var socialGoals = engine.CardDef{
 
 // goalsDone names the counter of completed goals; each goal counts its
 // progress in its own named counter. All players add to one tally while
-// the room is in play (Q-20).
-const goalsDone = "goals"
+// the room is in play (Q-20). They are marks, no counters (19.270).
+var goalsDone = engine.Mark("goals")
 
 // goal counts one Social Goals goal; when the 4th goal is completed,
-// each player gains +2 treasure.
+// each player gains +2 treasure. Each goal's count is a mark, no
+// counter of the card (19.270).
 func goal(text string, n int, on engine.Trigger) engine.Ability {
+	engine.Mark(text)
 	return engine.Ability{
 		Kind:    engine.Triggered,
 		Text:    text,

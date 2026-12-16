@@ -30,6 +30,6 @@ var abyss = engine.CardDef{
 		Applies: func(g *engine.Game, self engine.ObjectID, p engine.PlayerID, _ engine.ObjectID) bool {
 			return g.Object(self).Controller == p
 		},
-		Value: func(g *engine.Game, self engine.ObjectID) int { return g.Object(self).CountersOf("") / 2 },
+		Value: func(g *engine.Game, self engine.ObjectID) int { return g.Object(self).AnyCounters() / 2 },
 	}},
 }

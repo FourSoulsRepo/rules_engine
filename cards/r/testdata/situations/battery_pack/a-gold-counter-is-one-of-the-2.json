@@ -1,0 +1,13 @@
+{
+  "title": "Battery Pack has 1 counter and a gold counter: may Isaac remove the 2 to recharge his spent The D6?",
+  "source": ["card battery_pack", "S-DCR #74", "R-MECH-12", "R-ABIL-07"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["battery_pack", "the_d6"], "deactivated": ["the_d6"],
+      "counters": [{"card": "battery_pack", "count": 1}, {"card": "battery_pack", "name": "gold", "count": 1}]}, {"character": "cain"}],
+    "active": 0
+  },
+  "action": {"player": 0, "kind": "activate", "card": "battery_pack", "ability": 1, "choices": ["player 1 (isaac)"]},
+  "expect": {"allowed": true, "after": [
+    {"player": 0, "deactivated": [], "counters": [{"card": "battery_pack", "count": 0}, {"card": "battery_pack", "name": "gold", "count": 0}]}]}
+}

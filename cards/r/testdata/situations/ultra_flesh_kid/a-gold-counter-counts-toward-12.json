@@ -1,0 +1,20 @@
+{
+  "title": "Ultra Flesh Kid! has 10 counters and a gold counter; Isaac kills the Fly and ends his turn with 12 counters: does it become his soul?",
+  "source": ["card ultra_flesh_kid", "card fly", "S-DCR #74", "R-MECH-12", "R-TURN-10"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["ultra_flesh_kid"],
+      "counters": [{"card": "ultra_flesh_kid", "count": 10}, {"card": "ultra_flesh_kid", "name": "gold", "count": 1}]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly"],
+    "decks": {"monster": ["clotty"]},
+    "rolls": [6]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["fly"],
+     "expect": {"allowed": true, "monsters": [{"card": "fly", "dead": true}], "after": [{"player": 0, "counters": [{"card": "ultra_flesh_kid", "count": 11}]}]}},
+    {"player": 0, "kind": "end_turn",
+     "expect": {"allowed": true, "active": 1, "after": [{"player": 0, "souls": 1, "soul_cards": ["ultra_flesh_kid"], "items": []}]}}
+  ],
+  "expect": {"allowed": true}
+}

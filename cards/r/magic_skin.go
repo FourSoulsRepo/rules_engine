@@ -36,7 +36,7 @@ func magicSkinTable() engine.RollTable {
 	for r := 1; r <= 6; r++ {
 		t = t.Results(r, r, engine.EffectFunc(func(c *engine.Ctx) {
 			o := c.G.Object(c.Source)
-			if o.Zone.Kind != engine.ZoneInPlay || r >= o.CountersOf("") {
+			if o.Zone.Kind != engine.ZoneInPlay || r >= o.AnyCounters() {
 				return
 			}
 			c.G.DestroyObject(o.Controller, c.Source)

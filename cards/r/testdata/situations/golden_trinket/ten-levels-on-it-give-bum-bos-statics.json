@@ -5,7 +5,7 @@
   "setup": {
     "players": [
       {"character": "isaac", "items": ["golden_trinket", "bum_bo"],
-       "counters": [{"card": "bum_bo", "name": "gold", "count": 1}, {"card": "golden_trinket", "count": 10}]},
+       "counters": [{"card": "bum_bo", "name": "gold", "count": 1}, {"card": "golden_trinket", "name": "level", "count": 10}]},
       {"character": "cain", "cents": 5}
     ],
     "active": 0,
@@ -23,6 +23,6 @@
     "resolved_rolls": [4],
     "monsters": [{"card": "leech", "dead": true}, {"slot": 1, "card": "clotty"}],
     "after": [{"player": 0, "atk": 2, "damage": 0, "cents": 0,
-      "counters": [{"card": "golden_trinket", "count": 10}, {"card": "bum_bo", "count": 0}]}]
+      "counters": [{"card": "golden_trinket", "name": "level", "count": 10}, {"card": "bum_bo", "name": "level", "count": 0}]}]
   }
 }

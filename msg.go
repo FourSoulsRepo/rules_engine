@@ -362,6 +362,10 @@ var (
 	AskDone   = NewKey("ask.done")
 	AskCancel = NewKey("ask.cancel")
 	AskKeep   = NewKey("ask.keep")
+	// AskCounterRemove removes a general counter; AskCounterRemoveNamed
+	// one of a kind: {name}, the kind's code, e.g. gold.
+	AskCounterRemove      = NewKey("ask.counter.remove")
+	AskCounterRemoveNamed = NewKey("ask.counter.remove_named")
 	// AskSlot is a monster slot by number: {n}; AskSlotCard with its
 	// top card: {n}, {card}.
 	AskSlot     = NewKey("ask.slot")

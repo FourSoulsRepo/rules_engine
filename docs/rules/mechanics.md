@@ -13,7 +13,7 @@ Sources: S-OFF Specific Mechanics; S-RU Специальные механики.
 9. **R-MECH-09** **Copy a loot** (on the stack): a new loot appears on the stack with new targets and choices; costs are not paid again. A copy only exists on the stack.
 10. **R-MECH-10** **Copy a loot card**: the copy waits in a holding zone until played or until its window ends; playing it needs a loot play and its costs.
 11. **R-MECH-11** **Copy an ability**: the ability goes on the stack without costs; a loot copying a "destroy this" ability fizzles.
-12. **R-MECH-12** **Counters** do nothing by themselves; named counters are counters too. They stay with the object when it changes control and are removed when it leaves play (being covered counts).
+12. **R-MECH-12** **Counters** do nothing by themselves; named counters are counters too. "Counter(s)" in a text means a counter of any kind; a named kind ("gold counter", "level") means only that kind (S-DCR #74). They stay with the object when it changes control and are removed when it leaves play (being covered counts).
 13. **R-MECH-13** Counters on a player stay when their character changes; counters on a character card do not.
 14. **R-MECH-14** {HP}, {ATK} and Eternal counters give +1 HP, +1 ATK and Eternal while they are on the object.
 15. **R-MECH-15** **Damage** is put on the stack aimed at an object with HP; when it resolves, that much damage is marked.

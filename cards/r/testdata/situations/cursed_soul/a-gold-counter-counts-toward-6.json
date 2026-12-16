@@ -1,0 +1,14 @@
+{
+  "title": "Isaac's Cursed Soul has 4 counters and a gold counter as his turn starts: with its 6th counter, does it become his soul?",
+  "source": ["card cursed_soul", "S-DCR #74", "R-MECH-12", "R-CARD-18"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "cain"}, {"character": "isaac", "items": ["cursed_soul"],
+      "counters": [{"card": "cursed_soul", "count": 4}, {"card": "cursed_soul", "name": "gold", "count": 1}]}],
+    "active": 0
+  },
+  "steps": [
+    {"player": 0, "kind": "end_turn", "expect": {"allowed": true, "active": 1, "after": [{"player": 1, "damage": 1, "souls": 1, "soul_cards": ["cursed_soul"], "items": []}]}}
+  ],
+  "expect": {"allowed": true}
+}

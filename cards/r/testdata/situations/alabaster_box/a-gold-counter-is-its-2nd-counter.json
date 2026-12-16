@@ -1,0 +1,13 @@
+{
+  "title": "Isaac's Alabaster Box has 1 counter; he plays Golden Trinket and puts its gold counter on the Box: is that its 2nd counter, so he gains 10¢?",
+  "source": ["card alabaster_box", "card golden_trinket", "S-DCR #74", "R-MECH-12"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["alabaster_box"], "hand": ["golden_trinket"],
+      "counters": [{"card": "alabaster_box", "count": 1}]}, {"character": "cain"}],
+    "active": 0
+  },
+  "action": {"player": 0, "kind": "play", "card": "golden_trinket", "choices": ["alabaster_box"]},
+  "expect": {"allowed": true, "after": [{"player": 0, "cents": 10,
+    "counters": [{"card": "alabaster_box", "count": 1}, {"card": "alabaster_box", "name": "gold", "count": 1}]}]}
+}

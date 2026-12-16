@@ -16,7 +16,7 @@
     "discards": {"loot": ["a_dime"]},
     "after": [
       {"player": 0, "cents": 0, "hand": 0, "counters": [
-        {"card": "bum_bo", "count": 10}, {"card": "bum_bo", "name": "gold", "count": 1}, {"card": "golden_trinket", "count": 0}]},
+        {"card": "bum_bo", "name": "level", "count": 10}, {"card": "bum_bo", "name": "gold", "count": 1}, {"card": "golden_trinket", "name": "level", "count": 0}]},
       {"player": 1, "cents": 5}
     ]
   }

@@ -1,0 +1,15 @@
+{
+  "title": "Isaac's Bum-Bo! is level 9; as his turn starts he puts a counter on it with Playdough Cookie: is that a plain counter, not a 10th level, so no +1 ATK?",
+  "source": ["card playdough_cookie", "card bum_bo", "S-DCR #74", "R-MECH-12", "R-MECH-41"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "cain"}, {"character": "isaac", "items": ["playdough_cookie", "bum_bo"],
+      "counters": [{"card": "bum_bo", "name": "level", "count": 9}]}],
+    "active": 0
+  },
+  "steps": [
+    {"player": 0, "kind": "end_turn", "choices": ["bum_bo", "ask.counter.add"], "expect": {"allowed": true, "active": 1, "after": [{"player": 1, "atk": 1,
+      "counters": [{"card": "bum_bo", "count": 1}, {"card": "bum_bo", "name": "level", "count": 9}]}]}}
+  ],
+  "expect": {"allowed": true}
+}

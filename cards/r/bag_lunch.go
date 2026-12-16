@@ -14,7 +14,7 @@ var bagLunch = engine.CardDef{
 	Trinket: true,
 	InsteadOfDestroy: func(g *engine.Game, self engine.ObjectID) bool {
 		o := g.Object(self)
-		if o.Role != engine.RoleItem || len(o.Counters) > 0 {
+		if o.Role != engine.RoleItem || o.AnyCounters() > 0 {
 			return false
 		}
 		g.AddCountersTo(self, 1)
@@ -22,6 +22,6 @@ var bagLunch = engine.CardDef{
 	},
 	Statics: []engine.Static{{Stat: engine.StatPlayerHP, Amount: 1, Applies: func(g *engine.Game, self engine.ObjectID, p engine.PlayerID, _ engine.ObjectID) bool {
 		o := g.Object(self)
-		return o.Controller == p && len(o.Counters) > 0
+		return o.Controller == p && o.AnyCounters() > 0
 	}}},
 }

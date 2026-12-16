@@ -1,0 +1,14 @@
+{
+  "title": "Rock Bottom has 1 counter and a gold counter; Isaac ends his turn with 1 loot card: are 2 counters more than his hand, so he loots 2?",
+  "source": ["card rock_bottom", "S-DCR #74", "R-MECH-12", "R-TURN-10"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["rock_bottom"], "hand": ["bomb"],
+      "counters": [{"card": "rock_bottom", "count": 1}, {"card": "rock_bottom", "name": "gold", "count": 1}]}, {"character": "cain"}],
+    "active": 0
+  },
+  "steps": [
+    {"player": 0, "kind": "end_turn", "expect": {"allowed": true, "active": 1, "after": [{"player": 0, "hand": 3}]}}
+  ],
+  "expect": {"allowed": true}
+}

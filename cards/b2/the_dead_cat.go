@@ -15,11 +15,13 @@ var theDeadCat = engine.CardDef{
 	EntersWithCounters: 9,
 	DamageMod: func(g *engine.Game, self engine.ObjectID, t engine.Target, n int, _ bool) int {
 		o := g.Object(self)
-		if !t.IsPlayer || t.Player != o.Controller || o.CountersOf("") == 0 {
+		// Counters of any kind (R-MECH-12, 19.270). A prevention can't
+		// ask, so general ones go first and a gold one last.
+		if !t.IsPlayer || t.Player != o.Controller || o.AnyCounters() == 0 {
 			return n
 		}
-		used := min(n, o.CountersOf(""))
-		o.Counters = []engine.Counter{{Count: o.CountersOf("") - used}}
+		used := min(n, o.AnyCounters())
+		g.RemoveAnyCounters(self, used)
 		return n - used
 	},
 }

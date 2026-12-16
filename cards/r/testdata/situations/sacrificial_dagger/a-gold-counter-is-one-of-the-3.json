@@ -1,0 +1,14 @@
+{
+  "title": "Sacrificial Dagger has 2 counters and a gold counter: may Isaac remove the 3 to deal 1 damage to Cain?",
+  "source": ["card sacrificial_dagger", "S-DCR #74", "R-MECH-12", "R-ABIL-07"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["sacrificial_dagger"],
+      "counters": [{"card": "sacrificial_dagger", "count": 2}, {"card": "sacrificial_dagger", "name": "gold", "count": 1}]}, {"character": "cain"}],
+    "active": 0
+  },
+  "action": {"player": 0, "kind": "activate", "card": "sacrificial_dagger", "ability": 1, "choices": ["player 2 (cain)"]},
+  "expect": {"allowed": true, "after": [
+    {"player": 0, "counters": [{"card": "sacrificial_dagger", "count": 0}, {"card": "sacrificial_dagger", "name": "gold", "count": 0}]},
+    {"player": 1, "damage": 1}]}
+}

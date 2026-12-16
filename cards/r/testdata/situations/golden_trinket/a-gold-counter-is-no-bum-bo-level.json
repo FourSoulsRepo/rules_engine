@@ -13,6 +13,6 @@
   "expect": {
     "allowed": true,
     "after": [{"player": 0, "atk": 1, "hand": 0, "items": ["bum_bo", "golden_trinket"],
-      "counters": [{"card": "bum_bo", "name": "gold", "count": 1}, {"card": "bum_bo", "count": 0}, {"card": "golden_trinket", "count": 0}]}]
+      "counters": [{"card": "bum_bo", "name": "gold", "count": 1}, {"card": "bum_bo", "name": "level", "count": 0}, {"card": "golden_trinket", "count": 0}]}]
   }
 }

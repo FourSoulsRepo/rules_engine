@@ -1,0 +1,20 @@
+{
+  "title": "Cambion Conception has 4 counters and a gold counter; the Fly hits Isaac for 1: do the 6 counters, gold too, go and give him a treasure?",
+  "source": ["card cambion_conception", "card fly", "S-DCR #74", "R-MECH-12"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["cambion_conception"],
+      "counters": [{"card": "cambion_conception", "count": 4}, {"card": "cambion_conception", "name": "gold", "count": 1}]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly"],
+    "decks": {"treasure": ["breakfast"]},
+    "rolls": [1, 6]
+  },
+  "action": {"player": 0, "kind": "attack", "choices": ["fly"]},
+  "expect": {
+    "allowed": true,
+    "monsters": [{"card": "fly", "dead": true}],
+    "after": [{"player": 0, "damage": 1, "items": ["cambion_conception", "breakfast"],
+      "counters": [{"card": "cambion_conception", "count": 0}, {"card": "cambion_conception", "name": "gold", "count": 0}]}]
+  }
+}

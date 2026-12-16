@@ -484,7 +484,7 @@ func (g *Game) activatingSource() *ObjectID {
 	if a == nil || g.Choice == nil || a.Player != g.Choice.Player {
 		return nil
 	}
-	if p := g.Choice.Purpose; p != ChooseMode && p != ChooseTarget {
+	if p := g.Choice.Purpose; p != ChooseMode && p != ChooseTarget && p != ChooseCounters {
 		return nil
 	}
 	src := a.Source
@@ -574,7 +574,7 @@ func (g *Game) optionViewsOf(c *Choice, n int) []OptionView {
 		for i, r := range c.Replacements {
 			set(i, func(o *OptionView) { o.Object, o.Outcome = r.Object, g.outcomeView(c, i) })
 		}
-	case ChooseTriggerOrder, ChooseMode, ChooseAnswer, ChooseCopyAbility, ChooseDie, ChooseOrder, ChooseMayReplace, ChooseGift:
+	case ChooseTriggerOrder, ChooseMode, ChooseAnswer, ChooseCopyAbility, ChooseDie, ChooseOrder, ChooseMayReplace, ChooseGift, ChooseCounters:
 		// Text options.
 	}
 	return out

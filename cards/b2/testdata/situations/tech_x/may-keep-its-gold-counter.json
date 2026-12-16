@@ -1,0 +1,17 @@
+{
+  "title": "Tech X has 3 counters and a gold counter; Isaac removes 3 to kill Cain and picks a plain counter each time: does the gold one stay?",
+  "source": ["card tech_x", "S-DCR #74", "R-MECH-12", "R-ABIL-07"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [
+      {"character": "isaac", "items": ["tech_x"], "counters": [{"card": "tech_x", "count": 3}, {"card": "tech_x", "name": "gold", "count": 1}]},
+      {"character": "cain"}
+    ],
+    "active": 0
+  },
+  "action": {"player": 0, "kind": "activate", "card": "tech_x", "ability": 1,
+    "choices": ["player 2 (cain)", "ask.counter.remove", "ask.counter.remove", "ask.counter.remove"]},
+  "expect": {"allowed": true, "after": [
+    {"player": 0, "counters": [{"card": "tech_x", "count": 0}, {"card": "tech_x", "name": "gold", "count": 1}]},
+    {"player": 1, "dead": true}]}
+}

@@ -73,6 +73,7 @@ var (
 	promptGift             = NewKey("prompt.gift") // player: the giver; n: the ¢
 	askDecline             = NewKey("ask.decline")
 	askAccept              = NewKey("ask.accept")
+	askRemoveWhichCounter  = NewKey("ask.remove_which_counter")
 )
 
 // What a stack item is (StackItem.Label), also on its events and on the

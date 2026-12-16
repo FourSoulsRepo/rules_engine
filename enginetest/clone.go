@@ -69,7 +69,7 @@ var CloneRules = map[string]string{
 	"DeckLook":           "Deck Count",
 	"Throw":              "StackID Reroll First",
 	"FirstRoll":          "Round Players* Rolls*",
-	"Activation":         "Player Source Ability Loot Copy Mode Chosen* Window",
+	"Activation":         "Player Source Ability Loot Copy Mode Chosen* Counters* Window",
 	"PendingTrigger": "Ability Source Controller On EventPlayer EventAmount EventStack " +
 		"EventObject EventSource EventBy RollResult Mode Targets*",
 	"Boost":        "Stat Player Object Amount Source",

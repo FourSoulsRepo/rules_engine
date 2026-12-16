@@ -16,6 +16,9 @@ type Activation struct {
 	// Mode is the chosen "choose one-" option; -1 until it is chosen.
 	Mode   int      `json:"mode"`
 	Chosen []Chosen `json:"chosen,omitempty"`
+	// Counters are the kinds of counter a "remove N counters" cost
+	// takes, one per pick, as the player picked them (19.270).
+	Counters []string `json:"counters,omitempty"`
 	// Window is the priority holder to return to if the player cancels.
 	Window PlayerID `json:"window"`
 }
@@ -162,7 +165,7 @@ func (g *Game) nextTarget() {
 		g.ask(Choice{Purpose: ChooseTarget, Player: a.Player, Rule: "R-ABIL-04", Targets: opts}, labels)
 		return
 	}
-	g.finishActivation()
+	g.nextCounterPick()
 }
 
 // chooseTarget records a target, or cancels before anything is paid.
@@ -215,6 +218,10 @@ func (g *Game) finishActivation() {
 	for _, c := range ab.Costs {
 		if cc, ok := c.(chosenCost); ok {
 			cc.payChosen(g, a.Player, a.Chosen)
+			continue
+		}
+		if rc, ok := c.(removeCountersCost); ok {
+			rc.payPicked(g, a.Player, a.Source, a.Counters)
 			continue
 		}
 		c.pay(g, a.Player, a.Source)

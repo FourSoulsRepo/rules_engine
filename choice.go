@@ -28,6 +28,7 @@ const (
 	ChooseRoom                              // a room to put into discard, or keep (R-TURN-12)
 	ChooseMayReplace                        // yes or no: an optional replacement (Replacement.May)
 	ChooseGift                              // decline or accept an offer of ¢ (R-BARTER-07, ADR 041)
+	ChooseCounters                          // the kind of a counter a "remove N counters" cost takes (R-MECH-12, 19.270)
 )
 
 // Choice is an open question to one player. Options are listed in the
@@ -127,6 +128,8 @@ func (g *Game) answer(i int) {
 		g.pushTrigger(c.Indexes[i])
 	case ChooseMode:
 		g.chooseMode(c, i)
+	case ChooseCounters:
+		g.chooseCounter(i)
 	case ChooseAnswer:
 		g.answerAsk(c, i)
 	case ChooseStartingItem:

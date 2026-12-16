@@ -39,8 +39,9 @@ var lemegeton = engine.CardDef{
 	},
 }
 
-// lemegetonDue counts the destructions owed at the end of the turn.
-const lemegetonDue = "due"
+// lemegetonDue counts the destructions owed at the end of the turn; a
+// mark, no counter of the card (19.270).
+var lemegetonDue = engine.Mark("due")
 
 // lemegetonDestroys: one item per use; each is chosen alone, so one item
 // may be chosen each time and the rest do nothing (Q-15, rules as

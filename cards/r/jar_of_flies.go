@@ -28,17 +28,19 @@ var jarOfFlies = engine.CardDef{
 			Kind:  engine.Activated,
 			Text:  "↷ Remove 1 or more counters from this: Loot 1. If 3+ counters were removed, deal 1 damage to a monster instead.",
 			Costs: []engine.Cost{engine.Tap(), engine.RemoveCounters(1)},
-			// One counter is the cost; how many more come off is asked first.
+			// One counter is the cost; how many more come off is asked
+			// first. Counters of any kind; with several kinds the player
+			// picks which (R-MECH-12, 19.270).
 			Effects: []engine.Effect{engine.Ask(func(c *engine.Ctx, a []int) {
 				more := max(a[0], 0)
-				c.G.AddCountersTo(c.Source, -more)
+				c.Do(engine.RemoveCountersFromThis(more))
 				if 1+more >= 3 {
 					c.Do(damageAMonster(1))
 					return
 				}
 				c.Do(engine.Loot(1))
 			}, engine.Question{Text: jarOfFliesRemoveHowMany, Options: func(c *engine.Ctx, _ []int) []engine.Msg {
-				n := c.G.Object(c.Source).CountersOf("")
+				n := c.G.Object(c.Source).AnyCounters()
 				if n == 0 {
 					return nil
 				}

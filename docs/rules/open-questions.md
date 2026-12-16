@@ -1325,7 +1325,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 71 | 2023-01 | Turdlings | It cancels after the 2nd attack roll of the turn; a new attack on it is allowed | Holds; tests turdlings/only-a-2-hurts-and-the-second-roll-cancels, turdlings/a-new-attack-after-the-cancel |
 | 72 | 2023-01 | Cambion Conception | A player may take more damage than their HP | **Fixed** (Q-70); test dople/overdamage-is-passed-whole |
 | 73 | 2023-01 | Forever Alone, Cursed Psy Horf | Damage at 0 HP still triggers: an endless loop is legal | Holds (Q-13); test `TestRulingDamageLoopAtZeroHP` (`cards/b2/interactions_test.go`) |
-| 74 | 2023-02 | Counters | "Counter" means any kind of counter | **Resolved** (owner, 2026-12-16): follow Sevenut; a named kind counts only itself; fix in 19.270 |
+| 74 | 2023-02 | Counters | "Counter" means any kind of counter | **Fixed** in 19.270 (R-MECH-12; owner, 2026-12-16: follow Sevenut; a named kind counts only itself); tests golden_trinket/a-gold-counter-pays-tech-x-cost, tech_x/a-mixed-cost-asks-which-counters, tech_x/may-keep-its-gold-counter, cambion_conception/asks-which-6-to-remove, and one `a-gold-counter-…` file per card (19.270) |
 | 75 | 2023-02 | Cursed Tumor | Unresolved combat damage is cancelled when either side dies | Holds (R-ATK-15); test interactions/cursed-tumor-a-4-kills-the-attacker-first |
 | 76 | 2023-02 | Eggy, Evis, Teratoma | — | Not a ruling: card texts |
 | 77 | 2023-02 | Player attacks | With several "players can be attacked" effects the newest sets the DC | Holds (R-MECH-06); test interactions/battle-royale-the-siren-newest-sets-the-dc |

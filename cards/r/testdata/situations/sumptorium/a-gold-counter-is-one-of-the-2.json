@@ -1,0 +1,16 @@
+{
+  "title": "Sumptorium has 1 counter and a gold counter: may The Curdled remove the 2 to give the Leech -1 DC?",
+  "source": ["card sumptorium", "card leech", "S-DCR #74", "R-MECH-12", "R-ABIL-07"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [
+      {"character": "the_curdled", "items": ["sumptorium"], "counters": [{"card": "sumptorium", "count": 1}, {"card": "sumptorium", "name": "gold", "count": 1}]},
+      {"character": "cain"}
+    ],
+    "active": 0,
+    "monsters": ["leech", "fly"]
+  },
+  "action": {"player": 0, "kind": "activate", "card": "sumptorium", "ability": 1, "choices": ["leech"]},
+  "expect": {"allowed": true, "monsters": [{"card": "leech", "evasion": 3}],
+    "after": [{"player": 0, "counters": [{"card": "sumptorium", "count": 0}, {"card": "sumptorium", "name": "gold", "count": 0}]}]}
+}

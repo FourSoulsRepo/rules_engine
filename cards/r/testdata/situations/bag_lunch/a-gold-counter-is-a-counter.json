@@ -1,0 +1,16 @@
+{
+  "title": "Cain's Bag Lunch has a gold counter: has he +1 HP, and does Isaac's Berkano then destroy it, since it already has a counter?",
+  "source": ["card bag_lunch", "card berkano", "S-DCR #74", "R-MECH-12"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "hand": ["berkano"]}, {"character": "cain", "items": ["bag_lunch"],
+      "counters": [{"card": "bag_lunch", "name": "gold", "count": 1}]}],
+    "active": 0,
+    "shop": ["spoon_bender", "sack_of_pennies"]
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "berkano", "choices": ["bag_lunch", "sack_of_pennies"],
+     "expect": {"allowed": true, "discards": {"loot": ["berkano", "bag_lunch"]}, "after": [{"player": 1, "hp": 2, "items": ["sack_of_pennies"]}]}}
+  ],
+  "expect": {"allowed": true}
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Social Goals has noted a goal; Isaac uses Marbles: is only his Jar Of Flies offered, since the room's notes are no counters?",
+  "source": ["card marbles", "card social_goals", "S-DCR #74", "R-MECH-12"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["marbles", "jar_of_flies"], "counters": [{"card": "jar_of_flies", "count": 1}]}, {"character": "cain"}],
+    "active": 0,
+    "rooms": ["social_goals"],
+    "counters": [{"card": "social_goals", "name": "goals", "count": 1}, {"card": "social_goals", "name": "1. Play 5 loot cards.", "count": 2}]
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "marbles",
+     "expect": {"allowed": true, "prompt": {"player": 0, "options": ["jar_of_flies"]}}}
+  ],
+  "expect": {"allowed": true}
+}

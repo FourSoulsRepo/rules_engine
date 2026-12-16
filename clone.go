@@ -199,6 +199,7 @@ func (f *FirstRoll) clone() FirstRoll {
 func (a *Activation) clone() Activation {
 	c := *a
 	c.Chosen = slices.Clone(a.Chosen)
+	c.Counters = slices.Clone(a.Counters)
 	return c
 }
 

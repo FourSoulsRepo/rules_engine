@@ -12,5 +12,5 @@
      "expect": {"allowed": true, "prompt": {"player": 0, "options": ["bum_bo", "counterfeit_penny"]}}},
     {"kind": "choose", "choices": ["bum_bo"]}
   ],
-  "expect": {"allowed": true, "after": [{"player": 0, "cents": 0, "counters": [{"card": "bum_bo", "count": 10}]}]}
+  "expect": {"allowed": true, "after": [{"player": 0, "cents": 0, "counters": [{"card": "bum_bo", "name": "level", "count": 10}]}]}
 }

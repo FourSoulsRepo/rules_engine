@@ -14,15 +14,12 @@ var cambionConception = engine.CardDef{
 			Kind:    engine.Triggered,
 			Text:    "Each time you take damage, put counters on this equal to the amount of damage taken. Then, if this has 6+ counters, remove 6 counters from this and gain +1 treasure.",
 			Trigger: engine.WhenYouTakeDamage(),
+			// Counters of any kind count and go; with several kinds the
+			// controller picks which 6 (R-MECH-12, 19.270).
 			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
-				o := c.G.Object(c.Source)
-				if o.Zone.Kind != engine.ZoneInPlay {
-					return
-				}
-				o.Counters = []engine.Counter{{Count: o.CountersOf("") + c.EventAmount}}
-				if o.CountersOf("") >= 6 {
-					o.Counters = []engine.Counter{{Count: o.CountersOf("") - 6}}
-					c.Do(engine.GainTreasure(1))
+				c.G.AddCountersTo(c.Source, c.EventAmount)
+				if o := c.G.Object(c.Source); o.Zone.Kind == engine.ZoneInPlay && o.AnyCounters() >= 6 {
+					c.Do(engine.RemoveCountersFromThis(6), engine.GainTreasure(1))
 				}
 			})},
 		},

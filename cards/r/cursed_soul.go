@@ -34,7 +34,7 @@ var cursedSoul = engine.CardDef{
 // abilities".
 func soulAt(n int) engine.Effect {
 	return engine.EffectFunc(func(c *engine.Ctx) {
-		if c.G.Object(c.Source).CountersOf("") >= n {
+		if c.G.Object(c.Source).AnyCounters() >= n {
 			c.Do(engine.BecomeSoul())
 		}
 	})

@@ -11,6 +11,6 @@
   "expect": {
     "allowed": true,
     "resolved_rolls": [2],
-    "after": [{"player": 0, "cents": 5, "counters": [{"card": "bum_bo", "count": 5}]}]
+    "after": [{"player": 0, "cents": 5, "counters": [{"card": "bum_bo", "name": "level", "count": 5}]}]
   }
 }

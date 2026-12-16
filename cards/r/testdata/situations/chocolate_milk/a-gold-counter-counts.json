@@ -1,0 +1,17 @@
+{
+  "title": "Chocolate Milk has only a gold counter; as Isaac's turn starts it gets a counter: with 2 counters, has he +1 ATK?",
+  "source": ["card chocolate_milk", "S-DCR #74", "R-MECH-12", "R-TURN-03"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [
+      {"character": "cain"},
+      {"character": "isaac", "items": ["chocolate_milk"], "counters": [{"card": "chocolate_milk", "name": "gold", "count": 1}]}
+    ],
+    "active": 0
+  },
+  "steps": [
+    {"player": 0, "kind": "end_turn", "expect": {"allowed": true, "active": 1, "after": [{"player": 1, "atk": 2,
+      "counters": [{"card": "chocolate_milk", "count": 1}, {"card": "chocolate_milk", "name": "gold", "count": 1}]}]}}
+  ],
+  "expect": {"allowed": true}
+}
