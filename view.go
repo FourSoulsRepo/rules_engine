@@ -43,6 +43,10 @@ type CardView struct {
 	// play or a player's character, so a client can tie crystals to it
 	// (V-43).
 	Souls int `json:"souls,omitempty"`
+	// ZeroSouls: a soul in play worth 0, e.g. a copier that became a
+	// soul (19.256). Souls is then left out, and a view without either
+	// is an old one that counts 1, so this tells them apart (19.269).
+	ZeroSouls bool `json:"zero_souls,omitempty"`
 	// Dice are the die numbers the card keeps (CardDef.Dice), e.g. a
 	// stored roll or a chosen number (15.67).
 	Dice []int `json:"dice,omitempty"`
@@ -336,6 +340,7 @@ func (g *Game) ViewBase() ViewBase {
 		for _, id := range pl.InPlay {
 			cv := g.playedView(id)
 			cv.Souls = g.soulsOf(id)
+			cv.ZeroSouls = cv.Souls == 0 && g.Object(id).Role == RoleSoul
 			pv.InPlay = append(pv.InPlay, cv)
 		}
 		out.Players = append(out.Players, pv)

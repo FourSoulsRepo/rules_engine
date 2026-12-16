@@ -222,6 +222,16 @@ func TestViewSaysWhatEachSoulIsWorth(t *testing.T) {
 	if v.Players[p].Souls != 1 || v.Players[p].Character.Souls != 0 {
 		t.Errorf("player souls %d, character %d; want 1 and 0", v.Players[p].Souls, v.Players[p].Character.Souls)
 	}
+	// Only the soul worth 0 says so; the client draws it grey (owner,
+	// 19.269), and a card without either field is an old view worth 1.
+	for _, c := range v.Players[p].InPlay {
+		if c.ZeroSouls != (c.ID == bonus) {
+			t.Errorf("%s zero_souls %v; want it only on the soul worth 0", c.Card, c.ZeroSouls)
+		}
+	}
+	if v.Players[p].Character.ZeroSouls {
+		t.Error("the character says zero_souls; it is no soul")
+	}
 }
 
 func TestViewNamesWhoPassedAndWhoMayRespond(t *testing.T) {
