@@ -3,6 +3,7 @@ package cards
 import (
 	"math/rand/v2"
 	"os"
+	"runtime"
 	"strconv"
 	"testing"
 
@@ -24,46 +25,78 @@ func TestSimulations(t *testing.T) {
 	if n, err := strconv.Atoi(os.Getenv("FOUR_SOULS_SIMS")); err == nil && n > 0 {
 		games = n
 	}
-	finished, steps := 0, 0
-	loads := newLoadCheck(nil)
+	// Krampus and Trick or Treat at every difficulty (14.22, 14.32):
+	// a quarter as many games each.
+	challenges := max(games/4, 3)
+	setups := make([]engine.Setup, 0, games+2*challenges)
 	for i := range games {
 		seed := uint64(i + 1)
 		players := 2 + i%3
-		s := engine.Setup{Seed: seed, Players: players, Sets: Sets(), BonusSouls: true, Rooms: seed%2 == 1, DeckRatios: seed%3 == 0}
-		g, n := simulate(t, s, loads)
-		steps += n
-		if g.Over {
+		setups = append(setups, engine.Setup{Seed: seed, Players: players, Sets: Sets(), BonusSouls: true, Rooms: seed%2 == 1, DeckRatios: seed%3 == 0})
+	}
+	for i := range challenges {
+		setups = append(setups, krampusSetup(uint64(i+1), krampusLevels[i%3]))
+	}
+	for i := range challenges {
+		setups = append(setups, trickSetup(uint64(i+1), krampusLevels[i%3]))
+	}
+	// The games are independent: lanes play every lanes-th one at once,
+	// each with its own load check; a game's moves come from its seed
+	// alone, so the results match a run one game after another.
+	lanes := min(runtime.GOMAXPROCS(0), len(setups))
+	results := make([]simResult, len(setups))
+	loads := make([]*loadCheck, lanes)
+	t.Run("lanes", func(t *testing.T) {
+		for lane := range lanes {
+			loads[lane] = newLoadCheck(nil)
+			t.Run(strconv.Itoa(lane), func(t *testing.T) {
+				t.Parallel()
+				for i := lane; i < len(setups); i += lanes {
+					g, n := simulate(t, setups[i], loads[lane])
+					results[i] = simResult{over: g.Over, lost: g.Over && g.Challenge != nil && g.Challenge.Lost, steps: n}
+				}
+			})
+		}
+	})
+	finished, steps := 0, 0
+	for _, r := range results[:games] {
+		steps += r.steps
+		if r.over {
 			finished++
 		}
 	}
 	t.Logf("%d games, %d finished with a winner, %d steps", games, finished, steps)
-	// Krampus at every difficulty (14.22): a quarter as many games.
-	won, lost := 0, 0
-	for i := range max(games/4, 3) {
-		g, n := simulate(t, krampusSetup(uint64(i+1), krampusLevels[i%3]), loads)
-		steps += n
-		switch {
-		case g.Over && g.Challenge.Lost:
-			lost++
-		case g.Over:
-			won++
-		}
-	}
+	won, lost := challengeScore(results[games : games+challenges])
 	t.Logf("Krampus: %d won, %d lost", won, lost)
-	// Trick or Treat at every difficulty (14.32): as many as Krampus.
-	won, lost = 0, 0
-	for i := range max(games/4, 3) {
-		g, n := simulate(t, trickSetup(uint64(i+1), krampusLevels[i%3]), loads)
-		steps += n
+	won, lost = challengeScore(results[games+challenges:])
+	t.Logf("Trick or Treat: %d won, %d lost", won, lost)
+	saves, cards := 0, map[engine.CardRef]bool{}
+	for _, l := range loads {
+		saves += l.saves
+		for c := range l.cards {
+			cards[c] = true
+		}
+	}
+	t.Logf("saved and loaded at %d nested asks of %d cards (19.177)", saves, len(cards))
+}
+
+// simResult is how one simulated game ended.
+type simResult struct {
+	over, lost bool
+	steps      int
+}
+
+// challengeScore counts the challenge games won and lost.
+func challengeScore(results []simResult) (won, lost int) {
+	for _, r := range results {
 		switch {
-		case g.Over && g.Challenge.Lost:
+		case r.lost:
 			lost++
-		case g.Over:
+		case r.over:
 			won++
 		}
 	}
-	t.Logf("Trick or Treat: %d won, %d lost", won, lost)
-	t.Logf("saved and loaded at %d nested asks of %d cards (19.177)", loads.saves, len(loads.cards))
+	return won, lost
 }
 
 // krampusLevels are the Krampus difficulties (R-KRAMPUS-02).
