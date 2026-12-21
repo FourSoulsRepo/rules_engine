@@ -812,8 +812,10 @@ func (g *Game) Run() []Event {
 	return g.takeEvents()
 }
 
-// ForceRolls makes the next dice rolls come out as given. Only for
-// tests and the sandbox; a real game never calls it.
+// ForceRolls makes the next dice rolls come out as given, the
+// first-player roll's too. Only for tests, the sandbox and tutorials
+// (Setup.Rolls, ADR 043); a regular game never calls it. A save, a
+// load and Clone leave the forced rolls out.
 func (g *Game) ForceRolls(rolls ...int) {
 	g.forcedRolls = append(g.forcedRolls, rolls...)
 }

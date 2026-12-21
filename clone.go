@@ -12,7 +12,9 @@ import (
 // no slice, map or pointer with the game, so a change to one never shows
 // in the other. Only the card definitions are shared: they never change.
 // Like a save and a load, it leaves out the events of the last step and
-// the test dice and picks (forcedRolls, forcedPicks).
+// the forced dice and picks (forcedRolls, forcedPicks): a copy is a
+// bot's world or a preview, and a bot never knows a tutorial's dice
+// (Setup.Rolls, ADR 043); the real game keeps them.
 //
 // A new field of Game, or of a type inside it, needs a line here and in
 // CloneRules (enginetest/clone.go); TestCloneCoversEveryField fails until both

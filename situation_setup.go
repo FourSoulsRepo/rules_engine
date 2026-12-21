@@ -92,6 +92,14 @@ func putCounters(o *Object, c SituationCounter) error {
 
 // setUpDecks puts the setup's cards on top of their decks, top first.
 func (g *Game) setUpDecks(decks map[string][]CardRef) error {
+	return g.topDecks(decks, false)
+}
+
+// topDecks puts cards on top of their decks, by deck name, top first:
+// a situation's decks and Setup.Tops. With move, a copy the deck holds
+// below the cards put already moves up, so a game keeps its card
+// counts; else, and when the deck holds none, a new copy goes there.
+func (g *Game) topDecks(decks map[string][]CardRef, move bool) error {
 	for name := range decks {
 		if !slices.Contains(deckNames[:], name) {
 			return fmt.Errorf("situation: decks: %q is no deck, options %v", name, deckNames)
@@ -109,7 +117,18 @@ func (g *Game) setUpDecks(decks map[string][]CardRef) error {
 			}
 		}
 		for i := len(refs) - 1; i >= 0; i-- {
-			g.PutOnDeck(d, refs[i])
+			placed := len(refs) - 1 - i // on top already
+			deck := g.Decks[d]
+			j := -1
+			if move {
+				j = slices.IndexFunc(deck[:len(deck)-placed], func(id ObjectID) bool { return g.Object(id).Card == refs[i] })
+			}
+			if j < 0 {
+				g.PutOnDeck(d, refs[i])
+				continue
+			}
+			id := deck[j]
+			g.Decks[d] = append(slices.Delete(deck, j, j+1), id)
 		}
 	}
 	return nil
