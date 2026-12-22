@@ -15,7 +15,7 @@ func TestGimpySaveAtDiscard(t *testing.T) {
 	})
 	tb.G.DealDamageTo(engine.Target{Player: 0, IsPlayer: true}, 1, 1, 0)
 	tb.UntilChoose()
-	tb.Choose("card.gimpy.loot")
+	tb.Choose("card.gimpy.loot_n 1")
 	if !tb.G.NestedAsk() {
 		t.Fatal("no nested question after Loot 1")
 	}

@@ -7,7 +7,9 @@ import (
 
 // The card's own lines; their words are in en.json (ADR 021).
 var (
-	sleightOfHandLookAtThe = engine.NewKey("card.sleight_of_hand.look_at_the_top_5")
+	sleightOfHandLookAtThe = engine.NewKey("card.sleight_of_hand.look_at_the_top_n")
+	// The line before 32.11, with no {n}: match records still show it.
+	_ = engine.NewKey("card.sleight_of_hand.look_at_the_top_5")
 )
 
 // Sleight of Hand (Eternal Treasure Card)
@@ -35,8 +37,12 @@ const sleightCards = 5
 
 // orderQuestions: which deck, then the order of its top cards.
 func orderQuestions() []engine.Question {
+	deck := engine.DeckQuestion(sleightOfHandLookAtThe)
+	deck.Args = func(c *engine.Ctx, _ []int) []engine.Arg {
+		return []engine.Arg{engine.N("n", c.Num(engine.NumText, sleightCards))} // as it reads now (32.11)
+	}
 	return []engine.Question{
-		engine.DeckQuestion(sleightOfHandLookAtThe),
+		deck,
 		{
 			Text: cardkit.AskPutBack,
 			Order: func(c *engine.Ctx, a []int) []engine.ObjectID {

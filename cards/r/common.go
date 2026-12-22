@@ -117,12 +117,14 @@ func youThenOthers(c *engine.Ctx) []engine.PlayerID {
 
 // eachOtherMay asks each other player, in turn order, a yes-or-no
 // question; do gets the players who said yes ("each other player may
-// choose to loot 1").
-func eachOtherMay(question engine.Key, do func(c *engine.Ctx, yes []engine.PlayerID)) engine.Effect {
+// choose to loot 1"). The question's {n} is the printed number n as it
+// reads now (32.11).
+func eachOtherMay(question engine.Key, n engine.Number, do func(c *engine.Ctx, yes []engine.PlayerID)) engine.Effect {
 	qs := make([]engine.Question, 3) // at most 3 other players
 	for i := range qs {
 		qs[i] = engine.Question{
 			Text:   question,
+			Args:   func(c *engine.Ctx, _ []int) []engine.Arg { return []engine.Arg{engine.N("n", c.Num(n.Kind, n.Value))} },
 			Player: func(c *engine.Ctx, _ []int) engine.PlayerID { return othersInOrder(c)[i] },
 			Options: func(c *engine.Ctx, _ []int) []engine.Msg {
 				if i >= len(othersInOrder(c)) {

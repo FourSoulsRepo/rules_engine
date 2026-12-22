@@ -9,7 +9,7 @@
   },
   "steps": [
     {"player": 0, "kind": "play", "card": "v_the_hierophant", "choices": ["player 1 (isaac)"]},
-    {"player": 0, "kind": "reveal", "card": "devil_deal", "choices": ["card.devil_deal.search"]}
+    {"player": 0, "kind": "reveal", "card": "devil_deal", "choices": ["card.devil_deal.search_n 2"]}
   ],
   "expect": {"allowed": true, "after": [{"player": 0, "damage": 0, "items": []}]}
 }

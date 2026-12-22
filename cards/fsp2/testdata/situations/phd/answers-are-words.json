@@ -10,7 +10,7 @@
   },
   "steps": [
     {"player": 0, "kind": "activate", "card": "mystery_sack",
-     "expect": {"allowed": true, "prompt": {"player": 0, "options": ["ask.plus_one", "ask.minus_one", "ask.no"]}}},
+     "expect": {"allowed": true, "prompt": {"player": 0, "options": ["card.phd.plus_n 1", "card.phd.minus_n 1", "ask.no"]}}},
     {"kind": "choose", "choices": ["ask.no"]}
   ],
   "expect": {"allowed": true, "resolved_rolls": [2], "after": [{"player": 0, "hand_cards": ["a_penny"], "cents": 0}]}

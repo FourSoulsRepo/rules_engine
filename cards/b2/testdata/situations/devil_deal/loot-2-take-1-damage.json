@@ -7,7 +7,7 @@
     "active": 0,
     "monsters": ["fly"]
   },
-  "action": {"player": 0, "kind": "reveal", "card": "devil_deal", "choices": ["card.devil_deal.loot"]},
+  "action": {"player": 0, "kind": "reveal", "card": "devil_deal", "choices": ["card.devil_deal.loot_n 2 1"]},
   "expect": {"allowed": true,
     "discards": {"monster": ["devil_deal"]},
     "after": [{"player": 0, "hand": 2, "damage": 1, "items": []}]}

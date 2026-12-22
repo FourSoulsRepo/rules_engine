@@ -7,9 +7,13 @@ import (
 
 // The card's own lines; their words are in en.json (ADR 021).
 var (
-	gimpyATK   = engine.NewKey("card.gimpy.atk")
-	gimpyLoot  = engine.NewKey("card.gimpy.loot")
-	gimpyCents = engine.NewKey("card.gimpy.cents")
+	gimpyATK   = engine.NewKey("card.gimpy.atk_n")
+	gimpyLoot  = engine.NewKey("card.gimpy.loot_n")
+	gimpyCents = engine.NewKey("card.gimpy.cents_n")
+	// The lines before 32.11, with no {n}: match records still show them.
+	_ = engine.NewKey("card.gimpy.atk")
+	_ = engine.NewKey("card.gimpy.loot")
+	_ = engine.NewKey("card.gimpy.cents")
 )
 
 // gimpyATKNumber is the 2 of "Gain +2 ATK" (ADR 046).
@@ -40,8 +44,13 @@ var gimpy = engine.CardDef{
 			case 2:
 				c.G.Boosts = append(c.G.Boosts, engine.Boost{Source: c.Source, Stat: engine.StatPlayerATK, Player: c.Controller, Amount: c.G.NumberNow(c.Source, gimpyATKNumber)})
 			}
-		}, engine.Question{Text: cardkit.AskChooseOne, Options: func(*engine.Ctx, []int) []engine.Msg {
-			return engine.Options(gimpyCents, gimpyLoot, gimpyATK)
+		}, engine.Question{Text: cardkit.AskChooseOne, Options: func(c *engine.Ctx, _ []int) []engine.Msg {
+			// The numbers as they read now (32.11).
+			return []engine.Msg{
+				gimpyCents.Msg(engine.N("n", c.Num(engine.NumCents, 2))),
+				gimpyLoot.Msg(engine.N("n", c.Num(engine.NumLoot, 1))),
+				gimpyATK.Msg(engine.N("n", c.G.NumberNow(c.Source, gimpyATKNumber))),
+			}
 		}})},
 	}},
 }

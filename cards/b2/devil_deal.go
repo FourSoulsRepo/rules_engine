@@ -7,9 +7,12 @@ import (
 
 // The card's own lines; their words are in en.json (ADR 021).
 var (
-	devilDealSearch  = engine.NewKey("card.devil_deal.search")
-	devilDealLoot    = engine.NewKey("card.devil_deal.loot")
+	devilDealSearch  = engine.NewKey("card.devil_deal.search_n")
+	devilDealLoot    = engine.NewKey("card.devil_deal.loot_n")
 	devilDealDiscard = engine.NewKey("card.devil_deal.discard")
+	// The lines before 32.11, with no numbers: match records still show them.
+	_ = engine.NewKey("card.devil_deal.search")
+	_ = engine.NewKey("card.devil_deal.loot")
 )
 
 // Devil Deal (Good Event Card)
@@ -34,8 +37,13 @@ var devilDeal = engine.CardDef{
 					// search waits till the damage is taken (S-DCR #164, Q-65).
 					c.Do(engine.DealDamage(2, engine.You), engine.Linger(0))
 				}
-			}, engine.Question{Text: cardkit.AskChooseOne, Options: func(*engine.Ctx, []int) []engine.Msg {
-				return engine.Options(devilDealDiscard, devilDealLoot, devilDealSearch)
+			}, engine.Question{Text: cardkit.AskChooseOne, Options: func(c *engine.Ctx, _ []int) []engine.Msg {
+				// The numbers as they read now (32.11).
+				return []engine.Msg{
+					devilDealDiscard.Msg(),
+					devilDealLoot.Msg(engine.N("loot", c.Num(engine.NumLoot, 2)), engine.N("damage", c.Num(engine.NumDamage, 1))),
+					devilDealSearch.Msg(engine.N("n", c.Num(engine.NumDamage, 2))),
+				}
 			}})},
 		},
 	},

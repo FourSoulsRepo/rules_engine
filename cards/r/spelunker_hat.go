@@ -7,7 +7,9 @@ import (
 
 // The card's own lines; their words are in en.json (ADR 021).
 var (
-	spelunkerHatLookAtThe = engine.NewKey("card.spelunker_hat.look_at_the_top_3")
+	spelunkerHatLookAtThe = engine.NewKey("card.spelunker_hat.look_at_the_top_n")
+	// The line before 32.11, with no {n}: match records still show it.
+	_ = engine.NewKey("card.spelunker_hat.look_at_the_top_3")
 )
 
 // Spelunker Hat (Passive Treasure Card)
@@ -25,7 +27,7 @@ var spelunkerHat = engine.CardDef{
 			if deckChosen(c, a[0]) && a[1] == 0 {
 				c.G.SetDeckTop(c.Deck(a[0]), c.Order)
 			}
-		}, mayDeckQuestion(spelunkerHatLookAtThe), engine.Question{
+		}, spelunkerDeckQuestion(), engine.Question{
 			Text: cardkit.AskPutBack,
 			Order: func(c *engine.Ctx, a []int) []engine.ObjectID {
 				if !deckChosen(c, a[0]) {
@@ -35,4 +37,13 @@ var spelunkerHat = engine.CardDef{
 			},
 		}), engine.Number{Kind: engine.NumText, Value: 3})},
 	}},
+}
+
+// spelunkerDeckQuestion names the cards as they read now (32.11).
+func spelunkerDeckQuestion() engine.Question {
+	q := mayDeckQuestion(spelunkerHatLookAtThe)
+	q.Args = func(c *engine.Ctx, _ []int) []engine.Arg {
+		return []engine.Arg{engine.N("n", c.Num(engine.NumText, 3))}
+	}
+	return q
 }

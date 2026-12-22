@@ -7,7 +7,7 @@
     "active": 0,
     "stack": [{"kind": "play", "card": "bomb", "owner": 1, "choices": ["player 1 (whore_of_babylon)"]}]
   },
-  "action": {"player": 1, "kind": "pass", "choices": ["card.gimpy.cents"]},
+  "action": {"player": 1, "kind": "pass", "choices": ["card.gimpy.cents_n 2"]},
   "expect": {
     "allowed": true,
     "after": [{"player": 0, "damage": 1, "cents": 2, "atk": 1, "hand": 0}]

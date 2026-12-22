@@ -155,7 +155,7 @@ func TestMarkedGimpyGains3ATK(t *testing.T) {
 	mark(t, tb.G, tb.Find(0, "gimpy"), gimpyATKNumber, 1)
 	tb.G.DealDamageTo(engine.Target{Player: 0, IsPlayer: true}, 1, 1, 0)
 	tb.UntilChoose()
-	tb.Settle("card.gimpy.atk")
+	tb.Settle("card.gimpy.atk_n 3") // the option reads the marked 3 (32.11)
 	if got := tb.G.PlayerATK(0); got != 4 {
 		t.Errorf("Isaac's ATK is %d, want 4 (1 + 3)", got)
 	}

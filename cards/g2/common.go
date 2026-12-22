@@ -19,7 +19,6 @@ var (
 	discardOne          = cardkit.DiscardOne
 	killAMonster        = cardkit.KillAMonster
 	monstersInPlay      = cardkit.MonstersInPlay
-	may                 = cardkit.May
 	whenThisDealsDamage = cardkit.WhenThisDealsDamage
 	whenThisTakesDamage = cardkit.WhenThisTakesDamage
 	attackRollOnThis    = cardkit.AttackRollOnThis

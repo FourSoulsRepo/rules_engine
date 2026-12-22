@@ -7,6 +7,6 @@
     "active": 0,
     "monsters": ["fly"]
   },
-  "action": {"player": 0, "kind": "reveal", "card": "devil_deal", "choices": ["card.devil_deal.search", "guppys_paw"]},
+  "action": {"player": 0, "kind": "reveal", "card": "devil_deal", "choices": ["card.devil_deal.search_n 2", "guppys_paw"]},
   "expect": {"allowed": true, "events": [{"kind": "damaged", "player": 0}], "after": [{"player": 0, "damage": 2, "items": ["breakfast", "guppys_paw"]}]}
 }
