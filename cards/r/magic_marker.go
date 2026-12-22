@@ -26,15 +26,15 @@ var magicMarker = engine.CardDef{
 			if a[0] < 0 || a[0] >= len(ids) {
 				return
 			}
-			ns := c.G.NumbersOf(ids[a[0]])
-			if a[1] < 0 || a[1] >= len(ns) || a[2] < 0 {
+			ns := c.G.MarkableNumbers(ids[a[0]])
+			if a[1] < 0 || a[1] >= len(ns) {
 				return
 			}
-			delta := 1
-			if a[2] == 1 {
-				delta = -1
+			ds := c.G.MarkDeltas(ids[a[0]], ns[a[1]])
+			if a[2] < 0 || a[2] >= len(ds) {
+				return
 			}
-			c.G.MarkNumber(ids[a[0]], ns[a[1]], delta)
+			c.G.MarkNumber(ids[a[0]], ns[a[1]], ds[a[2]])
 		}, engine.Question{Text: magicMarkerChangeANumber, Options: func(c *engine.Ctx, _ []int) []engine.Msg {
 			return labelsOf(c.G, markable(c))
 		}}, engine.Question{Text: cardkit.AskWhichNumber, Options: func(c *engine.Ctx, a []int) []engine.Msg {
@@ -43,21 +43,34 @@ var magicMarker = engine.CardDef{
 				return nil
 			}
 			var out []engine.Msg
-			for _, n := range c.G.NumbersOf(ids[a[0]]) {
+			for _, n := range c.G.MarkableNumbers(ids[a[0]]) {
 				out = append(out, n.Label())
 			}
 			return out
-		}}, engine.Question{Text: magicMarkerChangeItBy, Options: func(_ *engine.Ctx, a []int) []engine.Msg {
-			if a[1] < 0 {
+		}}, engine.Question{Text: magicMarkerChangeItBy, Options: func(c *engine.Ctx, a []int) []engine.Msg {
+			ids := markable(c)
+			if a[0] < 0 || a[0] >= len(ids) || a[1] < 0 {
 				return nil
 			}
-			return engine.Options(cardkit.AskPlusOne, cardkit.AskMinusOne)
+			ns := c.G.MarkableNumbers(ids[a[0]])
+			if a[1] >= len(ns) {
+				return nil
+			}
+			var out []engine.Msg
+			for _, d := range c.G.MarkDeltas(ids[a[0]], ns[a[1]]) {
+				if d > 0 {
+					out = append(out, cardkit.AskPlusOne.Msg())
+				} else {
+					out = append(out, cardkit.AskMinusOne.Msg())
+				}
+			}
+			return out
 		}})},
 	}},
 }
 
 // markable lists the cards in play and loot cards being played that have
-// numbers Magic Marker can change (R-ABIL-39).
+// numbers Magic Marker can change (R-ABIL-39, MarkableNumbers).
 func markable(c *engine.Ctx) []engine.ObjectID {
 	var all []engine.ObjectID
 	for _, pl := range c.G.Players {
@@ -78,7 +91,7 @@ func markable(c *engine.Ctx) []engine.ObjectID {
 	}
 	var out []engine.ObjectID
 	for _, id := range all {
-		if len(c.G.NumbersOf(id)) > 0 {
+		if len(c.G.MarkableNumbers(id)) > 0 {
 			out = append(out, id)
 		}
 	}

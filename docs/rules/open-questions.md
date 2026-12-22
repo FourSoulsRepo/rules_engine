@@ -1175,7 +1175,7 @@ On 2026-12-22 the owner said of Q-80 to Q-99: "I don't know; research from what 
 2. Sources:
    1. Card: "Change a number … by 1 … can't go below 1 or above 6."
    2. R-ABIL-39 (engine limit, Q-14).
-3. The engine now: a 10 becomes 6 (19.285); a repeated number changes everywhere.
+3. The engine now: a 10 is no option, 7 may go to 6 (19.285); a repeated number changes everywhere.
 4. TS-Four-Souls: a number whose result leaves 1–6 is not offered; 7 may go to 6.
    1. Only the chosen place changes.
 5. Options:

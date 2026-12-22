@@ -102,10 +102,40 @@ func (g *Game) NumbersOf(id ObjectID) []Number {
 	return out
 }
 
+// MarkDeltas lists the changes Magic Marker may make to the number n of
+// an object, +1 then -1: by 1 from its value now, to a result from 1 to
+// 6 ("by 1 … The number can't go below 1 or above 6": card text). A 10
+// has none (19.285); whether it may become 9 is Q-83.
+func (g *Game) MarkDeltas(id ObjectID, n Number) []int {
+	now := g.number(id, n.Kind, n.Value)
+	var out []int
+	for _, d := range [...]int{1, -1} {
+		if to := now + d; to >= 1 && to <= 6 {
+			out = append(out, d)
+		}
+	}
+	return out
+}
+
+// MarkableNumbers lists the numbers of NumbersOf that Magic Marker may
+// change (MarkDeltas).
+func (g *Game) MarkableNumbers(id ObjectID) []Number {
+	var out []Number
+	for _, n := range g.NumbersOf(id) {
+		if len(g.MarkDeltas(id, n)) > 0 {
+			out = append(out, n)
+		}
+	}
+	return out
+}
+
 // MarkNumber changes a number of an object's effect text by delta till
-// end of turn; it stays between 1 and 6.
+// end of turn. A change MarkDeltas does not list changes nothing.
 func (g *Game) MarkNumber(id ObjectID, n Number, delta int) {
-	to := min(max(g.number(id, n.Kind, n.Value)+delta, 1), 6)
+	if !slices.Contains(g.MarkDeltas(id, n), delta) {
+		return
+	}
+	to := g.number(id, n.Kind, n.Value) + delta
 	for i, m := range g.Markers {
 		if m.Object == id && m.Kind == n.Kind && m.From == n.Value {
 			g.Markers[i].To = to

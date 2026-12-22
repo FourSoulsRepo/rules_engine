@@ -1,0 +1,16 @@
+{
+  "title": "Isaac plays Magic Marker on Shell Game's \"6: Gain +1 treasure\": is -1 the only change, as 7 is above 6?",
+  "source": ["card magic_marker", "card shell_game", "R-ABIL-39"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "hand": ["magic_marker"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rooms": ["shell_game"]
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["shell_game", "ask.number.roll 6"],
+     "expect": {"allowed": true, "prompt": {"player": 0, "options": ["ask.minus_one"]}}}
+  ],
+  "expect": {"allowed": true}
+}
