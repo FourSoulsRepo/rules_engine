@@ -1,8 +1,6 @@
 package fsp2
 
 import (
-	"slices"
-
 	engine "github.com/FourSoulsRepo/rules_engine"
 	"github.com/FourSoulsRepo/rules_engine/cards/cardkit"
 )
@@ -533,22 +531,11 @@ func mostSouls(g *engine.Game) []engine.PlayerID {
 // question per boss, in that order; the bosses are placed bottom first,
 // so the first one ends on top.
 var revealTwoBosses = engine.EffectFunc(func(c *engine.Ctx) {
-	var bosses []engine.ObjectID
-	for len(bosses) < 2 {
-		top := c.G.DeckTop(engine.MonsterDeck, 1)
-		if len(top) == 0 || slices.Contains(bosses, top[0]) {
-			break // the deck ran out of other cards
-		}
-		for _, pl := range c.G.Players {
-			c.G.LookAt(pl.ID, top...)
-		}
-		if d := c.G.Def(top[0]); d.Kind == engine.MonsterCard && d.Soul > 0 {
-			bosses = append(bosses, top[0])
-			c.G.DeckToBottom(engine.MonsterDeck, top[0]) // set aside until placed
-			continue
-		}
-		c.G.MillTop(engine.MonsterDeck)
-	}
+	// An empty deck refills on the way (R-ZONE-05, 19.290).
+	bosses := c.G.RevealTill(engine.MonsterDeck, 2, func(id engine.ObjectID) bool {
+		d := c.G.Def(id)
+		return d.Kind == engine.MonsterCard && d.Soul > 0
+	})
 	// ordered is the bosses top first: the order answer, or as revealed
 	// while there is none (one boss, or none).
 	ordered := func(c *engine.Ctx) []engine.ObjectID {

@@ -39,3 +39,47 @@ func TestBossRushOrderPromptIsNoDeckLook(t *testing.T) {
 		t.Errorf("order prompt looks at deck %v; the bosses are no deck top", w.Look.Deck)
 	}
 }
+
+// TestBossRushRefillsTheDeck: Dip and Monstro left in the monster deck,
+// every other monster card in the discard. Card text: "Reveal cards …
+// till you reveal 2 boss cards"; once Monstro is set aside the deck is
+// empty and refills at once (R-ZONE-05), so a second boss comes from
+// the old discard (19.290).
+func TestBossRushRefillsTheDeck(t *testing.T) {
+	tb := fight(t, "fatty", "fly")
+	g := tb.G
+	for len(g.Decks[engine.MonsterDeck]) > 0 {
+		g.MillTop(engine.MonsterDeck)
+	}
+	g.PutOnDeck(engine.MonsterDeck, "monstro", "dip", "boss_rush") // boss_rush on top
+	if _, err := g.Apply(engine.Intent{Player: 0, Kind: engine.IntentAttack}); err != nil {
+		t.Fatal(err)
+	}
+	// Settle stops at the order prompt with an error: no answer is left.
+	if _, err := g.Settle("ask.deck.monster", g.Plain(engine.SlotOption(1, "fatty"))); err == nil {
+		t.Fatal("no order prompt stopped the settle")
+	}
+	w := g.Prompt()
+	if w.Kind != engine.PromptOrder || w.Count != 2 || g.Choice == nil {
+		t.Fatalf("prompt %+v, want Isaac's order of 2 bosses", w)
+	}
+	bosses := g.Choice.Objects
+	if _, err := g.Apply(engine.Intent{Player: 0, Kind: engine.IntentOrder, Objects: bosses}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := g.Settle("ask.slot 1", "ask.slot 2"); err != nil {
+		t.Fatal(err)
+	}
+	monstro := false
+	for i := range 2 {
+		top, _ := g.Monsters[i].TopOf()
+		d := g.Def(top)
+		if d.Soul == 0 {
+			t.Errorf("monster slot %d holds %s, want a boss", i+1, d.Ref)
+		}
+		monstro = monstro || d.Ref == "monstro"
+	}
+	if !monstro {
+		t.Error("Monstro, the deck's own boss, is in no slot")
+	}
+}

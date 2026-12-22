@@ -271,6 +271,45 @@ func (g *Game) RevealUntilMonster(p PlayerID) CardRef {
 	return found
 }
 
+// RevealTill reveals cards from the top of deck d to everyone till want
+// of them match: "Reveal cards from the top of the monster deck till you
+// reveal 2 boss cards" (Boss Rush!). Each match is set aside at the
+// bottom of the deck, under every card still to reveal, till the caller
+// places it; the rest go to the discard. Set aside, a match is off the
+// deck: when only matches are left, the deck is empty and refills at
+// once from its shuffled discard, on top of them (R-ZONE-05, 19.290).
+// After one refill the reveal stops when the deck runs out again, as
+// every card was then revealed (Q-81, main session default). It returns
+// the matches in the order revealed.
+func (g *Game) RevealTill(d DeckKind, want int, match func(ObjectID) bool) []ObjectID {
+	var found []ObjectID
+	refilled := false
+	for len(found) < want {
+		if len(g.Decks[d]) == len(found) { // only set-aside cards are left
+			if refilled || len(g.Discards[d]) == 0 {
+				break
+			}
+			aside := g.Decks[d]
+			g.Decks[d] = nil
+			g.refillDeck(d)
+			g.Decks[d] = append(aside, g.Decks[d]...)
+			refilled = true
+			continue
+		}
+		top := g.Decks[d][len(g.Decks[d])-1]
+		for _, pl := range g.Players {
+			g.LookAt(pl.ID, top)
+		}
+		if match(top) {
+			found = append(found, top)
+			g.DeckToBottom(d, top)
+			continue
+		}
+		g.MillTop(d)
+	}
+	return found
+}
+
 // EvAbilitiesGained means monster Object gained the abilities of the
 // card named by Text (a card ref) till end of turn, for Player
 // (GainRevealedMonster).

@@ -1137,7 +1137,8 @@ On 2026-12-22 the owner said of Q-80 to Q-99: "I don't know; research from what 
    1. Card: "Reveal cards … till you reveal 2 boss cards."
    2. R-ZONE-05: an empty deck refills at once (19.290).
    3. Q-47 (House): Ghostly Trickery refills as usual.
-3. The engine now: it stops at the deck's end (19.290).
+3. The engine now: option (a), main session default (19.290).
+   1. The deck refills once; it stops when the deck runs out again.
 4. TS-Four-Souls: it stops after deck and discard together are revealed.
 5. Options: (a) stop once every card was revealed once; (b) stop at the first refill.
 6. Status: **Owner** (2026-12-22, step 31.7).
