@@ -1235,16 +1235,10 @@ func (g *Game) redirector() (PlayerID, bool) {
 	return NoPlayer, false
 }
 
-// askRedirect lets q choose the monster the attack goes to; the declared
-// one is the first option. Only attacks on a monster, never the deck
-// (S-YUG).
-func (g *Game) askRedirect(q PlayerID, declared ObjectID) {
-	options := []ObjectID{declared}
-	for _, id := range g.MonstersInPlay() {
-		if id != declared && g.CanBeAttacked(id) {
-			options = append(options, id)
-		}
-	}
+// askRedirect lets q choose the monster the attack goes to among
+// options (redirectOptions); the declared one is the first option.
+// Only attacks on a monster, never the deck (S-YUG).
+func (g *Game) askRedirect(q PlayerID, options []ObjectID) {
 	g.ask(Choice{Purpose: ChooseRedirect, Player: q, Rule: "R-ATK-03", Objects: options, Question: promptRedirect.Msg()}, g.Labels(options))
 }
 

@@ -1,0 +1,17 @@
+{
+  "title": "Isaac must attack Krampus this turn and declares the attack on it; Cain has Mom's Eye Shadow: can Cain not move the attack to the Fly?",
+  "source": ["card moms_eye_shadow", "card krampus", "S-DCR #110", "R-ATK-03"],
+  "sets": ["b2", "fsp2"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain", "items": ["moms_eye_shadow"]}, {"character": "maggy"}],
+    "active": 0,
+    "monsters": ["krampus", "fly"],
+    "decks": {"monster": ["dip"]},
+    "must_attack": "krampus",
+    "rolls": [6, 6, 6, 6]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["krampus"]}
+  ],
+  "expect": {"allowed": true, "resolved_rolls": [6, 6, 6, 6], "monsters": [{"card": "krampus", "dead": true}, {"card": "fly", "dead": false}]}
+}

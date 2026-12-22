@@ -1695,7 +1695,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 107 | 2023-09 | Gello | It must answer before the damage resolves | Holds (S-DIS row 16); tests gello/cancels-isaacs-attack-heals-the-pooter-kills-the-fly, `TestRulingGelloNotOnAMonsterAtZeroHP` (`cards/r/interactions_test.go`) |
 | 108 | 2023-09 | Pandora's Box, Modeling Clay | A box that became a soul keeps its abilities | Holds (R-CARD-38); tests pandoras_box/a-soul-box-keeps-its-ability, modeling_clay/a-destroyed-copy-is-clay-again |
 | 109 | 2023-09 | Stony | A covered monster doesn't see the death of the one above | Holds (R-ZONE-11); card not in the game |
-| 110 | 2023-09 | Mom's Eye Shadow, Monster Manual | Eye Shadow can't pick a monster the attacker can't attack | **Fixed** (Q-76); tests krampus/monster-manual-comes-first, moms_eye_shadow/no-pick-against-monster-manual; R-ATK-03 updated |
+| 110 | 2023-09 | Mom's Eye Shadow, Monster Manual | Eye Shadow can't pick a monster the attacker can't attack | **Fixed** (Q-76); tests krampus/monster-manual-comes-first, moms_eye_shadow/no-pick-against-monster-manual, moms_eye_shadow/no-pick-against-an-owed-attack (19.287); R-ATK-03 updated |
 | 111 | 2023-09 | Lust For Blood! | The active player may choose themselves | **Fixed** (Q-73); test lust_for_blood/may-choose-yourself |
 | 112 | 2023-09 | Boss Rush!, Delirium, Dogma | Only monsters with a soul are bosses | Holds (Boss Rush! checks the soul); test interactions/boss-rush-delirium-dogma |
 | 113 | 2023-09 | Events | Covering removes an event's abilities; uncovered, they trigger again | Superseded by row 154 |

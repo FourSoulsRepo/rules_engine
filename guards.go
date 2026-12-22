@@ -114,12 +114,35 @@ func (g *Game) attackRandom(ids []ObjectID) {
 // attackChosen starts the attack on id, unless another player may
 // redirect it first (Mom's Eye Shadow).
 func (g *Game) attackChosen(id ObjectID) {
-	// Mom's Eye Shadow can't pick against Monster Manual (Q-76).
-	if q, ok := g.redirector(); ok && g.Object(id).Role == RoleMonster && g.manualTarget() == 0 {
-		g.askRedirect(q, id)
-		return
+	if q, ok := g.redirector(); ok && g.Object(id).Role == RoleMonster {
+		if options := g.redirectOptions(id); len(options) > 1 {
+			g.askRedirect(q, options)
+			return
+		}
 	}
 	g.startAttack(id)
+}
+
+// redirectOptions lists the monsters Mom's Eye Shadow may move the
+// attack on declared to, declared first. It can't pick a monster the
+// attacker can't attack (S-DCR #110): an owed attack stays among the
+// owed targets (R-ATK-03, 19.287), Monster Manual's attack stays put
+// (Q-76), and so does a random one (Q-31). A one-item list: no choice.
+func (g *Game) redirectOptions(declared ObjectID) []ObjectID {
+	options := []ObjectID{declared}
+	if g.manualTarget() != 0 || contains(g.randomAttackTargets(), declared) {
+		return options
+	}
+	pool := g.MonstersInPlay()
+	if owed := g.owedTargets(); contains(owed, declared) {
+		pool = owed
+	}
+	for _, id := range pool {
+		if id != declared && g.Object(id).Role == RoleMonster && g.CanBeAttacked(id) {
+			options = append(options, id)
+		}
+	}
+	return options
 }
 
 func btoi(b bool) int {
