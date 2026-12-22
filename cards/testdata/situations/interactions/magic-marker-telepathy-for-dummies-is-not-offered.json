@@ -1,0 +1,15 @@
+{
+  "title": "Isaac has Telepathy For Dummies (\"roll-\": no number) and Breakfast (+1 HP): does Magic Marker offer only Breakfast?",
+  "source": ["card magic_marker", "card telepathy_for_dummies", "card breakfast", "card isaac", "card cain", "card fly", "R-ABIL-39"],
+  "sets": ["b2", "fsp2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["telepathy_for_dummies", "breakfast"], "hand": ["magic_marker"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly"]
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "magic_marker", "expect": {"allowed": true, "prompt": {"player": 0, "options": ["breakfast"]}}},
+    {"kind": "choose", "choices": ["breakfast", "ask.number.stat.hp 1", "ask.plus_one"], "expect": {"allowed": true, "after": [{"player": 0, "hp": 4}]}}
+  ],
+  "expect": {"allowed": true}
+}

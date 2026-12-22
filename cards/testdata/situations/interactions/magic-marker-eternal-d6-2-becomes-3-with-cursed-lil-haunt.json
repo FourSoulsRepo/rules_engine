@@ -1,0 +1,24 @@
+{
+  "title": "Cursed Lil Haunt in a slot; Isaac uses Eternal D6's boost, then Magic Marker makes its \"a 2 or 3\" a \"3 or 3\": he rolls 2 and 3 on the Fly, Cain picks the 2: does it stay a 2 and kill the Fly (DC 2)?",
+  "source": ["card magic_marker", "card eternal_d6", "card cursed_lil_haunt", "card fly", "R-ABIL-39", "R-DICE-12", "R-ATK-12"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [
+      {"character": "isaac", "items": ["eternal_d6"], "counters": [{"card": "eternal_d6", "count": 2}], "hand": ["magic_marker"]},
+      {"character": "cain"},
+      {"character": "samson"}
+    ],
+    "active": 0,
+    "monsters": ["cursed_lil_haunt", "fly"],
+    "decks": {"monster": ["clotty"]},
+    "rolls": [2, 3]
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "eternal_d6", "ability": 1, "expect": {"allowed": true}},
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["eternal_d6", "ask.number.roll 2", "ask.plus_one"], "expect": {"allowed": true}},
+    {"player": 0, "kind": "attack", "choices": ["fly"], "expect": {"allowed": true, "prompt": {"player": 1, "options": ["2", "3"]}}},
+    {"kind": "choose", "choices": ["2"],
+     "expect": {"allowed": true, "resolved_rolls": [2], "monsters": [{"card": "fly", "dead": true}], "after": [{"player": 0, "damage": 0, "cents": 1}]}}
+  ],
+  "expect": {"allowed": true}
+}

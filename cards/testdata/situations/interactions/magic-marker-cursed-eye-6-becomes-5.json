@@ -1,0 +1,18 @@
+{
+  "title": "Isaac makes Cursed Eye's \"attack rolls of 6\" a 5 with Magic Marker; he hits Monstro (HP 4, DC 4) with a 5: does it take 1 + 3 damage and die?",
+  "source": ["card magic_marker", "card cursed_eye", "card monstro", "card isaac", "R-ABIL-39", "R-ATK-12"],
+  "sets": ["b2", "fsp2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["cursed_eye"], "hand": ["magic_marker"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["monstro", "fatty"],
+    "decks": {"monster": ["dip"]},
+    "rolls": [5]
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["cursed_eye", "ask.number.roll 6", "ask.minus_one"], "expect": {"allowed": true}},
+    {"player": 0, "kind": "attack", "choices": ["monstro"],
+     "expect": {"allowed": true, "resolved_rolls": [5], "monsters": [{"card": "monstro", "dead": true}], "after": [{"player": 0, "damage": 0}]}}
+  ],
+  "expect": {"allowed": true}
+}

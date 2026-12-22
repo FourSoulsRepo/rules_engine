@@ -1,0 +1,19 @@
+{
+  "title": "Isaac makes Contract From Below's \"Destroy 2 items\" a 1 with Magic Marker: does he destroy only Breakfast and steal Cain's Steamy Sale!?",
+  "source": ["card magic_marker", "card contract_from_below", "R-ABIL-39", "R-ABIL-07"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [
+      {"character": "isaac", "items": ["contract_from_below", "breakfast", "dinner", "boomerang"], "hand": ["magic_marker"]},
+      {"character": "cain", "items": ["steamy_sale"]}
+    ],
+    "active": 0
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["contract_from_below", "ask.number.text 2", "ask.minus_one"], "expect": {"allowed": true}},
+    {"player": 0, "kind": "activate", "card": "contract_from_below", "choices": ["breakfast", "steamy_sale"],
+     "expect": {"allowed": true, "discards": {"treasure": ["breakfast"]},
+       "after": [{"player": 0, "items": ["contract_from_below", "dinner", "boomerang", "steamy_sale"]}, {"player": 1, "items": []}]}}
+  ],
+  "expect": {"allowed": true}
+}

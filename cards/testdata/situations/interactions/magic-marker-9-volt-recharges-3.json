@@ -1,0 +1,18 @@
+{
+  "title": "Isaac makes 9 Volt's \"up to 2 items\" a 3 with Magic Marker and ends his turn with three spent items: do all three recharge?",
+  "source": ["card magic_marker", "card 9_volt", "R-ABIL-39", "R-TURN-10"],
+  "sets": ["b2", "g2", "r"],
+  "setup": {
+    "players": [
+      {"character": "isaac", "items": ["9_volt", "the_bible", "ouija_board", "lemon_mishap"], "deactivated": ["the_bible", "ouija_board", "lemon_mishap"], "hand": ["magic_marker"]},
+      {"character": "cain"}
+    ],
+    "active": 0
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["9_volt", "ask.number.text 2", "ask.plus_one"], "expect": {"allowed": true}},
+    {"player": 0, "kind": "end_turn", "choices": ["the_bible", "ouija_board", "lemon_mishap"],
+     "expect": {"allowed": true, "active": 1, "after": [{"player": 0, "deactivated": []}]}}
+  ],
+  "expect": {"allowed": true}
+}

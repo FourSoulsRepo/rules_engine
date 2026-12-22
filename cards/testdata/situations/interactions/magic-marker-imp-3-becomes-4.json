@@ -1,0 +1,18 @@
+{
+  "title": "Isaac (3 HP with Breakfast) makes Imp's \"attack roll of 3\" a 4 with Magic Marker; he rolls 4: does Imp (DC 5) gain +1 DC, so his 5 misses too and he takes 2 damage before three 6s kill it?",
+  "source": ["card magic_marker", "card imp", "card breakfast", "R-ABIL-39", "R-ATK-12", "R-ATK-13"],
+  "sets": ["b2", "g2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["breakfast"], "hand": ["magic_marker"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["imp", "fly"],
+    "decks": {"monster": ["dip"], "loot": ["a_penny", "a_dime", "two_cents", "three_cents"]},
+    "rolls": [4, 5, 6, 6, 6, 4]
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["imp", "ask.number.roll 3", "ask.plus_one"], "expect": {"allowed": true}},
+    {"player": 0, "kind": "attack", "choices": ["imp"],
+     "expect": {"allowed": true, "monsters": [{"card": "imp", "dead": true}], "after": [{"player": 0, "damage": 2, "hand": 4}]}}
+  ],
+  "expect": {"allowed": true}
+}

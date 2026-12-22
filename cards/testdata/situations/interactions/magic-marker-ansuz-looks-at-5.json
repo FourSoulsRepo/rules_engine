@@ -1,0 +1,17 @@
+{
+  "title": "Isaac's Ansuz waits on the stack; Magic Marker makes its \"top 4 cards\" a 5: does he put the top 5 monster cards back in his order, the Fly from 5th to 2nd?",
+  "source": ["card magic_marker", "card ansuz", "R-ABIL-39"],
+  "sets": ["b2", "fsp2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "hand": ["magic_marker"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["clotty", "pooter"],
+    "decks": {"monster": ["dip", "fatty", "trite", "leech", "fly"]},
+    "stack": [{"kind": "play", "card": "ansuz", "owner": 0}]
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["ansuz", "ask.number.text 4", "ask.plus_one", "ask.deck.monster", "dip", "fly", "leech", "trite", "fatty"],
+     "expect": {"allowed": true, "decks": {"monster": ["dip", "fly", "leech", "trite", "fatty"]}, "discards": {"loot": ["ansuz", "magic_marker"]}}}
+  ],
+  "expect": {"allowed": true}
+}

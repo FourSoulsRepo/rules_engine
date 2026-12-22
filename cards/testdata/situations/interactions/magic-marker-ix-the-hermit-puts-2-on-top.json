@@ -1,0 +1,16 @@
+{
+  "title": "Isaac's IX. The Hermit waits on the stack; Magic Marker makes its \"Put 1 on top\" a 2: does he keep Jawbone and Breakfast on top and put the other 3 on the bottom?",
+  "source": ["card magic_marker", "card ix_the_hermit", "R-ABIL-39"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "hand": ["magic_marker"]}, {"character": "cain"}],
+    "active": 0,
+    "decks": {"treasure": ["dinner", "breakfast", "boomerang", "jawbone", "steamy_sale"]},
+    "stack": [{"kind": "play", "card": "ix_the_hermit", "owner": 0}]
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["ix_the_hermit", "ask.number.text 1", "ask.plus_one", "jawbone", "breakfast"],
+     "expect": {"allowed": true, "deck_bottoms": {"treasure": ["dinner", "boomerang", "steamy_sale"]}, "discards": {"loot": ["ix_the_hermit", "magic_marker"]}}}
+  ],
+  "expect": {"allowed": true}
+}

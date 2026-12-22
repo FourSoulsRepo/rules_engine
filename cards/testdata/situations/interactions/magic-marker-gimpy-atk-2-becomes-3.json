@@ -1,0 +1,18 @@
+{
+  "title": "Isaac makes Gimpy's \"+2 ATK\" a 3 with Magic Marker; the Fly hits him on his 1 and he picks the ATK: is his ATK 4, so his 2 kills the Fly?",
+  "source": ["card magic_marker", "card gimpy", "card isaac", "card fly", "R-ABIL-39", "R-ATK-12", "R-ATK-13"],
+  "sets": ["b2", "fsp2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["gimpy"], "hand": ["magic_marker"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "clotty"],
+    "decks": {"monster": ["dip"]},
+    "rolls": [1, 2]
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["gimpy", "ask.number.stat.atk 2", "ask.plus_one"], "expect": {"allowed": true}},
+    {"player": 0, "kind": "attack", "choices": ["fly", "card.gimpy.atk_n 3"],
+     "expect": {"allowed": true, "resolved_rolls": [1, 2], "monsters": [{"card": "fly", "dead": true}], "after": [{"player": 0, "damage": 1, "atk": 4, "cents": 1}]}}
+  ],
+  "expect": {"allowed": true}
+}

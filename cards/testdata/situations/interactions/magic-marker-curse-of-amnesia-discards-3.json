@@ -1,0 +1,15 @@
+{
+  "title": "Isaac has Curse of Amnesia and makes its \"discard 2 loot cards\" a 3 with Magic Marker: at the end of his turn, does he discard 3 of his 4 cards?",
+  "source": ["card magic_marker", "card curse_of_amnesia", "R-ABIL-39", "R-TURN-10"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["curse_of_amnesia"], "hand": ["magic_marker", "bomb", "a_dime", "a_penny", "a_nickel"]}, {"character": "cain"}],
+    "active": 0
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["curse_of_amnesia", "ask.number.text 2", "ask.plus_one"], "expect": {"allowed": true}},
+    {"player": 0, "kind": "end_turn", "choices": ["bomb", "a_dime", "a_penny"],
+     "expect": {"allowed": true, "active": 1, "after": [{"player": 0, "hand_cards": ["a_nickel"]}]}}
+  ],
+  "expect": {"allowed": true}
+}
