@@ -18,7 +18,8 @@ var knight = engine.CardDef{
 		Text:    "The attacking player also deals combat damage to this on attack rolls of 1.",
 		Trigger: attackRollOnThis(1),
 		Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
-			c.G.DealDamageTo(engine.Target{Object: c.Source}, c.G.PlayerATK(c.G.Turn.Active), c.G.Turn.Active, c.G.Players[c.G.Turn.Active].Character)
+			// "deals combat damage": combat-damage triggers see it (19.289).
+			c.G.DealCombatDamageTo(engine.Target{Object: c.Source}, c.G.PlayerATK(c.G.Turn.Active), c.G.Turn.Active, c.G.Players[c.G.Turn.Active].Character)
 		})},
 	}},
 }
