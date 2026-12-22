@@ -260,6 +260,7 @@ On 2026-10-09 the owner parked every open decision for later.
 3. Options: (a) every purchase costs 0¢; (b) the first each turn; (c) an extra purchase.
 4. Status: **Resolved** (2026-10-19): (a); the number of purchases is unchanged.
 5. Basis: **House**: no ruling found.
+6. TS-Four-Souls (step 31, 2026-12-22): (b), only the first purchase each turn.
 
 ### Q-22 Cards put on the bottom: in what order
 
@@ -1102,6 +1103,226 @@ On 2026-10-09 the owner parked every open decision for later.
 5. Status: **Resolved** (owner, 2026-12-15): (a), follow Yuggy; R-CARD-40 changes in 3.11.
 6. Basis: **Official** (Yuggy).
 7. Fixed in 3.11: test emergency_contact/the-harbingers-goes-to-the-monster-deck; R-CARD-40 updated; no Ambush! monster exists in our sets, so that part has no test.
+
+### Q-80 A death ward used with the death already on the stack
+
+1. Question: Holy Mantle or Holy Card used in response to a death on the stack: is it prevented?
+   1. Card: "The next time that player would die this turn, prevent it."
+2. Sources:
+   1. R-DEATH-02: a death is prevented if it is "by the time it resolves".
+   2. Damage shields ("the next time you would take damage") act when the damage resolves.
+   3. Our "would die" triggers (1-Up) fire as the death goes on the stack.
+   4. No ruling found (2026-12-22).
+3. The engine now: the ward is checked only as a death goes on the stack.
+   1. Used in response, it saves nothing; it waits for a second death this turn.
+   2. Probe: `.cache/ts-compare/probe31.7/bossrush/mantle_test.go`.
+4. TS-Four-Souls (step 31): the ward stops a death already on the stack.
+5. Options: (a) as damage shields: it stops the pending death; (b) keep it.
+6. Status: **Owner** (2026-12-22, step 31.7).
+
+### Q-81 Boss Rush! with fewer than 2 bosses left
+
+1. Question: when does the reveal stop if deck and discard hold under 2 bosses?
+2. Sources:
+   1. Card: "Reveal cards … till you reveal 2 boss cards."
+   2. R-ZONE-05: an empty deck refills at once (19.290).
+   3. Q-47 (House): Ghostly Trickery refills as usual.
+3. The engine now: it stops at the deck's end (19.290).
+4. TS-Four-Souls: it stops after deck and discard together are revealed.
+5. Options: (a) stop once every card was revealed once; (b) stop at the first refill.
+6. Status: **Owner** (2026-12-22, step 31.7).
+
+### Q-82 Two "additional attack on X" duties in one turn
+
+1. Question: Friendly Ball then Lust for Blood!: are both attacks owed?
+2. Sources:
+   1. Each card: "must make an additional attack on it".
+   2. R-ATK-03: the attacker picks when duties clash.
+3. The engine now: a new duty replaces the old (`ForceAttackOn`).
+   1. The first duty's extra attack stays, as a free one.
+   2. Cards: Friendly Ball, Lust for Blood! (`r`), Boss Rush! (`fsp2`).
+4. TS-Four-Souls: both are owed, in any order.
+5. Options: (a) both owed, attacker picks the order; (b) keep it.
+6. Status: **Owner** (2026-12-22, step 31.7).
+
+### Q-83 Magic Marker on numbers above 6 and repeated numbers
+
+1. Question: may a 10 become 9? Does a number printed twice change once?
+2. Sources:
+   1. Card: "Change a number … by 1 … can't go below 1 or above 6."
+   2. R-ABIL-39 (engine limit, Q-14).
+3. The engine now: a 10 becomes 6 (19.285); a repeated number changes everywhere.
+4. TS-Four-Souls: a number whose result leaves 1–6 is not offered; 7 may go to 6.
+   1. Only the chosen place changes.
+5. Options:
+   1. (a) Only numbers 2–5, and 1 up, 6 down; one place.
+   2. (b) Any number may move by 1 toward 1–6; one place.
+6. Status: **Owner** (2026-12-22, step 31.7).
+
+### Q-84 Heavy Is The Head: recharge none
+
+1. Question: may the player recharge no item?
+2. Sources: card "may only recharge one item"; no ruling.
+3. The engine now: the question offers only items, no "none".
+   1. The character still recharges.
+4. TS-Four-Souls: "none" is offered.
+5. Options: (a) offer "none"; (b) keep it.
+6. Status: **Owner** (2026-12-22, step 31.7).
+
+### Q-85 A window before each dice throw
+
+1. Question: does "Before a dice is rolled" need a window just before each throw?
+   1. E.g. between two attack rolls, or before a loot's roll.
+2. Sources:
+   1. Crystal Ball (`b2`), Red Candle (`fsp2`): "Before a dice is rolled, choose a number."
+   2. R-DICE-02: a roll is rolled first, then put on the stack.
+3. The engine now: no such window; the cards are used at any priority (19.291).
+4. TS-Four-Souls: while such a card is in play, each roll waits on the stack first.
+5. Options: (a) a window only while such a card is ready; (b) keep it.
+6. Status: **Owner** (2026-12-22, step 31.7).
+
+### Q-86 Ehwaz and Flush! on a covered monster slot
+
+1. Question: the top monster covers another; it is replaced: what is left?
+2. Sources:
+   1. Ehwaz: "Put each monster not being attacked into discard and replace each with the top card".
+   2. R-ZONE-11: a covered card enters play again when uncovered.
+3. The engine now: the covered card comes up; no new card is drawn there.
+4. TS-Four-Souls: a new card goes on top; the covered card stays covered.
+5. Options: (a) draw on top ("replace"); (b) keep it.
+6. Status: **Owner** (2026-12-22, step 31.7).
+
+### Q-87 The Revenant: a helper's killing roll
+
+1. Question: who gains its reward when a helper (Gus) kills it?
+2. Sources:
+   1. Card: "the player attacking this gains its reward".
+   2. R-ATK-21: helpers join the active player's attack.
+3. The engine now: the active player.
+4. TS-Four-Souls: the player whose roll killed it.
+5. Options: (a) the active player; (b) the helper.
+6. Status: **Owner** (2026-12-22, step 31.7).
+
+### Q-88 Ultra Greed!: who gains the soul
+
+1. Question: another player's attack roll kills it: who gains the soul?
+2. Sources:
+   1. Card: "The player who kills this gains its rewards."
+   2. R-DEATH-08: a soul goes to the active player.
+3. The engine now: the killer gains the ¢ and the soul.
+4. TS-Four-Souls: the killer gains the ¢; the active player the soul.
+5. Options: (a) the soul is a reward: the killer; (b) the active player.
+6. Status: **Owner** (2026-12-22, step 31.7).
+
+### Q-89 A monster whose death is on the stack as a target
+
+1. Question: may a monster at 0 HP be chosen as a target?
+2. Sources: R-DEATH-01, R-DEATH-02: it is in play until its death resolves.
+3. The engine now: yes.
+4. TS-Four-Souls: no.
+5. Options: (a) keep it; (b) not offered.
+6. Status: **Owner** (2026-12-22, step 31.7).
+
+### Q-90 Golden Trinket and a gold item's set-up text
+
+1. Question: does the trinket gain The Dead Cat's "starts with 9 counters"?
+   1. And: "other items with gold counters": any player's, or only yours?
+   2. And: a copied "Destroy this. If you do" destroys the trinket?
+2. Sources:
+   1. Card: "This has the abilities of other items with gold counters on them."
+   2. R-ABIL-38: a gained "Destroy this" does nothing on an eternal object.
+   3. Q-27, Q-28 (House, open).
+3. The engine now: no counters; only your items; the copied destroy is untested.
+4. TS-Four-Souls: 9 counters on the trinket; only yours; it is destroyed.
+5. Options: decide each part; see Q-27, Q-28.
+6. Status: **Owner** (2026-12-22, step 31.7).
+
+### Q-91 1-Up after another card prevented the death
+
+1. Question: Guppy's Collar prevents the death first: is 1-Up still destroyed?
+2. Sources: card "When you would die on your turn, destroy this. If you do, prevent death".
+3. The engine now: 1-Up destroys itself; its prevention finds nothing (code read).
+4. TS-Four-Souls: a "would die" trigger fizzles once the death is gone.
+5. Options: (a) it fizzles (as R-DICE-07 for rolls); (b) keep it.
+6. Status: **Owner** (2026-12-22, step 31.7).
+
+### Q-92 A roll that ends the turn and the roll's other triggers
+
+1. Question: Cursed Eye's 1 or Steven's 6 ends the turn: do other triggers of that roll resolve?
+2. Sources:
+   1. Cards: "end your turn. Cancel everything that hasn't resolved."
+   2. R-MECH-52; R-ABIL-15 (order of same-time triggers).
+3. The engine now: triggers ordered above it resolve first; the rest are cancelled.
+4. TS-Four-Souls: every later trigger of that roll is skipped.
+5. Options: (a) keep the chosen order; (b) skip them all.
+6. Status: **Owner** (2026-12-22, step 31.7).
+
+### Q-93 An attack where neither side can take damage
+
+1. Question: e.g. Hopper (no damage on 6) against a player who can't roll below 6.
+2. Sources:
+   1. R-ATK-14: the attack goes on until one side is at 0 HP.
+   2. Q-13: loops the rules allow are fine (designer).
+3. The engine now: the attack never ends; untested.
+4. TS-Four-Souls: a "truce" ends the attack (their check misses cases).
+5. Options: (a) house truce: the attack ends; (b) keep it.
+6. Status: **Owner** (2026-12-22, step 31.7).
+
+### Q-94 Equality: "the player"
+
+1. Question: does Equality act on any player's gain or only the active player's?
+2. Sources: card "If the player would gain any amount of ¢, instead each player gains that much ¢."
+3. The engine now: any player's gain.
+4. TS-Four-Souls: not checked.
+5. Options: (a) any player; (b) the active player (a room's "you").
+6. Status: **Owner** (2026-12-22, step 31.7).
+
+### Q-95 The Dead Cat with fewer counters than the damage
+
+1. Question: 6 counters, 7 damage: what is prevented?
+2. Sources: card "remove that many counters and prevent that much damage"; no ruling.
+3. The engine now: 6 prevented, 1 taken.
+4. TS-Four-Souls: the same.
+5. Options: (a) keep it; (b) it can't remove 7, so nothing is prevented.
+6. Status: **Owner** (2026-12-22, step 31.7).
+
+### Q-96 Rib of Greed and a discard cost
+
+1. Question: may Smelter's "Discard a loot card:" cost be paid under Rib of Greed?
+2. Sources:
+   1. Rib of Greed: "Abilities and the death penalty can't make you discard loot cards".
+   2. Q-17 covers steals only; our code: costs are paid by choice.
+3. The engine now: the cost is paid.
+4. TS-Four-Souls: the same.
+5. Options: (a) keep it; (b) the cost can't be paid.
+6. Status: **Owner** (2026-12-22, step 31.7).
+
+### Q-97 Compost with an empty loot discard
+
+1. Question: "loot from the top of the loot discard instead" with no discard?
+2. Sources: card text; no ruling.
+3. The engine now: not checked.
+4. TS-Four-Souls: the loot comes from the deck.
+5. Options: (a) from the deck; (b) no loot.
+6. Status: **Owner** (2026-12-22, step 31.7).
+
+### Q-98 Red Key after an attack is declared
+
+1. Question: is an attack declared but with no target yet "during an attack"?
+2. Sources: card "This can't be activated during an attack"; R-ATK-01, R-ATK-02.
+3. The engine now: refused (`red_key/not-during-an-attack`).
+4. TS-Four-Souls: allowed then.
+5. Options: (a) keep it; (b) allow it before the target.
+6. Status: **Owner** (2026-12-22, step 31.7).
+
+### Q-99 A draw with deck and discard both empty
+
+1. Question: what happens when a card must be drawn and none is left?
+2. Sources: R-ZONE-05 only covers a discard to shuffle; no rule.
+3. The engine now: the draw stops (a loot draws fewer).
+4. TS-Four-Souls: the game ends.
+5. Options: (a) keep it; (b) a house end of game.
+6. Status: **Owner** (2026-12-22, step 31.7).
 
 ## Old rulings re-checked (R-07)
 
