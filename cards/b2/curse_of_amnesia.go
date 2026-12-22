@@ -16,7 +16,7 @@ var curseOfAmnesia = engine.CardDef{
 			Kind:    engine.Triggered,
 			Text:    "At the end of your turn, discard 2 loot cards.",
 			Trigger: engine.AtEndOfYourTurn(),
-			Effects: []engine.Effect{discardOne, discardOne},
+			Effects: []engine.Effect{discardLoot(2)},
 		},
 	},
 }

@@ -19,7 +19,7 @@ var cursedKeeperHead = engine.CardDef{
 			Text:    "Each time a player rolls a 1, they lose 2¢.",
 			Takes:   engine.TakesEventPlayer,
 			Trigger: playerRollOf(1),
-			Effects: []engine.Effect{forRoller(engine.LoseCents(2))},
+			Effects: []engine.Effect{engine.Numbered(forRoller(engine.LoseCents(2)), engine.Number{Kind: engine.NumText, Value: 2})},
 		},
 	},
 }

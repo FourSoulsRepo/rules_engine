@@ -6,9 +6,10 @@ import engine "github.com/FourSoulsRepo/rules_engine"
 //
 //	Look at each player's hand, then loot 2.
 var xxiTheWorld = engine.CardDef{
-	Ref:    "xxi_the_world",
-	Kind:   engine.LootCard,
-	Copies: 1,
+	Ref:     "xxi_the_world",
+	Kind:    engine.LootCard,
+	Copies:  1,
+	Numbers: []engine.Number{{Kind: engine.NumLoot, Value: 2}},
 	Abilities: []engine.Ability{
 		{
 			Kind: engine.LootAbility,

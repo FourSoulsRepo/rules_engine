@@ -10,5 +10,5 @@ var polydactyly = engine.CardDef{
 	Ref:     "polydactyly",
 	Kind:    engine.TreasureCard,
 	Copies:  1,
-	Statics: []engine.Static{engine.YouHave(engine.StatLootPlays, 1), firstAttackRollATK},
+	Statics: []engine.Static{additional(engine.StatLootPlays), firstAttackRollATK},
 }

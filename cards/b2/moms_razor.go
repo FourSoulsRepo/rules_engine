@@ -11,9 +11,10 @@ var (
 //
 //	Each time a player rolls a ❻, you may deal 1 damage to them.
 var momsRazor = engine.CardDef{
-	Ref:    "moms_razor",
-	Kind:   engine.TreasureCard,
-	Copies: 1,
+	Ref:     "moms_razor",
+	Kind:    engine.TreasureCard,
+	Copies:  1,
+	Numbers: []engine.Number{{Kind: engine.NumDamage, Value: 1}},
 	Abilities: []engine.Ability{
 		{
 			Kind:    engine.Triggered,
@@ -21,7 +22,7 @@ var momsRazor = engine.CardDef{
 			Trigger: engine.OnRollOf(6),
 			Effects: []engine.Effect{may(momsRazorDeal1Damage, engine.EffectFunc(func(c *engine.Ctx) {
 				if c.EventPlayer != engine.NoPlayer {
-					c.G.DealDamageTo(engine.Target{Player: c.EventPlayer, IsPlayer: true}, 1, c.Controller, c.Source)
+					c.G.DealDamageTo(engine.Target{Player: c.EventPlayer, IsPlayer: true}, c.Num(engine.NumDamage, 1), c.Controller, c.Source)
 				}
 			}))},
 		},

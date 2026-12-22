@@ -13,6 +13,7 @@ var keeperHead = engine.CardDef{
 	DC:      4,
 	ATK:     1,
 	Rewards: []engine.Reward{{Kind: engine.RewardCents, Roll: true}},
+	Numbers: []engine.Number{{Kind: engine.NumText, Value: 2}},
 	Abilities: []engine.Ability{
 		{
 			Kind:    engine.Triggered,
@@ -20,7 +21,7 @@ var keeperHead = engine.CardDef{
 			Takes:   engine.TakesEventPlayer,
 			Trigger: whenThisDealsDamage(true),
 			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
-				c.G.LoseCentsNow(c.EventPlayer, 2)
+				c.G.LoseCentsNow(c.EventPlayer, c.Num(engine.NumText, 2))
 			})},
 		},
 	},

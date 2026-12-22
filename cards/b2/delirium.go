@@ -14,6 +14,7 @@ var delirium = engine.CardDef{
 	DC:      4,
 	ATK:     3,
 	Rewards: []engine.Reward{{Kind: engine.RewardTreasure, Amount: 2}},
+	Numbers: []engine.Number{{Kind: engine.NumText, Value: 6}},
 	Statics: []engine.Static{{Stat: engine.StatMonsterDC, Amount: 1, Applies: func(_ *engine.Game, self engine.ObjectID, _ engine.PlayerID, m engine.ObjectID) bool {
 		return m != self
 	}}},
@@ -24,7 +25,7 @@ var delirium = engine.CardDef{
 			Trigger: engine.WhenThisDies(),
 			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
 				if c.G.Object(c.EventObject).Zone.Kind == engine.ZoneOutside {
-					c.G.PutIntoDeck(engine.MonsterDeck, c.EventObject, 5)
+					c.G.PutIntoDeck(engine.MonsterDeck, c.EventObject, c.Num(engine.NumText, 6)-1)
 				}
 			})},
 		},

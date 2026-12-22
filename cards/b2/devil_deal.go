@@ -16,9 +16,10 @@ var (
 //
 //	Choose one- Put this into discard. Loot 2. Take 1 damage. Take 2 damage. Search the treasure deck for a guppy item, gain it, then shuffle the treasure deck.
 var devilDeal = engine.CardDef{
-	Ref:    "devil_deal",
-	Kind:   engine.EventCard,
-	Copies: 1,
+	Ref:     "devil_deal",
+	Kind:    engine.EventCard,
+	Copies:  1,
+	Numbers: []engine.Number{{Kind: engine.NumLoot, Value: 2}, {Kind: engine.NumDamage, Value: 1}, {Kind: engine.NumDamage, Value: 2}},
 	Abilities: []engine.Ability{
 		{
 			Kind:    engine.Triggered,

@@ -20,7 +20,7 @@ var weNeedToGoDeeper = engine.CardDef{
 			Kind:    engine.Triggered,
 			Text:    "Put any number of non-event monster cards in discard on top of the monster deck. The active player may attack an additional time this turn.",
 			Trigger: engine.WhenThisEntersPlay(),
-			Effects: []engine.Effect{engine.Ask(deeper, deeperQuestions()...), engine.AddAttacks(1, engine.You)},
+			Effects: []engine.Effect{engine.Ask(deeper, deeperQuestions()...), engine.Unprinted(engine.AddAttacks(1, engine.You))},
 		},
 	},
 }

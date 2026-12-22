@@ -14,7 +14,8 @@ var maskOfInfamy = engine.CardDef{
 	DC:      4,
 	ATK:     1,
 	Rewards: []engine.Reward{{Kind: engine.RewardTreasure, Amount: 1}},
+	Numbers: []engine.Number{{Kind: engine.NumText, Value: 1}},
 	Statics: []engine.Static{{Stat: engine.StatMonsterDC, Amount: 2, Applies: func(g *engine.Game, self engine.ObjectID, _ engine.PlayerID, m engine.ObjectID) bool {
-		return m == self && g.HP(self) == 1
+		return m == self && g.HP(self) == g.Num(self, engine.NumText, 1)
 	}}},
 }

@@ -14,7 +14,8 @@ var larryJr = engine.CardDef{
 	DC:      3,
 	ATK:     1,
 	Rewards: []engine.Reward{{Kind: engine.RewardCents, Amount: 6}},
+	Numbers: []engine.Number{{Kind: engine.NumText, Value: 2}},
 	Statics: []engine.Static{{Stat: engine.StatMonsterDC, Amount: 1, Applies: func(g *engine.Game, self engine.ObjectID, _ engine.PlayerID, m engine.ObjectID) bool {
-		return m == self && g.HP(self) <= 2
+		return m == self && g.HP(self) <= g.Num(self, engine.NumText, 2)
 	}}},
 }

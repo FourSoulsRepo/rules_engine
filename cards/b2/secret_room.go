@@ -20,7 +20,7 @@ var secretRoom = engine.CardDef{
 			Trigger: engine.WhenThisEntersPlay(),
 			Effects: []engine.Effect{engine.Roll(engine.RollTable{}.
 				Results(1, 1, engine.DealDamage(3, engine.You)).
-				Results(2, 3, discardOne, discardOne).
+				Results(2, 3, discardLoot(2)).
 				Results(4, 5, engine.GainCents(7)).
 				Results(6, 6, engine.GainTreasure(1)))},
 		},

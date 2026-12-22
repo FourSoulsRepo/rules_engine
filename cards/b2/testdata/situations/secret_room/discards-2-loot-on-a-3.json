@@ -1,0 +1,16 @@
+{
+  "title": "Isaac holds 3 loot cards, reveals Secret Room! and rolls a 3: does he discard exactly 2 of them (\"2-3: Discard 2 loot cards\")?",
+  "source": ["card secret_room", "R-ATK-09"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "hand": ["bomb", "a_dime", "a_penny"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly"],
+    "rolls": [3]
+  },
+  "action": {"player": 0, "kind": "reveal", "card": "secret_room", "choices": ["bomb", "a_dime"]},
+  "expect": {"allowed": true,
+    "resolved_rolls": [3],
+    "discards": {"loot": ["bomb", "a_dime"], "monster": ["secret_room"]},
+    "after": [{"player": 0, "hand_cards": ["a_penny"], "damage": 0, "cents": 0}]}
+}

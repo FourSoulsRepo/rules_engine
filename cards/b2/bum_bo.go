@@ -28,7 +28,7 @@ var bumBo = engine.CardDef{
 		return bumBoLevel(g, self, p, 1) && g.Turn.AttackRolls == 0
 	}}, {Stat: engine.StatPlayerATK, Amount: 1, Applies: func(g *engine.Game, self engine.ObjectID, p engine.PlayerID, _ engine.ObjectID) bool {
 		return bumBoLevel(g, self, p, 10)
-	}}, {Stat: engine.StatAttacks, Amount: 99, Applies: func(g *engine.Game, self engine.ObjectID, p engine.PlayerID, _ engine.ObjectID) bool {
+	}}, {Stat: engine.StatAttacks, Value: anyNumber, Applies: func(g *engine.Game, self engine.ObjectID, p engine.PlayerID, _ engine.ObjectID) bool {
 		return bumBoLevel(g, self, p, 25)
 	}}},
 }

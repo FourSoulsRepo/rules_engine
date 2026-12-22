@@ -13,8 +13,9 @@ var leaper = engine.CardDef{
 	DC:      4,
 	ATK:     1,
 	Rewards: []engine.Reward{{Kind: engine.RewardCents, Amount: 5}},
-	CombatMod: func(_ *engine.Game, _ engine.ObjectID, roll int, hit bool, n int) int {
-		if !hit && roll == 1 {
+	Numbers: []engine.Number{{Kind: engine.NumRoll, Value: 1}},
+	CombatMod: func(g *engine.Game, self engine.ObjectID, roll int, hit bool, n int) int {
+		if !hit && roll == g.Num(self, engine.NumRoll, 1) {
 			return n * 2
 		}
 		return n

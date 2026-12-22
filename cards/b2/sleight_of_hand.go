@@ -26,7 +26,7 @@ var sleightOfHand = engine.CardDef{
 			Kind:    engine.Activated,
 			Text:    "↷: Look at the top 5 cards of a deck. Put them back in any order.",
 			Costs:   []engine.Cost{engine.Tap()},
-			Effects: []engine.Effect{engine.Ask(putBack, orderQuestions()...)},
+			Effects: []engine.Effect{engine.Numbered(engine.Ask(putBack, orderQuestions()...), engine.Number{Kind: engine.NumText, Value: sleightCards})},
 		},
 	},
 }
@@ -38,8 +38,10 @@ func orderQuestions() []engine.Question {
 	return []engine.Question{
 		engine.DeckQuestion(sleightOfHandLookAtThe),
 		{
-			Text:  cardkit.AskPutBack,
-			Order: func(c *engine.Ctx, a []int) []engine.ObjectID { return c.G.DeckTop(c.Deck(a[0]), sleightCards) },
+			Text: cardkit.AskPutBack,
+			Order: func(c *engine.Ctx, a []int) []engine.ObjectID {
+				return c.G.DeckTop(c.Deck(a[0]), c.Num(engine.NumText, sleightCards))
+			},
 		},
 	}
 }

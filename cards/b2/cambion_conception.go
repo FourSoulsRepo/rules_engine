@@ -9,6 +9,8 @@ var cambionConception = engine.CardDef{
 	Ref:    "cambion_conception",
 	Kind:   engine.TreasureCard,
 	Copies: 1,
+	// The 6 of "6+" and of "remove 6" is one number (Q-83).
+	Numbers: []engine.Number{{Kind: engine.NumText, Value: 6}, {Kind: engine.NumText, Value: 1}},
 	Abilities: []engine.Ability{
 		{
 			Kind:    engine.Triggered,
@@ -18,7 +20,7 @@ var cambionConception = engine.CardDef{
 			// controller picks which 6 (R-MECH-12, 19.270).
 			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
 				c.G.AddCountersTo(c.Source, c.EventAmount)
-				if o := c.G.Object(c.Source); o.Zone.Kind == engine.ZoneInPlay && o.AnyCounters() >= 6 {
+				if o := c.G.Object(c.Source); o.Zone.Kind == engine.ZoneInPlay && o.AnyCounters() >= c.Num(engine.NumText, 6) {
 					c.Do(engine.RemoveCountersFromThis(6), engine.GainTreasure(1))
 				}
 			})},

@@ -15,7 +15,7 @@ var bellyButton = engine.CardDef{
 	Ref:     "belly_button",
 	Kind:    engine.TreasureCard,
 	Copies:  1,
-	Statics: []engine.Static{engine.YouHave(engine.StatLootPlays, 1)},
+	Statics: []engine.Static{additional(engine.StatLootPlays)},
 	Abilities: []engine.Ability{
 		{
 			Kind:    engine.Triggered,

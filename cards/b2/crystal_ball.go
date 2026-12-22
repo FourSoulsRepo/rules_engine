@@ -9,10 +9,11 @@ import (
 //
 //	{Tap Effect}Before a dice is rolled, choose a number. If the next roll is that number, loot 3.
 var crystalBall = engine.CardDef{
-	Ref:    "crystal_ball",
-	Kind:   engine.TreasureCard,
-	Copies: 1,
-	Tap:    true,
+	Ref:     "crystal_ball",
+	Kind:    engine.TreasureCard,
+	Copies:  1,
+	Tap:     true,
+	Numbers: []engine.Number{{Kind: engine.NumLoot, Value: 3}},
 	Dice: func(g *engine.Game, self engine.ObjectID) []int {
 		if n := g.Object(self).Chosen; n > 0 {
 			return []int{n}

@@ -14,13 +14,14 @@ var megaFatty = engine.CardDef{
 	DC:      3,
 	ATK:     1,
 	Rewards: []engine.Reward{{Kind: engine.RewardLoot, Amount: 2}},
+	Numbers: []engine.Number{{Kind: engine.NumText, Value: 1}},
 	Abilities: []engine.Ability{
 		{
 			Kind:    engine.Triggered,
 			Text:    "Each time this deals combat damage, it heals 1 HP.",
 			Trigger: whenThisDealsDamage(true),
 			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
-				c.G.HealObject(c.Source, 1)
+				c.G.HealObject(c.Source, c.Num(engine.NumText, 1))
 			})},
 		},
 	},

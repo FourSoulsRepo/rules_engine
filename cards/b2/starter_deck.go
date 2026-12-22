@@ -9,6 +9,8 @@ var starterDeck = engine.CardDef{
 	Ref:    "starter_deck",
 	Kind:   engine.TreasureCard,
 	Copies: 1,
+	// An 8 has no change (MarkDeltas: 1 to 6), so the trigger reads it plain.
+	Numbers: []engine.Number{{Kind: engine.NumText, Value: 8}},
 	Abilities: []engine.Ability{
 		{
 			Kind:    engine.Triggered,

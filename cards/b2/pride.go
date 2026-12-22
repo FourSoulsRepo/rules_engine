@@ -22,7 +22,7 @@ var pride = engine.CardDef{
 			Trigger: engine.Trigger{On: engine.EvAttackTarget, Match: func(_ *engine.Game, self engine.ObjectID, e engine.Event) bool {
 				return e.Object == self
 			}},
-			Effects: []engine.Effect{engine.Ask(forcedDiscard(2), forcedDiscardQuestions(2)...)},
+			Effects: []engine.Effect{forcedDiscardOf(2)},
 		},
 	},
 }

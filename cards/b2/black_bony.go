@@ -13,6 +13,7 @@ var blackBony = engine.CardDef{
 	DC:      4,
 	ATK:     1,
 	Rewards: []engine.Reward{{Kind: engine.RewardLoot, Roll: true}},
+	Numbers: []engine.Number{{Kind: engine.NumDamage, Value: 1}},
 	Abilities: []engine.Ability{
 		{
 			Kind:    engine.Triggered,
@@ -20,7 +21,7 @@ var blackBony = engine.CardDef{
 			Trigger: engine.WhenThisDies(),
 			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
 				if k := c.G.Object(c.Source).Killer(); k != engine.NoPlayer {
-					c.G.DealDamageTo(engine.Target{Player: k, IsPlayer: true}, 1, engine.NoPlayer, c.Source)
+					c.G.DealDamageTo(engine.Target{Player: k, IsPlayer: true}, c.Num(engine.NumDamage, 1), engine.NoPlayer, c.Source)
 				}
 			})},
 		},

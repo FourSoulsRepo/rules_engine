@@ -17,9 +17,9 @@ var cursedMomsHand = engine.CardDef{
 		{
 			Kind: engine.Triggered,
 			Text: "When the active player rolls a 6, cancel everything that hasn't resolved and end the turn.",
-			Trigger: engine.Trigger{On: engine.EvRollResolved, Match: func(g *engine.Game, _ engine.ObjectID, e engine.Event) bool {
-				return e.Amount == 6 && e.Player == g.Turn.Active
-			}},
+			Trigger: engine.Trigger{On: engine.EvRollResolved, Match: func(g *engine.Game, self engine.ObjectID, e engine.Event) bool {
+				return e.Amount == g.Num(self, engine.NumRoll, 6) && e.Player == g.Turn.Active
+			}, Numbers: []engine.Number{{Kind: engine.NumRoll, Value: 6}}},
 			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
 				c.G.EndTurnNow()
 			})},

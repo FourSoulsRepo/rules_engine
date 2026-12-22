@@ -15,7 +15,7 @@ var xlFloor = engine.CardDef{
 			Kind:    engine.Triggered,
 			Text:    "Expand monster slots by 1. The active player may attack an additional time this turn.",
 			Trigger: engine.WhenThisEntersPlay(),
-			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) { c.G.ExpandMonsters(1) }), engine.AddAttacks(1, engine.You)},
+			Effects: []engine.Effect{engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) { c.G.ExpandMonsters(c.Num(engine.NumText, 1)) }), engine.Number{Kind: engine.NumText, Value: 1}), engine.Unprinted(engine.AddAttacks(1, engine.You))},
 		},
 	},
 }

@@ -18,6 +18,7 @@ var greedling = engine.CardDef{
 	DC:      5,
 	ATK:     1,
 	Rewards: []engine.Reward{{Kind: engine.RewardCents, Amount: 7}},
+	Numbers: []engine.Number{{Kind: engine.NumText, Value: 7}},
 	Abilities: []engine.Ability{
 		{
 			Kind:    engine.Triggered,
@@ -27,7 +28,7 @@ var greedling = engine.CardDef{
 			Effects: []engine.Effect{engine.Ask(func(c *engine.Ctx, a []int) {
 				if a[0] >= 0 {
 					p := livingPlayers(c.G, engine.NoPlayer)[a[0]]
-					c.G.LoseCentsNow(p, 7)
+					c.G.LoseCentsNow(p, c.Num(engine.NumText, 7))
 				}
 			}, pickAPlayer(greedlingWhoLoses7))},
 		},

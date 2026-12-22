@@ -19,7 +19,7 @@ var momsBox = engine.CardDef{
 			Kind:    engine.Triggered,
 			Text:    "Each time a player rolls a 4, you may loot 1, then discard a loot card.",
 			Trigger: engine.OnRollOf(4),
-			Effects: []engine.Effect{may(momsBoxLoot1Then, engine.Loot(1), discardOne)},
+			Effects: []engine.Effect{engine.Numbered(may(momsBoxLoot1Then, engine.Loot(1), discardOne), engine.Number{Kind: engine.NumLoot, Value: 1})},
 		},
 	},
 }

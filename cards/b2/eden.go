@@ -16,5 +16,7 @@ var eden = engine.CardDef{
 	ATK:            1,
 	Tap:            true,
 	StartingChoice: 3,
-	Abilities:      []engine.Ability{extraLoot},
+	// The 3 acts when the game starts, before any marker (StartingChoice).
+	Numbers:   []engine.Number{{Kind: engine.NumText, Value: 3}},
+	Abilities: []engine.Ability{extraLoot},
 }

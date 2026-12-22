@@ -16,7 +16,7 @@ var thePoop = engine.CardDef{
 			Kind:    engine.Triggered,
 			Text:    "Each time you take damage, put a counter on this.",
 			Trigger: engine.WhenYouTakeDamage(),
-			Effects: []engine.Effect{engine.AddCounters(1)},
+			Effects: []engine.Effect{engine.Unprinted(engine.AddCounters(1))}, // "a counter": no printed 1
 		},
 		{
 			Kind:    engine.Activated,

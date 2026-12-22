@@ -15,8 +15,9 @@ var mom = engine.CardDef{
 	DC:      4,
 	ATK:     2,
 	Rewards: []engine.Reward{{Kind: engine.RewardTreasure, Amount: 1}},
-	CombatMod: func(_ *engine.Game, _ engine.ObjectID, roll int, hit bool, n int) int {
-		if !hit && roll == 1 {
+	Numbers: []engine.Number{{Kind: engine.NumRoll, Value: 1}, {Kind: engine.NumText, Value: 1}},
+	CombatMod: func(g *engine.Game, self engine.ObjectID, roll int, hit bool, n int) int {
+		if !hit && roll == g.Num(self, engine.NumRoll, 1) {
 			return n * 2
 		}
 		return n
@@ -27,7 +28,7 @@ var mom = engine.CardDef{
 			Text:    "When this dies, expand monster slots by 1.",
 			Trigger: engine.WhenThisDies(),
 			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
-				c.G.ExpandMonsters(1)
+				c.G.ExpandMonsters(c.Num(engine.NumText, 1))
 			})},
 		},
 	},

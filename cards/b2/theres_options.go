@@ -11,5 +11,5 @@ var theresOptions = engine.CardDef{
 	Kind:          engine.TreasureCard,
 	Copies:        1,
 	PeeksTreasure: true,
-	Statics:       []engine.Static{engine.YouHave(engine.StatPurchases, 1)},
+	Statics:       []engine.Static{additional(engine.StatPurchases)},
 }

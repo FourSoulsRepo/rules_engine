@@ -10,5 +10,5 @@ var championBelt = engine.CardDef{
 	Ref:     "champion_belt",
 	Kind:    engine.TreasureCard,
 	Copies:  1,
-	Statics: []engine.Static{firstAttackRollATK, engine.YouHave(engine.StatAttacks, 1)},
+	Statics: []engine.Static{firstAttackRollATK, additional(engine.StatAttacks)},
 }

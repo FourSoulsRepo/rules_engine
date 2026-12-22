@@ -18,7 +18,7 @@ var holyKeeperHead = engine.CardDef{
 			Kind:    engine.Triggered,
 			Text:    "Each time a player rolls a 4, they gain 2¢.",
 			Trigger: playerRollOf(4),
-			Effects: []engine.Effect{forRoller(engine.GainCents(2))},
+			Effects: []engine.Effect{engine.Numbered(forRoller(engine.GainCents(2)), engine.Number{Kind: engine.NumCents, Value: 2})},
 		},
 	},
 }

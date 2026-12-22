@@ -13,13 +13,14 @@ var hanger = engine.CardDef{
 	DC:      4,
 	ATK:     2,
 	Rewards: []engine.Reward{{Kind: engine.RewardCents, Amount: 7}},
+	Numbers: []engine.Number{{Kind: engine.NumText, Value: 1}},
 	Abilities: []engine.Ability{
 		{
 			Kind:    engine.Triggered,
 			Text:    "When this dies, expand shop slots by 1.",
 			Trigger: engine.WhenThisDies(),
 			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
-				c.G.ExpandShop(1)
+				c.G.ExpandShop(c.Num(engine.NumText, 1))
 			})},
 		},
 	},
