@@ -183,3 +183,60 @@ func TestMarkerNumbersInWords(t *testing.T) {
 		}
 	}
 }
+
+// TestMarkerNumbersInClosures: a number of a block that cardkit.ForRoller
+// or cardkit.OneOnTop runs in its closure is listed, as the text prints
+// it (ADR 046, 32.10). Sources: each card's text: "rolls a ❶, they gain
+// 1¢" (holy_dip), "rolls a ➁, they take 2 damage" (cursed_horf), "Look
+// at the top 5 … Put 1 on top" (xviii_the_moon), "5-6: Discard 1 loot
+// card" (pills).
+func TestMarkerNumbersInClosures(t *testing.T) {
+	roll := func(n int) engine.Number { return engine.Number{Kind: engine.NumRoll, Value: n} }
+	for _, tc := range []struct {
+		card engine.CardDef
+		want []engine.Number
+	}{
+		{holySquirt, []engine.Number{roll(5), {Kind: engine.NumLoot, Value: 1}}},
+		{holyKeeperHead, []engine.Number{roll(4), {Kind: engine.NumCents, Value: 2}}},
+		{cursedKeeperHead, []engine.Number{roll(1), {Kind: engine.NumText, Value: 2}}},
+		{cursedPsyHorf, []engine.Number{{Kind: engine.NumDamage, Value: 1}}},
+		{holyDip, []engine.Number{roll(1), {Kind: engine.NumCents, Value: 1}}},
+		{cursedHorf, []engine.Number{roll(2), {Kind: engine.NumDamage, Value: 2}}},
+		{xviiiTheMoon, []engine.Number{{Kind: engine.NumText, Value: 5}, {Kind: engine.NumText, Value: 1}}},
+	} {
+		if got := engine.CardNumbers(tc.card); !slices.Equal(got, tc.want) {
+			t.Errorf("%s: CardNumbers = %+v, want %+v", tc.card.Ref, got, tc.want)
+		}
+	}
+	if got := engine.CardNumbers(pills); !slices.Contains(got, engine.Number{Kind: engine.NumText, Value: 1}) {
+		t.Errorf("pills: CardNumbers = %+v, want the 1 of \"Discard 1 loot card\"", got)
+	}
+}
+
+// TestMarkerTheMoonPuts2OnTop: "Look at the top 5 cards of the loot
+// deck. Put 1 on top and the rest on the bottom" (card xviii_the_moon)
+// with its 1 made a 2: Isaac keeps A Dime, then Pills!, on top; the
+// other 3 go to the bottom (cardkit.OneOnTop; the first pick ends on
+// top).
+func TestMarkerTheMoonPuts2OnTop(t *testing.T) {
+	tb := enginetest.NewSetup(t, engine.SituationSetup{
+		Players:  []engine.SituationPlayer{{Character: "isaac", Hand: []engine.CardRef{"xviii_the_moon"}}, seat("cain")},
+		Monsters: []engine.CardRef{"fly", "leech"},
+		Decks:    map[string][]engine.CardRef{"loot": {"a_penny", "bomb", "a_dime", "pills", "dagaz"}},
+	}, Set)
+	if _, err := tb.G.Apply(engine.Intent{Player: 0, Kind: engine.IntentPlayLoot, Objects: []engine.ObjectID{tb.Find(0, "xviii_the_moon")}}); err != nil {
+		t.Fatal(err)
+	}
+	mark(t, tb, tb.G.Stack[len(tb.G.Stack)-1].Source, engine.Number{Kind: engine.NumText, Value: 1}, 1)
+	tb.Settle("a_dime", "pills")
+	top := tb.G.DeckTop(engine.LootDeck, 2)
+	if len(top) != 2 || tb.G.Object(top[0]).Card != "a_dime" || tb.G.Object(top[1]).Card != "pills" {
+		t.Fatalf("loot deck top %v, want [a_dime pills]", tb.G.Labels(top))
+	}
+	bottom := tb.G.Decks[engine.LootDeck][:3] // the deck's bottom comes first
+	for _, ref := range []engine.CardRef{"a_penny", "bomb", "dagaz"} {
+		if !holds(tb, bottom, ref) {
+			t.Errorf("loot deck bottom %v, want a_penny, bomb and dagaz", tb.G.Labels(bottom))
+		}
+	}
+}

@@ -23,10 +23,10 @@ var tick = engine.CardDef{
 			me := g.Object(self).Controller
 			return me == g.Turn.Active && youKilledMonster(g, me, e) && !cardkit.Used(g, self)
 		}},
-		Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
+		Effects: []engine.Effect{engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
 			cardkit.MarkUsed(c.G, c.Source)
-			c.G.HealPlayer(c.Controller, 1)
-		}), engine.AddAttacks(1, engine.You)},
+			c.G.HealPlayer(c.Controller, c.Num(engine.NumText, 1))
+		}), engine.Number{Kind: engine.NumText, Value: 1}), engine.Unprinted(engine.AddAttacks(1, engine.You))}, // "an additional": no number printed
 	}},
 }
 

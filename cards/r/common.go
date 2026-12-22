@@ -42,6 +42,11 @@ var (
 	monstersInPlay = cardkit.MonstersInPlay
 	discardOne     = cardkit.DiscardOne
 	extraLoot      = cardkit.ExtraLoot
+
+	discardX        = cardkit.DiscardX
+	discardHandLoot = cardkit.DiscardHandThenLoot
+	listing         = cardkit.Listing
+	numbersOf       = cardkit.NumbersIn
 )
 
 // eachOtherThan deals n damage from the controller to each player but
@@ -305,16 +310,6 @@ var killYou = engine.EffectFunc(func(c *engine.Ctx) {
 	}
 })
 
-// discardHandLoot is "discard your hand and loot n".
-func discardHandLoot(n int) engine.Effect {
-	return listing(engine.EffectFunc(func(c *engine.Ctx) {
-		for _, id := range append([]engine.ObjectID(nil), c.G.Players[c.Controller].Hand...) {
-			c.G.DiscardFromHand(c.Controller, id)
-		}
-		c.Do(engine.Loot(n))
-	}), engine.Loot(n))
-}
-
 // level is the name of level counters (R-MECH-41).
 const level = engine.LevelCounter
 
@@ -362,22 +357,6 @@ func rollNumbers(rolls ...int) []engine.Number {
 		out[i] = engine.Number{Kind: engine.NumRoll, Value: r}
 	}
 	return out
-}
-
-// numbersOf lists the printed numbers of effects as CardNumbers finds
-// them, for a block that runs them inside its own closure (ADR 046).
-func numbersOf(effects ...engine.Effect) []engine.Number {
-	return engine.CardNumbers(engine.CardDef{Abilities: []engine.Ability{{Effects: effects}}})
-}
-
-// listing is e listing the numbers of the effects it runs in its
-// closure; e is an Ask or an EffectFunc (engine.Numbered).
-func listing(e engine.Effect, effects ...engine.Effect) engine.Effect {
-	ns := numbersOf(effects...)
-	if len(ns) == 0 {
-		return e
-	}
-	return engine.Numbered(e, ns...)
 }
 
 // combatDamageToAMonster triggers when the controller deals combat damage
@@ -812,26 +791,6 @@ func chosenLabels(g *engine.Game, cs []engine.Chosen) []engine.Msg {
 		}
 	}
 	return out
-}
-
-// discardN: the controller discards n loot cards of their choice.
-func discardN(n int) engine.Effect {
-	qs := make([]engine.Question, n)
-	for i := range qs {
-		qs[i] = engine.Question{Text: cardkit.AskDiscardWhich, Options: func(c *engine.Ctx, a []int) []engine.Msg {
-			return labelsOf(c.G, handLeft(c, a[:i]))
-		}}
-	}
-	return engine.Ask(func(c *engine.Ctx, a []int) {
-		left := append([]engine.ObjectID(nil), c.G.Players[c.Controller].Hand...)
-		for _, x := range a {
-			if x < 0 || x >= len(left) {
-				return
-			}
-			c.G.DiscardFromHand(c.Controller, left[x])
-			left = append(left[:x:x], left[x+1:]...)
-		}
-	}, qs...)
 }
 
 // mustAttackThis is "The active player must attack this once each turn

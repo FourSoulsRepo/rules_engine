@@ -1,0 +1,17 @@
+{
+  "title": "Isaac (3 HP with Breakfast, 2 damage) makes Tick's \"heal +1 HP\" a 2 with Magic Marker and kills the Fly: does Tick heal him by 2?",
+  "source": ["card magic_marker", "card tick", "card breakfast", "card fly", "R-ABIL-39"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["tick", "breakfast"], "hand": ["magic_marker"], "damage": 2}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rolls": [6]
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["tick", "ask.number.text 1", "ask.plus_one"]},
+    {"player": 0, "kind": "attack", "choices": ["fly"],
+     "expect": {"allowed": true, "monsters": [{"card": "fly", "dead": true}], "after": [{"player": 0, "damage": 0}]}}
+  ],
+  "expect": {"allowed": true}
+}

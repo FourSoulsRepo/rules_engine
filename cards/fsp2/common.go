@@ -19,18 +19,20 @@ var (
 
 // Pieces many cards share; they live in cardkit for every set.
 var (
-	extraLoot      = cardkit.ExtraLoot
-	discardOne     = cardkit.DiscardOne
-	rechargeAnItem = cardkit.RechargeAnItem
-	damageAPlayer  = cardkit.DamageAPlayer
-	damageAMonster = cardkit.DamageAMonster
-	damageAnything = cardkit.DamageAnything
-	changeRollBy   = cardkit.ChangeRollBy
-	giveThisAway   = cardkit.GiveThisAway
-	may            = cardkit.May
-	monstersInPlay = cardkit.MonstersInPlay
-	livingPlayers  = cardkit.LivingPlayers
-	playerLabel    = cardkit.PlayerLabel
+	extraLoot           = cardkit.ExtraLoot
+	discardOne          = cardkit.DiscardOne
+	discardLoot         = cardkit.DiscardLoot
+	discardHandThenLoot = cardkit.DiscardHandThenLoot
+	rechargeAnItem      = cardkit.RechargeAnItem
+	damageAPlayer       = cardkit.DamageAPlayer
+	damageAMonster      = cardkit.DamageAMonster
+	damageAnything      = cardkit.DamageAnything
+	changeRollBy        = cardkit.ChangeRollBy
+	giveThisAway        = cardkit.GiveThisAway
+	may                 = cardkit.May
+	monstersInPlay      = cardkit.MonstersInPlay
+	livingPlayers       = cardkit.LivingPlayers
+	playerLabel         = cardkit.PlayerLabel
 
 	attackRollOnThis    = cardkit.AttackRollOnThis
 	whenThisTakesDamage = cardkit.WhenThisTakesDamage
@@ -109,27 +111,6 @@ var rerollYourItems = engine.EffectFunc(func(c *engine.Ctx) {
 		}
 	}
 })
-
-// discardHandThenLoot is "Discard your hand, then loot n"; Loot reads n
-// through markers.
-func discardHandThenLoot(n int) engine.Effect {
-	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
-		for _, id := range append([]engine.ObjectID(nil), c.G.Players[c.Controller].Hand...) {
-			c.G.DiscardFromHand(c.Controller, id)
-		}
-		c.Do(engine.Loot(n))
-	}), engine.Number{Kind: engine.NumLoot, Value: n})
-}
-
-// discard is "Discard n loot cards": one hand question per card, as
-// many as n reads through markers (ADR 046).
-func discard(n int) engine.Effect {
-	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
-		for range c.Num(engine.NumText, n) {
-			c.Do(discardOne)
-		}
-	}), engine.Number{Kind: engine.NumText, Value: n})
-}
 
 // expandSlots is "expand monster slots by n".
 func expandSlots(n int) engine.Effect {

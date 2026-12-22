@@ -16,12 +16,7 @@ var ceremonialBlade = engine.CardDef{
 	Outside: true,
 	Tap:     true,
 	Abilities: []engine.Ability{
-		{
-			Kind:    engine.Activated,
-			Text:    "↷: Play an additional loot card this turn.",
-			Costs:   []engine.Cost{engine.Tap()},
-			Effects: []engine.Effect{engine.AddLootPlays(1)},
-		},
+		extraLoot, // "an additional": no number printed
 		{
 			Kind:    engine.Triggered,
 			Text:    "At the end of your turn, loot 1 and discard a loot card.",

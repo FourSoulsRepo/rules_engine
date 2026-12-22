@@ -72,12 +72,133 @@ var RechargeAtEndOfTurn = engine.Ability{
 	Effects: []engine.Effect{engine.RechargeSelf()},
 }
 
-// DiscardOne is "Discard 1 loot card." for the controller.
+// DiscardOne is "discard a loot card" for the controller: "a" prints
+// no number. A printed "Discard 1 loot card" is DiscardLoot(1), whose 1
+// Magic Marker may change.
 var DiscardOne = engine.Ask(func(c *engine.Ctx, a []int) {
 	if a[0] >= 0 {
 		c.G.DiscardFromHand(c.Controller, c.HandCard(a[0]))
 	}
 }, engine.HandQuestion(AskDiscardWhich))
+
+// DiscardLoot is "discard n loot cards" for the controller, picked one
+// at a time. n is printed: it reads through markers (PickQuestions).
+func DiscardLoot(n int) engine.Effect {
+	return engine.Numbered(discardLoot(n, func(c *engine.Ctx) int { return c.Num(engine.NumText, n) }), engine.Number{Kind: engine.NumText, Value: n})
+}
+
+// DiscardX is "discard x loot cards" where x is no printed number, e.g.
+// "where x is the number of souls you control": no marker changes it.
+func DiscardX(x int) engine.Effect {
+	return discardLoot(x, func(*engine.Ctx) int { return x })
+}
+
+// discardLoot is the Ask of DiscardLoot and DiscardX: count(c) cards.
+func discardLoot(n int, count func(c *engine.Ctx) int) engine.Effect {
+	return engine.Ask(func(c *engine.Ctx, a []int) {
+		left := c.G.Players[c.Controller].Hand
+		for _, id := range Picked(left, a) {
+			c.G.DiscardFromHand(c.Controller, id)
+		}
+	}, PickQuestions(n, count, engine.Question{Text: AskDiscardWhich}, HandLeft)...)
+}
+
+// PickQuestions ask for cards one at a time: q once for each card. n is
+// the count as printed; count(c) is the count now, e.g. n read through
+// markers. There is a question for each card it may come to (up to 6);
+// one past count(c) has no options, so it is never asked. left(c, a)
+// lists the cards left to pick after the answers a (LeftAfter).
+func PickQuestions(n int, count func(c *engine.Ctx) int, q engine.Question, left func(c *engine.Ctx, a []int) []engine.ObjectID) []engine.Question {
+	qs := make([]engine.Question, max(n, 6))
+	for i := range qs {
+		qs[i] = q
+		qs[i].Options = func(c *engine.Ctx, a []int) []engine.Msg {
+			if i >= count(c) {
+				return nil
+			}
+			return c.G.Labels(left(c, a))
+		}
+	}
+	return qs
+}
+
+// LeftAfter is ids without the ones picked one at a time: each answer
+// is an index into what is left after the answers before it. An answer
+// that picked none (-1) ends the picks: nothing is left to pick.
+func LeftAfter(ids []engine.ObjectID, picks []int) []engine.ObjectID {
+	left := slices.Clone(ids)
+	for _, i := range picks {
+		if i < 0 || i >= len(left) {
+			return nil
+		}
+		left = slices.Delete(left, i, i+1)
+	}
+	return left
+}
+
+// Picked lists the cards of ids the answers picked one at a time, as
+// LeftAfter reads them, in the order picked.
+func Picked(ids []engine.ObjectID, picks []int) []engine.ObjectID {
+	left := slices.Clone(ids)
+	var out []engine.ObjectID
+	for _, i := range picks {
+		if i < 0 || i >= len(left) {
+			break
+		}
+		out = append(out, left[i])
+		left = slices.Delete(left, i, i+1)
+	}
+	return out
+}
+
+// HandLeft is the controller's hand without the cards the answers a
+// picked (LeftAfter).
+func HandLeft(c *engine.Ctx, a []int) []engine.ObjectID {
+	return LeftAfter(c.G.Players[c.Controller].Hand, a)
+}
+
+// DiscardHandThenLoot is "discard your hand, then loot n"; Loot reads
+// n through markers.
+func DiscardHandThenLoot(n int) engine.Effect {
+	return Listing(engine.EffectFunc(func(c *engine.Ctx) {
+		for _, id := range slices.Clone(c.G.Players[c.Controller].Hand) {
+			c.G.DiscardFromHand(c.Controller, id)
+		}
+		c.Do(engine.Loot(n))
+	}), engine.Loot(n))
+}
+
+// NumbersIn lists the printed numbers of effects, as CardNumbers finds
+// them in an ability's effects.
+func NumbersIn(effects ...engine.Effect) []engine.Number {
+	return engine.CardNumbers(engine.CardDef{Abilities: []engine.Ability{{Effects: effects}}})
+}
+
+// Listing is e listing the printed numbers of the effects it runs in
+// its closure (NumbersIn); e is an Ask or an EffectFunc
+// (engine.Numbered). With no numbers it is e itself.
+func Listing(e engine.Effect, effects ...engine.Effect) engine.Effect {
+	ns := NumbersIn(effects...)
+	if len(ns) == 0 {
+		return e
+	}
+	return engine.Numbered(e, ns...)
+}
+
+// UnprintedStatic is s whose amount the card writes in words ("an
+// additional time"): its amount becomes a Value func, which has no
+// number Magic Marker may change (ADR 046 item 4).
+func UnprintedStatic(s engine.Static) engine.Static {
+	n := s.Amount
+	s.Value = func(*engine.Game, engine.ObjectID) int { return n }
+	return s
+}
+
+// Additional is "you may … an additional time" as a static: YouHave(s,
+// 1) whose 1 the card writes in words (UnprintedStatic).
+func Additional(s engine.Stat) engine.Static {
+	return UnprintedStatic(engine.YouHave(s, 1))
+}
 
 // DamageEqualToRoll deals damage equal to the roll to target 0. It
 // prints no number (engine.EqualToRoll).
@@ -118,24 +239,25 @@ func LookMayBottom(d engine.DeckKind) engine.Effect {
 }
 
 // OneOnTop is "Look at the top 5 cards of the deck. Put 1 on top and the
-// rest on the bottom". The rest go in random order (Q-22). The 5 reads
-// through markers (ADR 046); the 1 does not yet.
+// rest on the bottom". The rest go in random order (Q-22). The 5 and the
+// 1 read through markers (ADR 046): a "Put 2" asks again among the cards
+// left, and the first card picked ends on top.
 func OneOnTop(d engine.DeckKind) engine.Effect {
 	top5 := func(c *engine.Ctx) []engine.ObjectID { return c.G.DeckTop(d, c.Num(engine.NumText, 5)) }
+	left := func(c *engine.Ctx, a []int) []engine.ObjectID { return LeftAfter(top5(c), a) }
+	qs := PickQuestions(1, func(c *engine.Ctx) int { return c.Num(engine.NumText, 1) }, engine.Question{Text: AskOneOnTop, Looks: left}, left)
 	return engine.Numbered(engine.Ask(func(c *engine.Ctx, a []int) {
 		top := top5(c)
 		c.G.LookAt(c.Controller, top...)
-		if a[0] < 0 || a[0] >= len(top) {
+		picked := Picked(top, a)
+		if len(picked) == 0 {
 			return
 		}
-		c.G.ToBottomRandom(d, append(top[:a[0]:a[0]], top[a[0]+1:]...))
-	}, engine.Question{
-		Text: AskOneOnTop,
-		Options: func(c *engine.Ctx, _ []int) []engine.Msg {
-			return c.G.Labels(top5(c))
-		},
-		Looks: func(c *engine.Ctx, _ []int) []engine.ObjectID { return top5(c) },
-	}), engine.Number{Kind: engine.NumText, Value: 5})
+		c.G.ToBottomRandom(d, LeftAfter(top, a[:len(picked)]))
+		if len(picked) > 1 {
+			c.G.SetDeckTop(d, picked)
+		}
+	}, qs...), engine.Number{Kind: engine.NumText, Value: 5}, engine.Number{Kind: engine.NumText, Value: 1})
 }
 
 // KeepOrBottom are the options "keep it on top" and "put it on the
@@ -156,13 +278,14 @@ func DieFaces(*engine.Ctx, []int) []engine.Msg {
 // YesNo are the options "yes" and "no".
 func YesNo(*engine.Ctx, []int) []engine.Msg { return engine.Options(engine.AskYes, engine.AskNo) }
 
-// May asks "yes or no" and runs the effects on yes: "you may …".
+// May asks "yes or no" and runs the effects on yes: "you may …". It
+// lists the printed numbers of the effects (Listing).
 func May(question engine.Key, effects ...engine.Effect) engine.Effect {
-	return engine.Ask(func(c *engine.Ctx, a []int) {
+	return Listing(engine.Ask(func(c *engine.Ctx, a []int) {
 		if a[0] == 0 {
 			c.Do(effects...)
 		}
-	}, engine.Question{Text: question, Options: YesNo})
+	}, engine.Question{Text: question, Options: YesNo}), effects...)
 }
 
 // PutBackInOrder is "look at the top n cards of the deck. Put them back in
@@ -414,36 +537,21 @@ var KillAPlayer = engine.Ask(func(c *engine.Ctx, a []int) {
 }, PickAPlayer(AskKillPlayer))
 
 // ForcedDiscardQuestions is the controller picks a player, who then picks
-// n cards from their hand, one at a time. n reads through markers: a
-// question for each card it may come to (up to 6); one past the count
-// has no options and is never asked. ForcedDiscardOf lists the number.
+// n cards from their hand, one at a time. n reads through markers
+// (PickQuestions). ForcedDiscardOf lists the number.
 func ForcedDiscardQuestions(n int) []engine.Question {
-	qs := []engine.Question{PickAPlayer(AskWhoDiscards)}
-	for i := range max(n, 6) {
-		qs = append(qs, engine.Question{
-			Text:   AskDiscardWhich,
-			Player: func(c *engine.Ctx, a []int) engine.PlayerID { return LivingPlayers(c.G, engine.NoPlayer)[a[0]] },
-			Options: func(c *engine.Ctx, a []int) []engine.Msg {
-				if a[0] < 0 || i >= c.Num(engine.NumText, n) {
-					return nil
-				}
-				return c.G.Labels(forcedLeft(c, a))
-			},
-		})
-	}
-	return qs
+	return append([]engine.Question{PickAPlayer(AskWhoDiscards)}, PickQuestions(n, func(c *engine.Ctx) int { return c.Num(engine.NumText, n) }, engine.Question{
+		Text:   AskDiscardWhich,
+		Player: func(c *engine.Ctx, a []int) engine.PlayerID { return LivingPlayers(c.G, engine.NoPlayer)[a[0]] },
+	}, forcedLeft)...)
 }
 
 // forcedLeft is the chosen player's hand without the cards picked so far.
 func forcedLeft(c *engine.Ctx, a []int) []engine.ObjectID {
-	left := append([]engine.ObjectID(nil), c.G.Players[LivingPlayers(c.G, engine.NoPlayer)[a[0]]].Hand...)
-	for _, i := range a[1:] {
-		if i < 0 || i >= len(left) {
-			break
-		}
-		left = append(left[:i:i], left[i+1:]...)
+	if a[0] < 0 {
+		return nil
 	}
-	return left
+	return LeftAfter(c.G.Players[LivingPlayers(c.G, engine.NoPlayer)[a[0]]].Hand, a[1:])
 }
 
 // ForcedDiscard discards the cards picked by ForcedDiscardQuestions.
@@ -453,13 +561,8 @@ func ForcedDiscard(n int) func(c *engine.Ctx, a []int) {
 			return
 		}
 		p := LivingPlayers(c.G, engine.NoPlayer)[a[0]]
-		left := append([]engine.ObjectID(nil), c.G.Players[p].Hand...)
-		for _, i := range a[1:min(c.Num(engine.NumText, n)+1, len(a))] {
-			if i < 0 || i >= len(left) {
-				break
-			}
-			c.G.DiscardFromHand(p, left[i])
-			left = append(left[:i:i], left[i+1:]...)
+		for _, id := range Picked(c.G.Players[p].Hand, a[1:min(c.Num(engine.NumText, n)+1, len(a))]) {
+			c.G.DiscardFromHand(p, id)
 		}
 	}
 }
@@ -571,16 +674,17 @@ func WhenThisDealsDamage(combat bool) engine.Trigger {
 }
 
 // ForRoller runs effects as if the event's player controlled them: "they
-// gain 1¢" on a monster card.
+// gain 1¢" on a monster card. It lists the printed numbers of the
+// effects (Listing); they read through the markers of this card.
 func ForRoller(effects ...engine.Effect) engine.Effect {
-	return engine.EffectFunc(func(c *engine.Ctx) {
+	return Listing(engine.EffectFunc(func(c *engine.Ctx) {
 		if c.EventPlayer == engine.NoPlayer {
 			return
 		}
 		them := *c
 		them.Controller = c.EventPlayer
 		them.Do(effects...)
-	})
+	}), effects...)
 }
 
 // RollerDiscards is "they discard a loot card".

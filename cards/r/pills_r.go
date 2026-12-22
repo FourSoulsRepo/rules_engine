@@ -31,38 +31,17 @@ var pillsR = engine.CardDef{
 }
 
 // handToLootTop: the controller puts n cards from their hand on top of
-// the loot deck, one at a time; the last one picked ends on top.
+// the loot deck, one at a time; the last one picked ends on top. n is
+// printed: it reads through markers (cardkit.PickQuestions).
 func handToLootTop(n int) engine.Effect {
-	qs := make([]engine.Question, n)
-	for i := range qs {
-		text := cardkit.AskPutWhichCardOnTop
-		if n > 1 {
-			text = pillsRPutNext
-		}
-		qs[i] = engine.Question{Text: text, Options: func(c *engine.Ctx, a []int) []engine.Msg {
-			return labelsOf(c.G, handLeft(c, a))
-		}}
+	text := cardkit.AskPutWhichCardOnTop
+	if n > 1 {
+		text = pillsRPutNext
 	}
-	return engine.Ask(func(c *engine.Ctx, a []int) {
-		left := append([]engine.ObjectID(nil), c.G.Players[c.Controller].Hand...)
-		for _, i := range a {
-			if i < 0 || i >= len(left) {
-				return
-			}
-			c.G.HandToDeckTop(c.Controller, left[i])
-			left = append(left[:i:i], left[i+1:]...)
+	count := func(c *engine.Ctx) int { return c.Num(engine.NumText, n) }
+	return engine.Numbered(engine.Ask(func(c *engine.Ctx, a []int) {
+		for _, id := range cardkit.Picked(c.G.Players[c.Controller].Hand, a) {
+			c.G.HandToDeckTop(c.Controller, id)
 		}
-	}, qs...)
-}
-
-// handLeft is the controller's hand without the cards picked so far.
-func handLeft(c *engine.Ctx, a []int) []engine.ObjectID {
-	left := append([]engine.ObjectID(nil), c.G.Players[c.Controller].Hand...)
-	for _, i := range a {
-		if i < 0 || i >= len(left) {
-			return nil
-		}
-		left = append(left[:i:i], left[i+1:]...)
-	}
-	return left
+	}, cardkit.PickQuestions(n, count, engine.Question{Text: text}, cardkit.HandLeft)...), engine.Number{Kind: engine.NumText, Value: n})
 }

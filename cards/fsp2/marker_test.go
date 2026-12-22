@@ -1,6 +1,7 @@
 package fsp2
 
 import (
+	"slices"
 	"testing"
 
 	engine "github.com/FourSoulsRepo/rules_engine"
@@ -166,5 +167,22 @@ func TestMarkedGimpyGains3ATK(t *testing.T) {
 func TestTelepathyPrintsNoRoll(t *testing.T) {
 	if ns := engine.CardNumbers(telepathyForDummies); len(ns) != 0 {
 		t.Errorf("CardNumbers = %+v, want none", ns)
+	}
+}
+
+// TestBagOTrashAdditionalIsNoNumber: "Pay 3¢: Play an additional loot
+// card this turn" (card bag_o_trash) prints no 1 there: the numbers
+// Magic Marker may change are the costs 3, 4 and 6, "Loot 1" and "Deal
+// 1 damage".
+func TestBagOTrashAdditionalIsNoNumber(t *testing.T) {
+	want := []engine.Number{
+		{Kind: engine.NumText, Value: 3},
+		{Kind: engine.NumText, Value: 4},
+		{Kind: engine.NumLoot, Value: 1},
+		{Kind: engine.NumText, Value: 6},
+		{Kind: engine.NumDamage, Value: 1},
+	}
+	if got := engine.CardNumbers(bagOTrash); !slices.Equal(got, want) {
+		t.Errorf("CardNumbers = %+v, want %+v", got, want)
 	}
 }

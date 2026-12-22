@@ -1,6 +1,9 @@
 package r
 
-import engine "github.com/FourSoulsRepo/rules_engine"
+import (
+	engine "github.com/FourSoulsRepo/rules_engine"
+	"github.com/FourSoulsRepo/rules_engine/cards/cardkit"
+)
 
 // Berserk (Eternal Treasure Card)
 //
@@ -13,7 +16,7 @@ var berserk = engine.CardDef{
 	Copies:  1,
 	Eternal: true,
 	Outside: true,
-	Statics: []engine.Static{engine.YouHave(engine.StatAttacks, 1)},
+	Statics: []engine.Static{cardkit.Additional(engine.StatAttacks)}, // "an additional": no number printed
 	Abilities: []engine.Ability{{
 		Kind: engine.Triggered,
 		Text: "Each time you kill a monster, gain +1 HP till end of turn.",

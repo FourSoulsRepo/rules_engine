@@ -23,7 +23,7 @@ var charmedBony = engine.CardDef{
 			Kind:    engine.Triggered,
 			Text:    "Each time the attacking player rolls an attack roll of 6, they deal 1 damage to a player.",
 			Trigger: cardkit.AttackRollOnThis(6),
-			Effects: []engine.Effect{listing(cardkit.ForRoller(cardkit.DamageAPlayer(1, false)), cardkit.DamageAPlayer(1, false))},
+			Effects: []engine.Effect{cardkit.ForRoller(cardkit.DamageAPlayer(1, false))},
 		},
 	},
 }

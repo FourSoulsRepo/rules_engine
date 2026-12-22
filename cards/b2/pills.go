@@ -19,7 +19,7 @@ var pills = engine.CardDef{
 			Effects: []engine.Effect{engine.Roll(engine.RollTable{}.
 				Results(1, 2, engine.Loot(1)).
 				Results(3, 4, engine.Loot(3)).
-				Results(5, 6, discardOne))},
+				Results(5, 6, discardLoot(1)))},
 		},
 	},
 }

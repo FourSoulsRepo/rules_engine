@@ -15,7 +15,7 @@ var bagOTrash = engine.CardDef{
 	Eternal: true,
 	Outside: true,
 	Abilities: []engine.Ability{
-		{Kind: engine.Activated, Text: "Pay 3¢: Play an additional loot card this turn.", Costs: []engine.Cost{engine.PayCents(3)}, Effects: []engine.Effect{engine.AddLootPlays(1)}},
+		{Kind: engine.Activated, Text: "Pay 3¢: Play an additional loot card this turn.", Costs: []engine.Cost{engine.PayCents(3)}, Effects: []engine.Effect{engine.Unprinted(engine.AddLootPlays(1))}},
 		{Kind: engine.Activated, Text: "Pay 4¢: Loot 1.", Costs: []engine.Cost{engine.PayCents(4)}, Effects: []engine.Effect{engine.Loot(1)}},
 		{
 			Kind:    engine.Activated,

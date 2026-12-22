@@ -1,6 +1,9 @@
 package r
 
-import engine "github.com/FourSoulsRepo/rules_engine"
+import (
+	engine "github.com/FourSoulsRepo/rules_engine"
+	"github.com/FourSoulsRepo/rules_engine/cards/cardkit"
+)
 
 // Pity For The Poor (Room Card)
 //
@@ -11,13 +14,5 @@ var pityForThePoor = engine.CardDef{
 	Copies: 1,
 	// Every purchase is free while they have the fewest souls (Q-21).
 	// The -1000 is no printed number: a Value func lists none.
-	Statics: []engine.Static{freeFor(playersWith(engine.StatShopPrice, -1000, fewestOf(soulCount)))},
-}
-
-// freeFor gives s its amount by a Value func: "for 0¢" prints no number
-// Magic Marker could change, so CardNumbers lists none (ADR 046 item 4).
-func freeFor(s engine.Static) engine.Static {
-	n := s.Amount
-	s.Value = func(*engine.Game, engine.ObjectID) int { return n }
-	return s
+	Statics: []engine.Static{cardkit.UnprintedStatic(playersWith(engine.StatShopPrice, -1000, fewestOf(soulCount)))},
 }

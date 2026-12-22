@@ -1,0 +1,17 @@
+{
+  "title": "Isaac makes \"put 1 card from your hand on top\" of his Pills! a 2 with Magic Marker and rolls a 3: does he loot 3, then put Bomb! and A Penny on the loot deck, A Penny on top?",
+  "source": ["card magic_marker", "card pills_r", "R-ABIL-39", "R-CARD-06"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "hand": ["magic_marker", "bomb"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "decks": {"loot": ["a_penny", "two_cents", "three_cents", "four_cents"]},
+    "stack": [{"kind": "play", "card": "pills_r", "owner": 0}],
+    "rolls": [3]
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["pills_r", "ask.number.text 1", "ask.plus_one", "bomb", "a_penny"]}
+  ],
+  "expect": {"allowed": true, "resolved_rolls": [3], "decks": {"loot": ["a_penny", "bomb", "four_cents"]}, "discards": {"loot": ["pills_r", "magic_marker"]}, "after": [{"player": 0, "hand_cards": ["two_cents", "three_cents"]}]}
+}

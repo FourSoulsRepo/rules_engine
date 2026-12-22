@@ -20,7 +20,7 @@ var cursedPsyHorf = engine.CardDef{
 			Trigger: engine.Trigger{On: engine.EvActivated, Match: func(g *engine.Game, _ engine.ObjectID, e engine.Event) bool {
 				return g.Object(e.Object).Role == engine.RoleItem
 			}},
-			Effects: []engine.Effect{engine.Numbered(forRoller(engine.DealDamage(1, engine.You)), engine.Number{Kind: engine.NumDamage, Value: 1})},
+			Effects: []engine.Effect{forRoller(engine.DealDamage(1, engine.You))},
 		},
 	},
 }

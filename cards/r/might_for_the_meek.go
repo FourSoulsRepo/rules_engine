@@ -1,6 +1,9 @@
 package r
 
-import engine "github.com/FourSoulsRepo/rules_engine"
+import (
+	engine "github.com/FourSoulsRepo/rules_engine"
+	"github.com/FourSoulsRepo/rules_engine/cards/cardkit"
+)
 
 // Might For The Meek (Room Card)
 //
@@ -11,6 +14,6 @@ var mightForTheMeek = engine.CardDef{
 	Copies: 1,
 	Statics: []engine.Static{
 		playersWith(engine.StatPlayerATK, 1, fewestOf(soulCount)),
-		playersWith(engine.StatAttacks, 1, fewestOf(soulCount)),
+		cardkit.UnprintedStatic(playersWith(engine.StatAttacks, 1, fewestOf(soulCount))), // "an additional": no number printed
 	},
 }

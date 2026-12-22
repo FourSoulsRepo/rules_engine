@@ -13,6 +13,6 @@ var butterFingers = engine.CardDef{
 		Kind:    engine.Triggered,
 		Text:    "At the end of each turn, the active player discards a loot card.",
 		Trigger: atEndOfTheTurn(),
-		Effects: []engine.Effect{discardN(1)},
+		Effects: []engine.Effect{discardOne},
 	}},
 }

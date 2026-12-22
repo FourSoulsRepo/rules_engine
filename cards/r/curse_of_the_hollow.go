@@ -18,7 +18,7 @@ var curseOfTheHollow = engine.CardDef{
 		Note:    func(c *engine.Ctx) []int { return []int{c.G.SoulValue(c.Controller)} }, // read as it goes on the stack (Q-67)
 		Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
 			if x := c.Noted[0]; x > 0 {
-				c.Do(discardN(x), engine.LoseCents(x))
+				c.Do(discardX(x), engine.LoseCents(x)) // x is no printed number
 			}
 		})},
 	}},

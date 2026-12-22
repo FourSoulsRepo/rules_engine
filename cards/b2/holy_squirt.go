@@ -18,7 +18,7 @@ var holySquirt = engine.CardDef{
 			Kind:    engine.Triggered,
 			Text:    "Each time a player rolls a 5, they loot 1.",
 			Trigger: playerRollOf(5),
-			Effects: []engine.Effect{engine.Numbered(forRoller(engine.Loot(1)), engine.Number{Kind: engine.NumLoot, Value: 1})},
+			Effects: []engine.Effect{forRoller(engine.Loot(1))},
 		},
 	},
 }
