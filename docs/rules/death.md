@@ -27,3 +27,4 @@ Sources: S-OFF Death; S-RU Смерть.
 17. **R-DEATH-17** A player dies at most once per turn.
 18. **R-DEATH-18** Dead players cannot be healed by abilities; everyone, dead or alive, heals to full at the end of every turn (R-TURN-13).
 19. **R-DEATH-19** A player who died on another player's turn is alive again when that turn ends.
+20. **R-DEATH-20** A "next time … would die, prevent" effect made while that death is on the stack prevents it: the death leaves the stack (R-DEATH-02, R-MECH-46; Q-80).

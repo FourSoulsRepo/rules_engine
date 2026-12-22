@@ -1129,6 +1129,7 @@ On 2026-12-22 the owner said of Q-80 to Q-99: "I don't know; research from what 
 8. Status: **Resolved** (2026-12-22, from sources): (a), it stops the pending death.
 9. Basis: **Official** (S-OFF; Yuggy).
 10. Engine: must change; bug 19.297.
+11. Fixed in 19.297: `WardDeath` stops a death already on the stack; R-DEATH-20.
 
 ### Q-81 Boss Rush! with fewer than 2 bosses left
 

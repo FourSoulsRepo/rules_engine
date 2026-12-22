@@ -481,6 +481,18 @@ func (g *Game) useDeathWard(p PlayerID) bool {
 	return false
 }
 
+// wardPendingDeath uses p's death ward on p's death already on the
+// stack, the one that resolves next (Q-80, 19.297).
+func (g *Game) wardPendingDeath(p PlayerID) {
+	for i := len(g.Stack) - 1; i >= 0; i-- {
+		if it := g.Stack[i]; it.Kind == StackDeath && it.Target.IsPlayer && it.Target.Player == p {
+			g.CancelStackItem(it.ID)
+			g.useDeathWard(p)
+			return
+		}
+	}
+}
+
 // useNextAttackRoll returns and uses up the "next attack roll this turn"
 // boosts that apply to p's attack roll: p's own and anyone's (R-ATK-19).
 func (g *Game) useNextAttackRoll(p PlayerID) int {

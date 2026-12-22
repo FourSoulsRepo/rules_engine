@@ -1087,11 +1087,19 @@ func (g *Game) Ability(ref AbilityRef) Ability { return g.ability(ref) }
 // WardDeath is "Choose a player. The next time that player would die this
 // turn, prevent it. If it's their turn, cancel everything that hasn't
 // resolved and end it." (Holy Mantle, Holy Card).
+//
+// A death of that player already on the stack is the next one: the ward
+// removes it at once. A death is stopped if it is prevented by the time it
+// resolves (S-OFF Death, R-DEATH-02); "prevent death" removes it from the
+// stack (S-OFF Prevent, R-MECH-46; Q-80, 19.297).
 func WardDeath(t int) Effect {
 	return EffectFunc(func(c *Ctx) {
-		if t < len(c.Targets) {
-			c.G.Boosts = append(c.G.Boosts, Boost{Source: c.Source, Stat: StatDeathWard, Player: c.Targets[t].Player, Amount: 1})
+		if t >= len(c.Targets) {
+			return
 		}
+		p := c.Targets[t].Player
+		c.G.Boosts = append(c.G.Boosts, Boost{Source: c.Source, Stat: StatDeathWard, Player: p, Amount: 1})
+		c.G.wardPendingDeath(p)
 	})
 }
 
