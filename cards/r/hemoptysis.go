@@ -2,6 +2,9 @@ package r
 
 import engine "github.com/FourSoulsRepo/rules_engine"
 
+// hemoptysisATK is the 1 of "Its {ATK} becomes 1".
+var hemoptysisATK = engine.Number{Kind: engine.NumStat, Value: 1, Stat: engine.StatMonsterATK}
+
 // Hemoptysis (Eternal Treasure Card)
 //
 //	{Tap Effect}Put a counter on this.
@@ -27,11 +30,12 @@ var hemoptysis = engine.CardDef{
 		{
 			Kind:    engine.Activated,
 			Text:    "$ Remove a counter from this: Choose a monster. Its ATK becomes 1.",
-			Costs:   []engine.Cost{engine.RemoveCounters(1)},
+			Costs:   []engine.Cost{engine.RemoveACounter()}, // "a counter": no printed 1
 			Targets: []engine.TargetSpec{engine.Choose(engine.TargetMonster)},
-			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
-				c.G.Object(c.Targets[0].Object).ATKSet = 1 + 1
-			})},
+			Effects: []engine.Effect{engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
+				// ATKSet is the ATK plus 1; "becomes 1" reads through markers.
+				c.G.Object(c.Targets[0].Object).ATKSet = c.G.NumberNow(c.Source, hemoptysisATK) + 1
+			}), hemoptysisATK)},
 		},
 		{
 			Kind:    engine.Activated,

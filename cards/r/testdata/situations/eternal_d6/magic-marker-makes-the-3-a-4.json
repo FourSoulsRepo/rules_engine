@@ -1,0 +1,22 @@
+{
+  "title": "Isaac removes Eternal D6's 2 counters, then Magic Marker makes its \"2 or 3\" a \"2 or 4\": does his 4 on the Fly become a 1 and miss, then a 6 kill it?",
+  "source": ["card eternal_d6", "card magic_marker", "card fly", "R-DICE-12", "R-ABIL-39"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["eternal_d6"], "counters": [{"card": "eternal_d6", "count": 2}], "hand": ["magic_marker"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly"],
+    "decks": {"monster": ["clotty"]},
+    "rolls": [4, 6]
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "eternal_d6", "ability": 1,
+     "expect": {"allowed": true, "after": [{"player": 0, "counters": [{"card": "eternal_d6", "count": 0}]}]}},
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["eternal_d6", "ask.number.roll 3", "ask.plus_one"],
+     "expect": {"allowed": true}},
+    {"player": 0, "kind": "attack", "choices": ["fly"],
+     "expect": {"allowed": true, "resolved_rolls": [1, 6], "monsters": [{"card": "fly", "dead": true}],
+       "after": [{"player": 0, "damage": 1, "cents": 1}]}}
+  ],
+  "expect": {"allowed": true}
+}

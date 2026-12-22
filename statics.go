@@ -94,14 +94,17 @@ func (g *Game) Parts(stat Stat, p PlayerID, subject ObjectID) []Part {
 	return out
 }
 
-// amount is the static's amount for its object. A printed amount reads
-// through the markers on it and keeps its sign (ADR 046 item 4).
+// amount is the static's amount for its object. A fixed amount reads
+// through the markers on it and keeps its sign (ADR 046 item 4). A flag
+// stat's amount is no number, so nothing marks it, unless its card
+// lists it as a NumStat number of that stat: Curse of Fatigue's "1
+// item" is its StatRechargeLimit amount.
 func (s Static) amount(g *Game, self ObjectID) int {
 	if s.Value != nil {
 		return s.Value(g, self)
 	}
-	if n, ok := s.number(); ok && len(g.Markers) > 0 {
-		return g.NumberNow(self, Number{Kind: NumStat, Value: s.Amount, Stat: n.Stat})
+	if s.Amount != 0 && len(g.Markers) > 0 {
+		return g.NumberNow(self, Number{Kind: NumStat, Value: s.Amount, Stat: s.Stat})
 	}
 	return s.Amount
 }

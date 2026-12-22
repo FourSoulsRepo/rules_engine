@@ -47,11 +47,14 @@ func (g *Game) firstTarget(in Intent) (TargetSpec, bool) {
 	default:
 		return TargetSpec{}, false
 	}
-	ab := g.ability(ref)
-	if len(ab.Modes) > 0 || len(ab.Targets) == 0 {
+	if len(g.ability(ref).Modes) > 0 {
 		return TargetSpec{}, false
 	}
-	return ab.Targets[0], true
+	specs := g.targetSpecs(in.Objects[0], ref, 0)
+	if len(specs) == 0 {
+		return TargetSpec{}, false
+	}
+	return specs[0], true
 }
 
 // targetReason is the short reason a click on a wrong target shows:

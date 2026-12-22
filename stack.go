@@ -92,10 +92,12 @@ func (g *Game) push(it StackItem) int {
 	g.StackSeq++
 	it.ID = g.StackSeq
 	g.noteValues(&it)
-	if it.Kind == StackRoll && it.Controller != NoPlayer && it.Roll == 0 && len(g.ManyDice) == 0 && g.bonus(StatTwoDiceLeftChooses, NoPlayer, 0) > 0 {
+	if it.Kind == StackRoll && it.Controller != NoPlayer && it.Roll == 0 && len(g.ManyDice) == 0 {
 		// "If a player would roll a dice, they instead roll 2 dice. The
 		// player to their left chooses one of the rolls as the result."
-		g.ManyDice = append(g.ManyDice, ManyDice{Chooser: g.next(it.Controller), Dice: 2})
+		if dice := g.twoDice(); dice > 1 {
+			g.ManyDice = append(g.ManyDice, ManyDice{Chooser: g.next(it.Controller), Dice: dice})
+		}
 	}
 	if it.Kind == StackRoll && it.Controller != NoPlayer && len(g.ManyDice) > 0 && g.ManyDice[0].StackID == 0 {
 		// "They instead roll 4 dice. You choose one of the rolls." The
@@ -497,6 +499,15 @@ func (g *Game) wardPendingDeath(p PlayerID) {
 }
 
 // useNextAttackRoll returns and uses up the "next attack roll this turn"
+// twoDice is how many dice a player rolls instead of one, or 0: the
+// most of the statics in play. Cursed Lil Haunt's amount is its printed
+// "2 dice", read through markers (ADR 046); 1 die is a plain roll.
+func (g *Game) twoDice() int {
+	dice := 0
+	g.eachPart(StatTwoDiceLeftChooses, NoPlayer, 0, func(pt Part) { dice = max(dice, pt.Amount) })
+	return dice
+}
+
 // boosts that apply to p's attack roll: p's own and anyone's (R-ATK-19).
 func (g *Game) useNextAttackRoll(p PlayerID) int {
 	total := 0
@@ -518,9 +529,16 @@ func (g *Game) useNextAttackRoll(p PlayerID) int {
 // odds a client shows (15.94) share it.
 func (g *Game) rollResult(n, bonus int) int {
 	r := min(max(n+bonus, 1), 6)
-	if (r == 2 || r == 3) && g.bonus(StatRollToOne, NoPlayer, 0) > 0 {
-		r = 1
-	}
+	changed := false
+	g.eachPart(StatRollToOne, NoPlayer, 0, func(pt Part) {
+		// "if a player would roll a 2 or 3, it becomes a 1 instead": its
+		// three printed results read through markers on the source
+		// (ADR 046). A replacement changes the roll once.
+		num := func(n int) int { return g.Num(pt.Source, NumRoll, n) }
+		if !changed && (r == num(2) || r == num(3)) {
+			r, changed = num(1), true
+		}
+	})
 	return r
 }
 

@@ -303,7 +303,7 @@ func (g *Game) stackedChoices(ref AbilityRef, p PlayerID, src ObjectID, labels [
 		mode = modes[i]
 	}
 	var chosen []Chosen
-	for _, spec := range g.targetSpecs(ref, mode) {
+	for _, spec := range g.targetSpecs(src, ref, mode) {
 		opts, msgs := g.targetOptions(spec, p, src)
 		i, err := pick("target", msgs)
 		if err != nil {

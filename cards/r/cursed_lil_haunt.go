@@ -14,5 +14,7 @@ var cursedLilHaunt = engine.CardDef{
 	ATK:       1,
 	Rewards:   []engine.Reward{{Kind: engine.RewardLoot, Amount: 1}},
 	ThreePlus: true,
-	Statics:   []engine.Static{engine.MonstersHave(engine.StatTwoDiceLeftChooses, 1)},
+	// The amount is the printed "2 dice", read through markers (ADR 046).
+	Statics: []engine.Static{engine.MonstersHave(engine.StatTwoDiceLeftChooses, 2)},
+	Numbers: []engine.Number{{Kind: engine.NumStat, Value: 2, Stat: engine.StatTwoDiceLeftChooses}},
 }

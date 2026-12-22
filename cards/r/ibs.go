@@ -31,15 +31,15 @@ var ibs = engine.CardDef{
 			},
 		},
 		{
-			Kind:  engine.Activated,
-			Text:  "$ Discard 2 loot cards: Cancel the ↷ or $ ability of an item or loot being played.",
-			Costs: []engine.Cost{engine.DiscardChosen(0), engine.DiscardChosen(1)},
-			Targets: []engine.TargetSpec{
-				engine.Choose(engine.TargetYourHandCard),
-				engine.ChooseWhere(engine.TargetYourHandCard, engine.NotChosen),
-				engine.Choose(engine.TargetStackAbility),
-			},
-			Effects: []engine.Effect{engine.CancelTarget(2)},
+			Kind: engine.Activated,
+			Text: "$ Discard 2 loot cards: Cancel the ↷ or $ ability of an item or loot being played.",
+			// The 2 cards are the first targets; Magic Marker may make them
+			// 1 or 3, so the ability to cancel is the last (ADR 046).
+			Costs:   []engine.Cost{engine.DiscardLoot(2)},
+			Targets: []engine.TargetSpec{engine.Choose(engine.TargetStackAbility)},
+			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
+				c.G.CancelStackItem(c.Targets[len(c.Targets)-1].StackID)
+			})},
 		},
 	},
 }

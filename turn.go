@@ -1,5 +1,7 @@
 package rulesengine
 
+import "slices"
+
 // Step is where the turn is (R-TURN).
 type Step int
 
@@ -397,7 +399,7 @@ func (g *Game) recharge(p PlayerID) {
 	if g.bonus(StatNoCharRecharge, p, 0) == 0 {
 		g.Object(pl.Character).Charged = true
 	}
-	if g.bonus(StatRechargeLimit, p, 0) > 0 {
+	if limit := g.rechargeLimit(p); limit > 0 {
 		// "You can't recharge more than 1 item during your recharge step."
 		var items []ObjectID
 		for _, id := range pl.InPlay {
@@ -405,11 +407,11 @@ func (g *Game) recharge(p PlayerID) {
 				items = append(items, id)
 			}
 		}
-		if len(items) > 1 {
+		if len(items) > limit {
 			// The character's recharge has its event now; the item's
 			// comes with the answer (19.175).
 			g.emit(Event{Kind: EvRecharged, Player: p})
-			g.ask(Choice{Purpose: ChooseRecharge, Player: p, Rule: "R-TURN-02", Objects: items}, g.Labels(items))
+			g.askRecharge(p, items, limit)
 			return
 		}
 		for _, id := range items {
@@ -424,6 +426,46 @@ func (g *Game) recharge(p PlayerID) {
 		}
 	}
 	g.emit(Event{Kind: EvRecharged, Player: p})
+}
+
+// rechargeLimit is how many items p may recharge in their recharge
+// step, or 0 for all: the smallest limit on them. A printed limit reads
+// through markers (Curse of Fatigue's "1 item", ADR 046); "one item" in
+// words is 1 (Heavy Is The Head).
+func (g *Game) rechargeLimit(p PlayerID) int {
+	limit := 0
+	g.eachPart(StatRechargeLimit, p, 0, func(pt Part) {
+		if pt.Amount > 0 && (limit == 0 || pt.Amount < limit) {
+			limit = pt.Amount
+		}
+	})
+	return limit
+}
+
+// askRecharge asks p which of the spent items to recharge, one at a
+// time, n in all. Amount keeps the picks left after this one; it is 0
+// for the printed limit of 1.
+func (g *Game) askRecharge(p PlayerID, items []ObjectID, n int) {
+	g.ask(Choice{Purpose: ChooseRecharge, Player: p, Rule: "R-TURN-02", Objects: items, Amount: n - 1}, g.Labels(items))
+}
+
+// answerRecharge recharges the picked item; with picks left, it asks
+// again while the rest are more than those, else recharges the rest.
+func (g *Game) answerRecharge(c Choice, i int) {
+	g.Object(c.Objects[i]).Charged = true
+	g.emit(Event{Kind: EvRecharged, Player: c.Player})
+	if c.Amount <= 0 {
+		return
+	}
+	rest := slices.Delete(slices.Clone(c.Objects), i, i+1)
+	if len(rest) > c.Amount {
+		g.askRecharge(c.Player, rest, c.Amount)
+		return
+	}
+	for _, id := range rest {
+		g.Object(id).Charged = true
+	}
+	g.emit(Event{Kind: EvRecharged, Player: c.Player})
 }
 
 // endCopiesTillYourTurn ends p's copies that last till the start of

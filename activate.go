@@ -85,7 +85,7 @@ func (g *Game) targetsAvailable(a Ability, p PlayerID, src ObjectID) error {
 		}
 		return nil
 	}
-	if !g.hasTargets(a.Targets, p, src) {
+	if !g.hasTargets(g.withPicks(a, src, a.Targets), p, src) {
 		return deny("R-ABIL-40", refuseNoTarget.Msg(), "no valid target")
 	}
 	return nil
@@ -104,7 +104,7 @@ func (g *Game) hasTargets(specs []TargetSpec, p PlayerID, src ObjectID) bool {
 func (g *Game) availableModes(a Ability, p PlayerID, src ObjectID) []int {
 	var out []int
 	for i, m := range a.Modes {
-		if g.AttackFor(m.Attack, p) && g.hasTargets(m.Targets, p, src) {
+		if g.AttackFor(m.Attack, p) && g.hasTargets(g.withPicks(a, src, m.Targets), p, src) {
 			out = append(out, i)
 		}
 	}
@@ -145,18 +145,34 @@ func (g *Game) chooseMode(c Choice, i int) {
 	g.nextTarget()
 }
 
-// targetSpecs are the targets to choose for an ability and mode.
-func (g *Game) targetSpecs(ref AbilityRef, mode int) []TargetSpec {
+// targetSpecs are the targets to choose for an ability of src and
+// mode: the picks of its costs first (pickCost), then its own.
+func (g *Game) targetSpecs(src ObjectID, ref AbilityRef, mode int) []TargetSpec {
 	ab := g.ability(ref)
 	if len(ab.Modes) > 0 {
-		return ab.Modes[mode].Targets
+		return g.withPicks(ab, src, ab.Modes[mode].Targets)
 	}
-	return ab.Targets
+	return g.withPicks(ab, src, ab.Targets)
+}
+
+// withPicks puts the picks of ab's costs before specs; with none it is
+// specs.
+func (g *Game) withPicks(ab Ability, src ObjectID, specs []TargetSpec) []TargetSpec {
+	var picks []TargetSpec
+	for _, c := range ab.Costs {
+		if pc, ok := c.(pickCost); ok {
+			picks = append(picks, pc.picks(g, src)...)
+		}
+	}
+	if len(picks) == 0 {
+		return specs
+	}
+	return append(picks, specs...)
 }
 
 func (g *Game) nextTarget() {
 	a := g.Activating
-	specs := g.targetSpecs(a.Ability, a.Mode)
+	specs := g.targetSpecs(a.Source, a.Ability, a.Mode)
 	if len(a.Chosen) < len(specs) {
 		opts, labels := g.targetOptions(specs[len(a.Chosen)], a.Player, a.Source)
 		if !a.Copy {
@@ -215,7 +231,12 @@ func (g *Game) finishActivation() {
 		})
 		return
 	}
+	picked := 0
 	for _, c := range ab.Costs {
+		if pc, ok := c.(pickCost); ok {
+			picked += pc.payPicks(g, a.Player, a.Source, a.Chosen, picked)
+			continue
+		}
 		if cc, ok := c.(chosenCost); ok {
 			cc.payChosen(g, a.Player, a.Chosen)
 			continue

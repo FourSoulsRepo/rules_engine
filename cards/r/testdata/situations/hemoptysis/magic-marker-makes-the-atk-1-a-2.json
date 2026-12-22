@@ -1,0 +1,17 @@
+{
+  "title": "Magic Marker makes Hemoptysis's \"Its ATK becomes 1\" a 2; the Benighted removes a counter for it on the Leech: is the Leech's ATK 2, with one counter gone?",
+  "source": ["card hemoptysis", "card magic_marker", "card leech", "R-ABIL-39", "R-ABIL-07"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "the_benighted", "items": ["hemoptysis"], "counters": [{"card": "hemoptysis", "count": 3}], "hand": ["magic_marker"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["leech", "fly"]
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["hemoptysis", "ask.number.stat.atk 1", "ask.plus_one"],
+     "expect": {"allowed": true}},
+    {"player": 0, "kind": "activate", "card": "hemoptysis", "ability": 1, "choices": ["leech"],
+     "expect": {"allowed": true, "monsters": [{"card": "leech", "atk": 2}], "after": [{"player": 0, "counters": [{"card": "hemoptysis", "count": 2}]}]}}
+  ],
+  "expect": {"allowed": true}
+}

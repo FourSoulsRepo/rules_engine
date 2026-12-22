@@ -12,4 +12,7 @@ var curseOfFatigue = engine.CardDef{
 	Copies:  1,
 	Curse:   true,
 	Statics: []engine.Static{engine.YouHave(engine.StatRechargeLimit, 1)},
+	// "more than 1 item": the limit is the static's amount, read through
+	// markers by the recharge step (ADR 046).
+	Numbers: []engine.Number{{Kind: engine.NumStat, Value: 1, Stat: engine.StatRechargeLimit}},
 }

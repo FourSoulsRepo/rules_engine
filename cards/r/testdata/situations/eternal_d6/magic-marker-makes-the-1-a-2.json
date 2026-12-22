@@ -1,0 +1,21 @@
+{
+  "title": "Isaac removes Eternal D6's 2 counters, then Magic Marker makes its \"becomes a 1\" a 2: does his 3 on the Fly (DC 2) become a 2 and kill it?",
+  "source": ["card eternal_d6", "card magic_marker", "card fly", "R-DICE-12", "R-ABIL-39"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["eternal_d6"], "counters": [{"card": "eternal_d6", "count": 2}], "hand": ["magic_marker"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly"],
+    "decks": {"monster": ["clotty"]},
+    "rolls": [3]
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "eternal_d6", "ability": 1, "expect": {"allowed": true}},
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["eternal_d6", "ask.number.roll 1", "ask.plus_one"],
+     "expect": {"allowed": true}},
+    {"player": 0, "kind": "attack", "choices": ["fly"],
+     "expect": {"allowed": true, "resolved_rolls": [2], "monsters": [{"card": "fly", "dead": true}],
+       "after": [{"player": 0, "damage": 0, "cents": 1}]}}
+  ],
+  "expect": {"allowed": true}
+}

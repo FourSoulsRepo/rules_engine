@@ -130,7 +130,7 @@ func (g *Game) noLootSay(p PlayerID) Msg {
 
 // costSay is why a cost can't be paid, for the player.
 func costSay(c Cost) Msg {
-	switch c.(type) {
+	switch x := c.(type) {
 	case tapCost:
 		return refuseCostUsed.Msg()
 	case centsCost:
@@ -143,6 +143,11 @@ func costSay(c Cost) Msg {
 		return refuseCostCounters.Msg()
 	case discardChosenCost:
 		return refuseCostDiscard.Msg()
+	case pickCost:
+		if x.discard {
+			return refuseCostDiscard.Msg()
+		}
+		return refuseNotUsable.Msg()
 	default:
 		return refuseNotUsable.Msg()
 	}

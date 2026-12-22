@@ -306,19 +306,32 @@ func (destroySelfCost) canPay(g *Game, _ PlayerID, self ObjectID) bool { return 
 func (destroySelfCost) pay(g *Game, p PlayerID, self ObjectID)         { g.destroyItem(p, self) }
 func (destroySelfCost) label() string                                  { return "destroy this" }
 
-type removeCountersCost struct{ n int }
+type removeCountersCost struct {
+	n         int
+	unprinted bool // "Remove a counter": no number of the text
+}
 
 // RemoveCounters removes n counters of any kind from the object:
 // "Remove 2 counters from this:" (R-MECH-12, S-DCR #74). With several
 // kinds the player picks which as they activate (Activation.Counters).
-func RemoveCounters(n int) Cost { return removeCountersCost{n} }
+func RemoveCounters(n int) Cost { return removeCountersCost{n: n} }
+
+// RemoveACounter is "Remove a counter from this:", RemoveCounters(1)
+// with its 1 in words: CardNumbers lists none, and markers leave it 1
+// (ADR 046).
+func RemoveACounter() Cost { return removeCountersCost{n: 1, unprinted: true} }
 
 func (c removeCountersCost) canPay(g *Game, _ PlayerID, self ObjectID) bool {
 	return g.Object(self).AnyCounters() >= c.amount(g, self)
 }
 
 // amount is how many counters it removes from self now (ADR 046).
-func (c removeCountersCost) amount(g *Game, self ObjectID) int { return g.Num(self, NumText, c.n) }
+func (c removeCountersCost) amount(g *Game, self ObjectID) int {
+	if c.unprinted {
+		return c.n
+	}
+	return g.Num(self, NumText, c.n)
+}
 
 func (c removeCountersCost) pay(g *Game, p PlayerID, self ObjectID) { c.payPicked(g, p, self, nil) }
 
@@ -326,8 +339,13 @@ func (c removeCountersCost) pay(g *Game, p PlayerID, self ObjectID) { c.payPicke
 func (c removeCountersCost) payPicked(g *Game, p PlayerID, self ObjectID, picks []string) {
 	g.removeCounterKinds(self, p, counterTake(g.Object(self).CounterKinds(), c.amount(g, self), picks))
 }
-func (c removeCountersCost) label() string  { return "remove counters" }
-func (c removeCountersCost) number() Number { return Number{Kind: NumText, Value: c.n} }
+func (c removeCountersCost) label() string { return "remove counters" }
+func (c removeCountersCost) number() Number {
+	if c.unprinted {
+		return Number{} // CardNumbers skips a 0
+	}
+	return Number{Kind: NumText, Value: c.n}
+}
 
 // --- Targets (R-ABIL-04 to R-ABIL-06, R-ABIL-40) ---
 
@@ -1092,6 +1110,72 @@ func (c destroyChosenCost) payChosen(g *Game, p PlayerID, chosen []Chosen) {
 		g.DestroyObject(p, chosen[t].Object)
 		chosen[t].Spent = true
 	}
+}
+
+// pickCost is a cost paid with n things the player picks as the first
+// targets, before the ability's own: "Destroy 2 items you control:",
+// "Discard 2 loot cards:". n is printed and read through markers as
+// the player activates (ADR 046), so the ability's own targets come
+// after however many picks there are: its effects find the last ones
+// from the end of Ctx.Targets.
+type pickCost struct {
+	n       int
+	first   TargetSpec // the first pick; the rest are NotChosen
+	discard bool       // discard the picks from hand, else destroy them
+}
+
+// DestroyItems is "Destroy n items you control:": the first n targets
+// are the items (Contract From Below).
+func DestroyItems(n int) Cost {
+	return pickCost{n: n, first: ChooseWhere(TargetYourItem, NotChosen)}
+}
+
+// DiscardLoot is "Discard n loot cards:": the first n targets are the
+// cards (IBS).
+func DiscardLoot(n int) Cost {
+	return pickCost{n: n, first: Choose(TargetYourHandCard), discard: true}
+}
+
+// picks are the target specs of the picks, as many as the number reads
+// now on self.
+func (c pickCost) picks(g *Game, self ObjectID) []TargetSpec {
+	n := g.Num(self, NumText, c.n)
+	out := make([]TargetSpec, 0, n)
+	for i := range n {
+		if i == 0 {
+			out = append(out, c.first)
+			continue
+		}
+		out = append(out, ChooseWhere(c.first.Kind, NotChosen))
+	}
+	return out
+}
+
+func (c pickCost) canPay(g *Game, p PlayerID, _ ObjectID) bool {
+	return !c.discard || len(g.Players[p].Hand) > 0
+}
+func (pickCost) pay(*Game, PlayerID, ObjectID) {}
+func (c pickCost) label() string {
+	if c.discard {
+		return "discard loot cards"
+	}
+	return "destroy items"
+}
+func (c pickCost) number() Number { return Number{Kind: NumText, Value: c.n} }
+
+// payPicks pays with the n picks from chosen[at:]; it returns how many
+// it took.
+func (c pickCost) payPicks(g *Game, p PlayerID, self ObjectID, chosen []Chosen, at int) int {
+	n := min(len(c.picks(g, self)), len(chosen)-at)
+	for i := at; i < at+n; i++ {
+		if c.discard {
+			g.discardFromHand(p, chosen[i].Object) // a cost is paid by choice
+		} else {
+			g.DestroyObject(p, chosen[i].Object)
+		}
+		chosen[i].Spent = true
+	}
+	return n
 }
 
 // NotChosen is a target filter: not something already chosen for this

@@ -76,7 +76,9 @@ type Choice struct {
 	// NoPlayer, gains the discarded loot card instead (Shadow).
 	Owner PlayerID `json:"owner"`
 	To    PlayerID `json:"to"`
-	// Amount is the ¢ a ChooseGift offers; Owner is the giver.
+	// Amount is the ¢ a ChooseGift offers; Owner is the giver. For
+	// ChooseRecharge it is the picks left after this one (a marked
+	// Curse of Fatigue, ADR 046).
 	Amount int `json:"amount,omitempty"`
 }
 
@@ -170,8 +172,7 @@ func (g *Game) answer(i int) {
 	case ChooseOrder:
 		// Answered with IntentOrder (answerOrder), never by index.
 	case ChooseRecharge:
-		g.Object(c.Objects[i]).Charged = true
-		g.emit(Event{Kind: EvRecharged, Player: c.Player})
+		g.answerRecharge(c, i)
 	case ChoosePurchase:
 		if c.Deck && i == len(c.Objects) {
 			g.purchase(0, true)
