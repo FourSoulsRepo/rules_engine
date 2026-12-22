@@ -22,7 +22,7 @@ var birthright = engine.CardDef{
 			if o.Zone.Kind != engine.ZoneInPlay {
 				return
 			}
-			o.CopyOf, o.CopyThisTurn, o.CopyTillYourTurn = c.G.CardOf(c.Targets[0].Object), false, false
+			c.G.BecomeCopy(c.Source, c.G.CardOf(c.Targets[0].Object), engine.CopyForGood)
 			o.LostEternal = true
 		})},
 	}},

@@ -41,7 +41,7 @@ var CloneRules = map[string]string{
 		"LastRoll LastAttack KilledBy Counters*",
 	"Counter": "Name Count",
 	"Object": "ID Card Zone Role Controller Charged Damage Counters* Eternal " +
-		"CopyOf CopyThisTurn CopyTillYourTurn Gained GainedTill MoreGained* " +
+		"CopyOf CopyThisTurn CopyTillYourTurn CopiesUnder* Gained GainedTill MoreGained* " +
 		"ATKSet Flipped LostEternal NoAbilities StartingItem Under* " +
 		"KilledBy KilledOn Chosen DoubleRewards ShareRewards* NoSpoils " +
 		"HitsThisTurn Next",

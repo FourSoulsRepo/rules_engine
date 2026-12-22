@@ -18,7 +18,7 @@ var modelingClay = engine.CardDef{
 			Costs:   []engine.Cost{engine.Tap()},
 			Targets: []engine.TargetSpec{engine.ChooseWhere(engine.TargetItem, otherNonEternalItem)},
 			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
-				c.G.Object(c.Source).CopyOf = c.G.CardOf(c.Targets[0].Object)
+				c.G.BecomeCopy(c.Source, c.G.CardOf(c.Targets[0].Object), engine.CopyForGood)
 			})},
 		},
 	},

@@ -124,9 +124,10 @@ func cloneObjects(objs []Object) []Object {
 	out := slices.Clone(objs)
 	for i := range out {
 		o := &out[i]
-		if o.Counters != nil || o.MoreGained != nil || o.Under != nil || o.ShareRewards != nil {
+		if o.Counters != nil || o.MoreGained != nil || o.CopiesUnder != nil || o.Under != nil || o.ShareRewards != nil {
 			o.Counters = slices.Clone(o.Counters)
 			o.MoreGained = slices.Clone(o.MoreGained)
+			o.CopiesUnder = slices.Clone(o.CopiesUnder)
 			o.Under = slices.Clone(o.Under)
 			o.ShareRewards = slices.Clone(o.ShareRewards)
 		}

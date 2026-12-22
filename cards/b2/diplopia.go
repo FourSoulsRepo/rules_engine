@@ -17,8 +17,7 @@ var diplopia = engine.CardDef{
 			Costs:   []engine.Cost{engine.Tap()},
 			Targets: []engine.TargetSpec{engine.ChooseWhere(engine.TargetItem, passiveNonEternal)},
 			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
-				o := c.G.Object(c.Source)
-				o.CopyOf, o.CopyThisTurn = c.G.CardOf(c.Targets[0].Object), true
+				c.G.BecomeCopy(c.Source, c.G.CardOf(c.Targets[0].Object), engine.CopyEndOfTurn)
 			})},
 		},
 	},

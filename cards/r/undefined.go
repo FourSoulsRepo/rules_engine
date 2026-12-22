@@ -18,11 +18,10 @@ var undefined = engine.CardDef{
 			Costs:   []engine.Cost{engine.Tap()},
 			Targets: []engine.TargetSpec{engine.ChooseWhere(engine.TargetItem, inShop)},
 			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
-				o := c.G.Object(c.Source)
-				if o.Zone.Kind != engine.ZoneInPlay {
+				if c.G.Object(c.Source).Zone.Kind != engine.ZoneInPlay {
 					return
 				}
-				o.CopyOf, o.CopyThisTurn, o.CopyTillYourTurn = c.G.CardOf(c.Targets[0].Object), false, true
+				c.G.BecomeCopy(c.Source, c.G.CardOf(c.Targets[0].Object), engine.CopyTillYourTurn)
 			}), engine.RechargeSelf()},
 		},
 		{

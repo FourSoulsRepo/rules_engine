@@ -413,9 +413,7 @@ func (g *Game) recharge(p PlayerID) {
 func (g *Game) endCopiesTillYourTurn(p PlayerID) {
 	for _, id := range g.Players[p].InPlay {
 		o := g.Object(id)
-		if o.CopyTillYourTurn {
-			o.CopyOf, o.CopyTillYourTurn = "", false
-		}
+		o.endCopies(CopyTillYourTurn)
 		o.endGains(GainTillYourTurn)
 	}
 }
@@ -479,9 +477,7 @@ func (g *Game) healAll() {
 	for _, pl := range g.Players {
 		for _, id := range append([]ObjectID{pl.Character}, pl.InPlay...) {
 			o := g.Object(id)
-			if o.CopyThisTurn {
-				o.CopyOf, o.CopyThisTurn = "", false
-			}
+			o.endCopies(CopyEndOfTurn)
 			o.endGains(GainEndOfTurn)
 		}
 		g.Players[pl.ID].CopyNextLoot, g.Players[pl.ID].CopySource = false, 0

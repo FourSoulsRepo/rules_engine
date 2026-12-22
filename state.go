@@ -105,6 +105,11 @@ type Object struct {
 	// CopyTillYourTurn ends the copy at the start of its controller's next
 	// turn (Undefined).
 	CopyTillYourTurn bool `json:"copy_till_your_turn,omitempty"`
+	// CopiesUnder are the older copies CopyOf covers, oldest first, each
+	// with how long it lasts (Till: CopyForGood, CopyEndOfTurn or
+	// CopyTillYourTurn). When CopyOf ends, the newest left shows (19.284:
+	// Modeling Clay as Diplopia). Use BecomeCopy; see copies.
+	CopiesUnder []Gain `json:"copies_under,omitempty"`
 	// Gained is a card whose abilities this object has too (R-ABIL-38:
 	// Glitch); GainedTill ends it: GainEndOfTurn or GainTillYourTurn.
 	// MoreGained are the gains after the first, in the order made

@@ -1,0 +1,21 @@
+{
+  "title": "Isaac's Modeling Clay copies Diplopia for good, is recharged, and as Diplopia copies Breakfast till end of turn: is it Diplopia again on his next turn?",
+  "source": ["card modeling_clay", "card diplopia", "card breakfast", "card lil_battery", "R-MECH-08"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["modeling_clay"], "hand": ["lil_battery"]}, {"character": "cain", "items": ["diplopia", "breakfast"]}],
+    "active": 0
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "modeling_clay", "choices": ["diplopia"]},
+    {"player": 0, "kind": "play", "card": "lil_battery", "choices": ["modeling_clay"]},
+    {"player": 0, "kind": "activate", "card": "modeling_clay", "choices": ["breakfast"],
+     "expect": {"allowed": true, "after": [{"player": 0, "hp": 3}]}},
+    {"player": 0, "kind": "end_turn",
+     "expect": {"allowed": true, "active": 1, "after": [{"player": 0, "hp": 2}]}},
+    {"player": 1, "kind": "end_turn", "expect": {"allowed": true, "active": 0}},
+    {"player": 0, "kind": "activate", "card": "modeling_clay",
+     "expect": {"allowed": true, "prompt": {"player": 0, "options": ["breakfast", "ask.cancel"]}}}
+  ],
+  "expect": {"allowed": true}
+}

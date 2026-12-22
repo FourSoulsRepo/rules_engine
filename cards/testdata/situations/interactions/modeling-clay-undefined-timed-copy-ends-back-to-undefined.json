@@ -1,0 +1,25 @@
+{
+  "title": "Isaac's Modeling Clay copies Undefined for good, and on his next turn, as Undefined, copies the shop's Breakfast: once that copy ends at the start of his turn after, is it Undefined again?",
+  "source": ["card modeling_clay", "card undefined", "card breakfast", "R-MECH-08", "R-TURN-03"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["modeling_clay"]}, {"character": "cain", "items": ["undefined"]}],
+    "active": 0,
+    "shop": ["breakfast", "spoon_bender"],
+    "decks": {"treasure": ["book_of_sin"]}
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "modeling_clay", "choices": ["undefined"],
+     "expect": {"allowed": true, "after": [{"player": 0, "deactivated": ["modeling_clay"]}]}},
+    {"player": 0, "kind": "end_turn", "choices": ["ask.none"], "expect": {"allowed": true, "active": 1}},
+    {"player": 1, "kind": "end_turn", "choices": ["ask.none"], "expect": {"allowed": true, "active": 0}},
+    {"player": 0, "kind": "activate", "card": "modeling_clay", "choices": ["breakfast"],
+     "expect": {"allowed": true, "after": [{"player": 0, "hp": 3}]}},
+    {"player": 0, "kind": "end_turn", "choices": ["ask.none"], "expect": {"allowed": true, "active": 1, "after": [{"player": 0, "hp": 3}]}},
+    {"player": 1, "kind": "end_turn", "choices": ["ask.none"],
+     "expect": {"allowed": true, "active": 0, "after": [{"player": 0, "hp": 2}]}},
+    {"player": 0, "kind": "activate", "card": "modeling_clay",
+     "expect": {"allowed": true, "prompt": {"player": 0, "options": ["breakfast", "spoon_bender", "ask.cancel"]}}}
+  ],
+  "expect": {"allowed": true}
+}
