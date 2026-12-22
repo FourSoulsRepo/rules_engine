@@ -28,7 +28,7 @@ var blackHeart = engine.CardDef{
 		Trigger: engine.Trigger{On: engine.EvDied, Match: func(g *engine.Game, self engine.ObjectID, e engine.Event) bool {
 			return e.Player != engine.NoPlayer && cardkit.UsedOn(g, self, int(e.Player)+1)
 		}},
-		Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) { eachOtherThan(c, c.EventPlayer, 2) })},
+		Effects: []engine.Effect{engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) { eachOtherThan(c, c.EventPlayer, 2) }), engine.Number{Kind: engine.NumDamage, Value: 2})},
 	}},
 }
 

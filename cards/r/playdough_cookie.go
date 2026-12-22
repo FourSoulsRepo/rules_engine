@@ -13,6 +13,6 @@ var playdoughCookie = engine.CardDef{
 		Kind:    engine.Triggered,
 		Text:    "At the start of your turn, you may choose a non-eternal item. Put a counter on that item or remove one from it. Otherwise, gain 1¢.",
 		Trigger: engine.AtStartOfYourTurn(),
-		Effects: []engine.Effect{changeACounterOr(engine.GainCents(1))},
+		Effects: []engine.Effect{listing(changeACounterOr(engine.GainCents(1)), engine.GainCents(1))},
 	}},
 }

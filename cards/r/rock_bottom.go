@@ -27,11 +27,11 @@ var rockBottom = engine.CardDef{
 			Kind:    engine.Triggered,
 			Text:    "At the end of your turn, if you have fewer loot cards in your hand than there are counters on this, loot 2.",
 			Trigger: engine.AtEndOfYourTurn(),
-			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
+			Effects: []engine.Effect{listing(engine.EffectFunc(func(c *engine.Ctx) {
 				if len(c.G.Players[c.Controller].Hand) < c.G.Object(c.Source).AnyCounters() {
 					c.Do(engine.Loot(2))
 				}
-			})},
+			}), engine.Loot(2))},
 		},
 	},
 }

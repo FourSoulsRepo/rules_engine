@@ -30,6 +30,6 @@ var soulOfSloth = engine.CardDef{
 // controls 4, if this hasn't happened yet.
 func fourItems(on engine.EventKind, text string) engine.Trigger {
 	return engine.Trigger{On: on, Match: func(g *engine.Game, self engine.ObjectID, e engine.Event) bool {
-		return e.Text == text && g.Object(self).CountersOf(firstTime) == 0 && e.Player != engine.NoPlayer && len(itemsOf(g, e.Player)) >= 4
-	}}
+		return e.Text == text && g.Object(self).CountersOf(firstTime) == 0 && e.Player != engine.NoPlayer && len(itemsOf(g, e.Player)) >= g.Num(self, engine.NumText, 4)
+	}, Numbers: []engine.Number{{Kind: engine.NumText, Value: 4}}}
 }

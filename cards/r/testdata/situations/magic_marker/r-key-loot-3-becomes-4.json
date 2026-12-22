@@ -1,0 +1,25 @@
+{
+  "title": "Isaac makes R Key's \"loots 3\" a 4 with Magic Marker, then uses it: does each player discard their hand and loot 4?",
+  "source": ["card magic_marker", "card r_key", "R-ABIL-39"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [
+      {"character": "isaac", "items": ["r_key"], "hand": ["magic_marker", "bomb"]},
+      {"character": "cain"}
+    ],
+    "active": 0,
+    "decks": {"loot": ["a_penny", "a_penny", "a_penny", "a_penny", "a_penny", "a_penny", "a_penny", "a_penny"]}
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["r_key", "ask.number.loot 3", "ask.plus_one"]},
+    {"player": 0, "kind": "activate", "card": "r_key"}
+  ],
+  "expect": {
+    "allowed": true,
+    "discards": {"treasure": ["r_key"], "loot": ["magic_marker", "bomb"]},
+    "after": [
+      {"player": 0, "hand_cards": ["a_penny", "a_penny", "a_penny", "a_penny"]},
+      {"player": 1, "hand_cards": ["a_penny", "a_penny", "a_penny", "a_penny"]}
+    ]
+  }
+}

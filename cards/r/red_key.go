@@ -30,13 +30,13 @@ var redKey = engine.CardDef{
 		Needs: []engine.Need{engine.OnlyIf(redKeyNotInAttack, func(g *engine.Game, _ engine.PlayerID, _ engine.ObjectID) bool {
 			return !g.DuringAttack()
 		})},
-		Effects: []engine.Effect{engine.Ask(func(c *engine.Ctx, a []int) {
+		Effects: []engine.Effect{engine.Numbered(engine.Ask(func(c *engine.Ctx, a []int) {
 			ds := monsterOrRoomDecks(c.G)
 			if a[0] < 0 || a[0] >= len(ds) {
 				return
 			}
 			d := ds[a[0]]
-			top := c.G.DeckTop(d, 3)
+			top := c.G.DeckTop(d, c.Num(engine.NumText, 3))
 			if a[1] < 0 || a[1] >= len(top) {
 				return // "none": they all stay
 			}
@@ -55,7 +55,7 @@ var redKey = engine.CardDef{
 			Text: redKeyPutWhichCard,
 			Options: func(c *engine.Ctx, a []int) []engine.Msg {
 				if ds := monsterOrRoomDecks(c.G); a[0] >= 0 && a[0] < len(ds) {
-					return append(labelsOf(c.G, c.G.DeckTop(ds[a[0]], 3)), engine.AskNone.Msg())
+					return append(labelsOf(c.G, c.G.DeckTop(ds[a[0]], c.Num(engine.NumText, 3))), engine.AskNone.Msg())
 				}
 				return nil
 			},
@@ -63,7 +63,7 @@ var redKey = engine.CardDef{
 			Text: redKeyPutItIn,
 			Options: func(c *engine.Ctx, a []int) []engine.Msg {
 				ds := monsterOrRoomDecks(c.G)
-				if a[0] < 0 || a[0] >= len(ds) || a[1] < 0 || a[1] >= len(c.G.DeckTop(ds[a[0]], 3)) {
+				if a[0] < 0 || a[0] >= len(ds) || a[1] < 0 || a[1] >= len(c.G.DeckTop(ds[a[0]], c.Num(engine.NumText, 3))) {
 					return nil
 				}
 				var out []engine.Msg
@@ -72,7 +72,7 @@ var redKey = engine.CardDef{
 				}
 				return out
 			},
-		})},
+		}), engine.Number{Kind: engine.NumText, Value: 3})},
 	}},
 }
 

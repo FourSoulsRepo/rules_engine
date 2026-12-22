@@ -22,7 +22,9 @@ var charmedGlobin = engine.CardDef{
 			Trigger: engine.Trigger{On: engine.EvRollResolved, Match: func(g *engine.Game, self engine.ObjectID, e engine.Event) bool {
 				return e.Text == "attack" && g.Attack.Started && g.Attack.Target == self && e.Amount < g.Evasion(self)
 			}},
-			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) { c.G.HealObject(c.Source, 1) })},
+			Effects: []engine.Effect{engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
+				c.G.HealObject(c.Source, c.Num(engine.NumText, 1))
+			}), engine.Number{Kind: engine.NumText, Value: 1})},
 		},
 	},
 }

@@ -37,7 +37,7 @@ var charmedKeeper = engine.CardDef{
 			Text:    "Each time this deals combat damage to a player, they lose 2¢.",
 			Takes:   engine.TakesEventPlayer,
 			Trigger: cardkit.WhenThisDealsDamage(true),
-			Effects: []engine.Effect{cardkit.ForRoller(engine.LoseCents(2))},
+			Effects: []engine.Effect{listing(cardkit.ForRoller(engine.LoseCents(2)), engine.LoseCents(2))},
 		},
 	},
 }

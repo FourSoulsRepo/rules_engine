@@ -70,7 +70,7 @@ func anyPlayer(_ *engine.Game, _ engine.ObjectID, e engine.Event) bool {
 // eachOtherThanDead runs the effects for each player but the one who
 // died, in turn order from the active player.
 func eachOtherThanDead(effects ...engine.Effect) engine.Effect {
-	return engine.EffectFunc(func(c *engine.Ctx) {
+	return listing(engine.EffectFunc(func(c *engine.Ctx) {
 		for _, p := range c.G.TurnOrderFrom(c.G.Turn.Active) {
 			if p != c.EventPlayer {
 				them := *c
@@ -78,21 +78,21 @@ func eachOtherThanDead(effects ...engine.Effect) engine.Effect {
 				them.Do(effects...)
 			}
 		}
-	})
+	}), effects...)
 }
 
 // theyTake: the event's player takes n damage from this.
 func theyTake(n int) engine.Effect {
-	return engine.EffectFunc(func(c *engine.Ctx) {
-		c.G.DealDamageTo(engine.Target{Player: c.EventPlayer, IsPlayer: true}, n, engine.NoPlayer, c.Source)
-	})
+	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
+		c.G.DealDamageTo(engine.Target{Player: c.EventPlayer, IsPlayer: true}, c.Num(engine.NumDamage, n), engine.NoPlayer, c.Source)
+	}), engine.Number{Kind: engine.NumDamage, Value: n})
 }
 
 // youTake: the controller takes n damage from this.
 func youTake(n int) engine.Effect {
-	return engine.EffectFunc(func(c *engine.Ctx) {
-		c.G.DealDamageTo(engine.Target{Player: c.Controller, IsPlayer: true}, n, engine.NoPlayer, c.Source)
-	})
+	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
+		c.G.DealDamageTo(engine.Target{Player: c.Controller, IsPlayer: true}, c.Num(engine.NumDamage, n), engine.NoPlayer, c.Source)
+	}), engine.Number{Kind: engine.NumDamage, Value: n})
 }
 
 // discardThisRoom is "Put this into discard".

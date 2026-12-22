@@ -21,7 +21,7 @@ var spelunkerHat = engine.CardDef{
 		Kind:    engine.Triggered,
 		Text:    "At the start of your turn, you may look at the top 3 cards of a deck and put them back in any order.",
 		Trigger: engine.AtStartOfYourTurn(),
-		Effects: []engine.Effect{engine.Ask(func(c *engine.Ctx, a []int) {
+		Effects: []engine.Effect{engine.Numbered(engine.Ask(func(c *engine.Ctx, a []int) {
 			if deckChosen(c, a[0]) && a[1] == 0 {
 				c.G.SetDeckTop(c.Deck(a[0]), c.Order)
 			}
@@ -31,8 +31,8 @@ var spelunkerHat = engine.CardDef{
 				if !deckChosen(c, a[0]) {
 					return nil
 				}
-				return c.G.DeckTop(c.Deck(a[0]), 3)
+				return c.G.DeckTop(c.Deck(a[0]), c.Num(engine.NumText, 3))
 			},
-		})},
+		}), engine.Number{Kind: engine.NumText, Value: 3})},
 	}},
 }

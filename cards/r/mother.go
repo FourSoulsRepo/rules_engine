@@ -29,7 +29,9 @@ var mother = engine.CardDef{
 			Kind:    engine.Triggered,
 			Text:    "When this dies, expand monster slots by 2.",
 			Trigger: engine.WhenThisDies(),
-			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) { c.G.ExpandMonsters(2) })},
+			Effects: []engine.Effect{engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
+				c.G.ExpandMonsters(c.Num(engine.NumText, 2))
+			}), engine.Number{Kind: engine.NumText, Value: 2})},
 		},
 	},
 }

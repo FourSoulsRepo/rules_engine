@@ -33,6 +33,8 @@ var carBattery = engine.CardDef{
 }
 
 // rechargeUpTo recharges up to n other deactivated items, one at a time.
+// n reads through markers: a question for each item it may come to (up
+// to 6); one past the count has no options and is never asked.
 func rechargeUpTo(n int) engine.Effect {
 	items := func(c *engine.Ctx) []engine.ObjectID {
 		var out []engine.ObjectID
@@ -43,10 +45,10 @@ func rechargeUpTo(n int) engine.Effect {
 		}
 		return out
 	}
-	qs := make([]engine.Question, n)
+	qs := make([]engine.Question, max(n, 6))
 	for i := range qs {
 		qs[i] = engine.Question{Text: cardkit.AskRechargeWhichItem, Options: func(c *engine.Ctx, a []int) []engine.Msg {
-			if i > 0 && a[i-1] < 0 {
+			if (i > 0 && a[i-1] < 0) || i >= c.Num(engine.NumText, n) {
 				return nil
 			}
 			left := items(c)
@@ -62,11 +64,11 @@ func rechargeUpTo(n int) engine.Effect {
 			return append(labelsOf(c.G, left), engine.AskDone.Msg())
 		}}
 	}
-	return engine.Ask(func(c *engine.Ctx, a []int) {
+	return engine.Numbered(engine.Ask(func(c *engine.Ctx, a []int) {
 		left := items(c)
 		var picked []engine.ObjectID
-		for _, x := range a {
-			if x < 0 || x >= len(left) {
+		for i, x := range a {
+			if x < 0 || x >= len(left) || i >= c.Num(engine.NumText, n) {
 				break
 			}
 			picked = append(picked, left[x])
@@ -75,5 +77,5 @@ func rechargeUpTo(n int) engine.Effect {
 		for _, id := range picked {
 			c.G.Recharge(id)
 		}
-	}, qs...)
+	}, qs...), engine.Number{Kind: engine.NumText, Value: n})
 }

@@ -24,13 +24,17 @@ var keepersBargain = engine.CardDef{
 		Kind:  engine.Activated,
 		Text:  "↷: Each other player may choose to gain 1¢. Gain 1¢ + 1¢ for each player who did.",
 		Costs: []engine.Cost{engine.Tap()},
-		Effects: []engine.Effect{eachOtherMay(keepersBargainGain1They, func(c *engine.Ctx, yes []engine.PlayerID) {
+		Effects: []engine.Effect{listing(eachOtherMay(keepersBargainGain1They, func(c *engine.Ctx, yes []engine.PlayerID) {
 			for _, p := range yes {
 				them := *c
 				them.Controller = p
 				them.Do(engine.GainCents(1))
 			}
-			c.Do(engine.GainCents(1 + len(yes)))
-		})},
+			// "1¢ + 1¢ for each": one printed 1 (Q-83). The sum reads no
+			// marker of its own: its only ¢ number is that 1, and the sum
+			// is 1 only while the 1 reads 1.
+			m := c.Num(engine.NumCents, 1)
+			c.Do(engine.GainCents(m + m*len(yes)))
+		}), engine.GainCents(1))},
 	}},
 }

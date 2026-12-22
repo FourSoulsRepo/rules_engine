@@ -17,9 +17,10 @@ var luckyToe = engine.CardDef{
 			return a.Kind == engine.ActLoot && a.Player == g.Object(self).Controller &&
 				(g.Turn.Step != engine.StepLoot || a.Player != g.Turn.Active)
 		},
-		Do: func(_ *engine.Game, _ engine.ObjectID, a engine.Action) []engine.Action {
-			a.Amount++
+		Do: func(g *engine.Game, self engine.ObjectID, a engine.Action) []engine.Action {
+			a.Amount += g.Num(self, engine.NumText, 1)
 			return []engine.Action{a}
 		},
 	}},
+	Numbers: []engine.Number{{Kind: engine.NumText, Value: 1}}, // "that much +1"
 }

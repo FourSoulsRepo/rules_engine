@@ -20,10 +20,10 @@ var friendlySack = engine.CardDef{
 		Kind:  engine.Activated,
 		Text:  "↷: Look at the top 3 cards of the loot deck. Put one in your hand and put the rest in another player's hand.",
 		Costs: []engine.Cost{engine.Tap()},
-		Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
-			c.G.LookAt(c.Controller, c.G.DeckTop(engine.LootDeck, 3)...)
-		}), engine.Ask(func(c *engine.Ctx, a []int) {
-			top := c.G.DeckTop(engine.LootDeck, 3)
+		Effects: []engine.Effect{engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
+			c.G.LookAt(c.Controller, friendlySackTop(c)...)
+		}), friendlySackNumber), engine.Numbered(engine.Ask(func(c *engine.Ctx, a []int) {
+			top := friendlySackTop(c)
 			if a[0] < 0 || a[0] >= len(top) {
 				return
 			}
@@ -38,12 +38,21 @@ var friendlySack = engine.CardDef{
 				}
 			}
 		}, engine.Question{Text: friendlySackPutWhichCard, Options: func(c *engine.Ctx, _ []int) []engine.Msg {
-			return labelsOf(c.G, c.G.DeckTop(engine.LootDeck, 3))
+			return labelsOf(c.G, friendlySackTop(c))
 		}}, engine.Question{Text: friendlySackPutTheRest, Options: func(c *engine.Ctx, a []int) []engine.Msg {
-			if a[0] < 0 || len(c.G.DeckTop(engine.LootDeck, 3)) < 2 {
+			if a[0] < 0 || len(friendlySackTop(c)) < 2 {
 				return nil
 			}
 			return playerLabels(c.G, otherPlayers(c))
-		}})},
+		}}), friendlySackNumber)},
 	}},
+}
+
+// friendlySackNumber is the 3 of "the top 3 cards".
+var friendlySackNumber = engine.Number{Kind: engine.NumText, Value: 3}
+
+// friendlySackTop is the top 3 cards of the loot deck, as markers change
+// the 3.
+func friendlySackTop(c *engine.Ctx) []engine.ObjectID {
+	return c.G.DeckTop(engine.LootDeck, c.G.NumberNow(c.Source, friendlySackNumber))
 }

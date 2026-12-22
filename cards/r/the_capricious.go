@@ -21,7 +21,7 @@ var theCapricious = engine.CardDef{
 		Text:  "↷: Choose one- Play an additional loot card this turn. Put a shop item into discard.",
 		Costs: []engine.Cost{engine.Tap()},
 		Modes: []engine.Mode{
-			{Text: "Play an additional loot card this turn.", Effects: []engine.Effect{engine.AddLootPlays(1)}},
+			{Text: "Play an additional loot card this turn.", Effects: []engine.Effect{engine.Unprinted(engine.AddLootPlays(1))}}, // "an additional"
 			{Text: "Put a shop item into discard.", Targets: []engine.TargetSpec{engine.ChooseWhere(engine.TargetItem, inShop)}, Effects: []engine.Effect{cardkit.DiscardTarget}},
 		},
 	}},

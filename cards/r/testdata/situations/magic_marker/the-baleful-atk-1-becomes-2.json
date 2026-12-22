@@ -1,0 +1,14 @@
+{
+  "title": "The Baleful (1 ATK) controls 1 soul, so has +1 ATK; Magic Marker makes that 1 a 2: is the ATK 3?",
+  "source": ["card magic_marker", "card the_baleful", "card monstro", "R-ABIL-39"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "the_baleful", "souls": ["monstro"], "hand": ["magic_marker"]}, {"character": "cain"}],
+    "active": 0
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["the_baleful", "ask.number.stat.atk 1", "ask.plus_one"],
+     "expect": {"allowed": true, "after": [{"player": 0, "atk": 3}]}}
+  ],
+  "expect": {"allowed": true}
+}

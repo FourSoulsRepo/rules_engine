@@ -27,6 +27,15 @@ var auctionGavel = engine.CardDef{
 	}},
 }
 
+// bidFloor is the bid the next bid tops: the high bid, or one below the
+// printed "starting at 1 or more ¢" before any bid.
+func bidFloor(c *engine.Ctx, high engine.PlayerID, bid int) int {
+	if high == engine.NoPlayer {
+		return c.Num(engine.NumText, 1) - 1
+	}
+	return bid
+}
+
 // maxBids bounds the bidding questions; each bid raises by at least 1¢.
 const maxBids = 60
 
@@ -38,8 +47,8 @@ func auctionState(c *engine.Ctx, a []int) (next, high engine.PlayerID, bid int) 
 	passes, turn := 0, 0
 	for _, x := range a {
 		p := others[turn%len(others)]
-		if x > 0 { // option 0 passes; option k bids bid+k
-			bid, high, passes = bid+x, p, 0
+		if x > 0 { // option 0 passes; option k bids bidFloor+k
+			bid, high, passes = bidFloor(c, high, bid)+x, p, 0
 		} else {
 			passes++
 		}
@@ -68,19 +77,19 @@ func auction() engine.Effect {
 				return next
 			},
 			Options: func(c *engine.Ctx, a []int) []engine.Msg {
-				next, _, bid := auctionState(c, a)
+				next, high, bid := auctionState(c, a)
 				if next == engine.NoPlayer {
 					return nil
 				}
 				out := []engine.Msg{auctionGavelPass.Msg()}
-				for n := bid + 1; n <= c.G.Players[next].Cents; n++ {
+				for n := bidFloor(c, high, bid) + 1; n <= c.G.Players[next].Cents; n++ {
 					out = append(out, auctionGavelBid.Msg(engine.N("n", n)))
 				}
 				return out
 			},
 		}
 	}
-	return engine.Ask(func(c *engine.Ctx, a []int) {
+	return engine.Numbered(engine.Ask(func(c *engine.Ctx, a []int) {
 		var answers []int
 		for _, x := range a {
 			if x >= 0 {
@@ -94,5 +103,5 @@ func auction() engine.Effect {
 		}
 		c.G.GiveCents(high, c.Controller, bid) // its gave_cents (19.192)
 		c.G.GainControl(high, item)
-	}, qs...)
+	}, qs...), engine.Number{Kind: engine.NumText, Value: 1})
 }

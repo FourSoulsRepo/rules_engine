@@ -29,11 +29,11 @@ var classicRoller = engine.CardDef{
 			Text:    "↷: Choose a dice roll. Its controller rerolls it, but rolls 2 dice instead. They choose another player. That player chooses one of the rolls as the result.",
 			Costs:   []engine.Cost{engine.Tap()},
 			Targets: []engine.TargetSpec{engine.Choose(engine.TargetDiceRoll)},
-			Effects: []engine.Effect{engine.Ask(func(c *engine.Ctx, a []int) {
+			Effects: []engine.Effect{engine.Numbered(engine.Ask(func(c *engine.Ctx, a []int) {
 				roller := c.Targets[0].Player
 				others := othersOf(c.G, roller)
 				if a[0] >= 0 && a[0] < len(others) {
-					c.G.RerollWithDice(c.Targets[0].StackID, 2, others[a[0]])
+					c.G.RerollWithDice(c.Targets[0].StackID, c.Num(engine.NumText, 2), others[a[0]])
 				}
 			}, engine.Question{
 				Text:   classicRollerWhichPlayerChooses,
@@ -41,7 +41,7 @@ var classicRoller = engine.CardDef{
 				Options: func(c *engine.Ctx, _ []int) []engine.Msg {
 					return playerLabels(c.G, othersOf(c.G, c.Targets[0].Player))
 				},
-			})},
+			}), engine.Number{Kind: engine.NumText, Value: 2})},
 		},
 		cardkit.RechargeAtEndOfTurn,
 	},

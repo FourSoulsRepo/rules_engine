@@ -16,9 +16,9 @@ var splashDamage = engine.CardDef{
 		Trigger: engine.Trigger{On: engine.EvDamaged, Match: func(g *engine.Game, _ engine.ObjectID, e engine.Event) bool {
 			return e.Player == engine.NoPlayer && e.By > 0 && e.Object != 0 && g.Object(e.Object).Role == engine.RoleMonster
 		}},
-		Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
+		Effects: []engine.Effect{engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
 			by := engine.PlayerID(c.EventBy - 1)
-			c.G.DealDamageTo(engine.Target{Player: c.G.PlayerAfter(by), IsPlayer: true}, 1, by, c.Source)
-		})},
+			c.G.DealDamageTo(engine.Target{Player: c.G.PlayerAfter(by), IsPlayer: true}, c.Num(engine.NumDamage, 1), by, c.Source)
+		}), engine.Number{Kind: engine.NumDamage, Value: 1})},
 	}},
 }

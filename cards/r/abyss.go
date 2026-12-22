@@ -30,6 +30,12 @@ var abyss = engine.CardDef{
 		Applies: func(g *engine.Game, self engine.ObjectID, p engine.PlayerID, _ engine.ObjectID) bool {
 			return g.Object(self).Controller == p
 		},
-		Value: func(g *engine.Game, self engine.ObjectID) int { return g.Object(self).AnyCounters() / 2 },
+		Value: func(g *engine.Game, self engine.ObjectID) int {
+			return g.NumberNow(self, abyssATK) * (g.Object(self).AnyCounters() / g.Num(self, engine.NumText, 2))
+		},
 	}},
+	Numbers: []engine.Number{abyssATK, {Kind: engine.NumText, Value: 2}},
 }
+
+// abyssATK is the 1 of "+1 ATK for every 2 counters".
+var abyssATK = engine.Number{Kind: engine.NumStat, Value: 1, Stat: engine.StatPlayerATK}

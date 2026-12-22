@@ -30,15 +30,15 @@ var theScourge = engine.CardDef{
 		Trigger: engine.Trigger{On: engine.EvDamagePending, Match: func(_ *engine.Game, self engine.ObjectID, e engine.Event) bool {
 			return e.Object == self
 		}},
-		Effects: []engine.Effect{vote(theScourgeVote, []engine.Key{theScourgeWhip, theScourgeWhiff}, func(c *engine.Ctx, votes []int) {
+		Effects: []engine.Effect{engine.Numbered(vote(theScourgeVote, []engine.Key{theScourgeWhip, theScourgeWhiff}, func(c *engine.Ctx, votes []int) {
 			if votes[0] > votes[1] {
 				c.G.CancelStackItem(c.EventStack)
 				for _, p := range othersOfActive(c.G) {
-					c.G.DealDamageTo(engine.Target{Player: p, IsPlayer: true}, 1, engine.NoPlayer, c.Source)
+					c.G.DealDamageTo(engine.Target{Player: p, IsPlayer: true}, c.Num(engine.NumDamage, 1), engine.NoPlayer, c.Source)
 				}
 				return
 			}
 			c.Do(engine.Loot(1))
-		})},
+		}), engine.Number{Kind: engine.NumDamage, Value: 1}, engine.Number{Kind: engine.NumLoot, Value: 1})},
 	}},
 }

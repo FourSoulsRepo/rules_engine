@@ -21,7 +21,7 @@ var hagalaz = engine.CardDef{
 		Kind: engine.LootAbility,
 		Text: "Look at the top 5 cards of the monster or room deck and put them back in any order, then put a room or monster not being attacked into discard.",
 		Effects: []engine.Effect{
-			engine.Ask(func(c *engine.Ctx, a []int) {
+			engine.Numbered(engine.Ask(func(c *engine.Ctx, a []int) {
 				if ds := monsterOrRoomDecks(c.G); a[0] >= 0 && a[0] < len(ds) {
 					c.G.SetDeckTop(ds[a[0]], c.Order)
 				}
@@ -31,11 +31,11 @@ var hagalaz = engine.CardDef{
 				Text: hagalazPutThemBack,
 				Order: func(c *engine.Ctx, a []int) []engine.ObjectID {
 					if ds := monsterOrRoomDecks(c.G); a[0] >= 0 && a[0] < len(ds) {
-						return c.G.DeckTop(ds[a[0]], 5)
+						return c.G.DeckTop(ds[a[0]], c.Num(engine.NumText, 5))
 					}
 					return nil
 				},
-			}),
+			}), engine.Number{Kind: engine.NumText, Value: 5}),
 			roomOrMonsterToDiscard(false),
 		},
 	}},

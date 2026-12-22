@@ -16,7 +16,7 @@ var doubleTreasure = engine.CardDef{
 		Kind:    engine.Triggered,
 		Text:    "Choose another player. You and that player each gain +1 treasure.",
 		Trigger: engine.WhenThisEntersPlay(),
-		Effects: []engine.Effect{engine.Ask(func(c *engine.Ctx, a []int) {
+		Effects: []engine.Effect{listing(engine.Ask(func(c *engine.Ctx, a []int) {
 			ps := othersOfActive(c.G)
 			if a[0] < 0 || a[0] >= len(ps) {
 				return
@@ -27,6 +27,6 @@ var doubleTreasure = engine.CardDef{
 			them.Do(engine.GainTreasure(1))
 		}, engine.Question{Text: cardkit.AskChooseAnotherPlayer, Options: func(c *engine.Ctx, _ []int) []engine.Msg {
 			return playerLabels(c.G, othersOfActive(c.G))
-		}})},
+		}}), engine.GainTreasure(1))},
 	}},
 }

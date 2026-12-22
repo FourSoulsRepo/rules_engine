@@ -16,7 +16,7 @@ var batteryPack = engine.CardDef{
 			Kind:    engine.Triggered,
 			Text:    "At the end of your turn, put a counter on this.",
 			Trigger: engine.AtEndOfYourTurn(),
-			Effects: []engine.Effect{engine.AddCounters(1)},
+			Effects: []engine.Effect{engine.Unprinted(engine.AddCounters(1))}, // "a counter"
 		},
 		{
 			Kind:    engine.Activated,

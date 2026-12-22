@@ -21,10 +21,10 @@ var cursedDople = engine.CardDef{
 		Kind:    engine.Triggered,
 		Text:    "Each time this takes damage, it deals 1 damage to each non-active player.",
 		Trigger: cardkit.WhenThisTakesDamage(false),
-		Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
+		Effects: []engine.Effect{engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
 			for _, p := range othersOfActive(c.G) {
-				c.G.DealDamageTo(engine.Target{Player: p, IsPlayer: true}, 1, engine.NoPlayer, c.Source)
+				c.G.DealDamageTo(engine.Target{Player: p, IsPlayer: true}, c.Num(engine.NumDamage, 1), engine.NoPlayer, c.Source)
 			}
-		})},
+		}), engine.Number{Kind: engine.NumDamage, Value: 1})},
 	}},
 }

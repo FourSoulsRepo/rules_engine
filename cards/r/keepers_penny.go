@@ -25,7 +25,7 @@ var keepersPenny = engine.CardDef{
 			Kind:  engine.Activated,
 			Text:  "↷: Put a counter on this. Gain ¢ equal to the number of counters on this, then give this card to another player.",
 			Costs: []engine.Cost{engine.Tap()},
-			Effects: []engine.Effect{engine.AddCounters(1), engine.EffectFunc(func(c *engine.Ctx) {
+			Effects: []engine.Effect{engine.Unprinted(engine.AddCounters(1)), engine.EffectFunc(func(c *engine.Ctx) {
 				c.Do(engine.GainCents(c.G.Object(c.Source).AnyCounters()))
 			}), cardkit.GiveThisAway},
 		},

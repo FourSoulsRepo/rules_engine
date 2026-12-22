@@ -39,13 +39,13 @@ var sistersVis = engine.CardDef{
 			Kind:    engine.Triggered,
 			Text:    "If this dies this turn, that player gains +1 treasure.",
 			Trigger: engine.WhenThisDies(),
-			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
+			Effects: []engine.Effect{listing(engine.EffectFunc(func(c *engine.Ctx) {
 				if p, ok := markedHelper(c); ok {
 					them := *c
 					them.Controller = p
 					them.Do(engine.GainTreasure(1))
 				}
-			})},
+			}), engine.GainTreasure(1))},
 		},
 	},
 }

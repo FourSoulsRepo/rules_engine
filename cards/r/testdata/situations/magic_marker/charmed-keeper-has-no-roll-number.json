@@ -1,0 +1,15 @@
+{
+  "title": "Isaac plays Magic Marker on Charmed Keeper (\"gain ¢ equal to the result\", \"lose 2¢\"): is the 2 of \"lose 2¢\" the only number offered?",
+  "source": ["card magic_marker", "card charmed_keeper", "R-ABIL-39"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "hand": ["magic_marker"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["charmed_keeper", "fly"]
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["charmed_keeper"],
+     "expect": {"allowed": true, "prompt": {"player": 0, "options": ["ask.number.text 2"]}}}
+  ],
+  "expect": {"allowed": true}
+}

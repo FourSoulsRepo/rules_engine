@@ -24,14 +24,16 @@ var bombBum = engine.CardDef{
 			Results(1, 4, damageAnything(1)).
 			Results(5, 6, youTake(1)))},
 	}},
+	Numbers: []engine.Number{{Kind: engine.NumText, Value: 3}}, // "roll 3x" (rollTimesIfNamed)
 }
 
 // rollTimesIfNamed rolls once, or 3 times if the discarded card (the
-// first target) has word in its name.
+// first target) has word in its name. The 3 is printed: the card lists
+// it as NumText.
 func rollTimesIfNamed(word string, t engine.RollTable) engine.Effect {
 	return engine.RollTimes(func(c *engine.Ctx) int {
 		if strings.Contains(strings.ToLower(string(c.G.Object(c.Targets[0].Object).Card)), word) {
-			return 3
+			return c.Num(engine.NumText, 3)
 		}
 		return 1
 	}, t)

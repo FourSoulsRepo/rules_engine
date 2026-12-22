@@ -16,7 +16,7 @@ var sacrificialDagger = engine.CardDef{
 			Kind:    engine.Triggered,
 			Text:    "Each time a player rolls a ❶, put a counter on this.",
 			Trigger: engine.OnRollOf(1),
-			Effects: []engine.Effect{engine.AddCounters(1)},
+			Effects: []engine.Effect{engine.Unprinted(engine.AddCounters(1))},
 		},
 		{
 			Kind:    engine.Activated,

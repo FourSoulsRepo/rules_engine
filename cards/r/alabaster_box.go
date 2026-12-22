@@ -17,7 +17,7 @@ var alabasterBox = engine.CardDef{
 			Kind:    engine.Triggered,
 			Text:    "At the start of your turn, put a counter on this.",
 			Trigger: engine.AtStartOfYourTurn(),
-			Effects: []engine.Effect{engine.AddCounters(1)},
+			Effects: []engine.Effect{engine.Unprinted(engine.AddCounters(1))}, // "a counter"
 		},
 		{Kind: engine.Triggered, Text: "When the 2nd counter is put on this, gain 10¢.", Trigger: whenCounterReaches(2), Effects: []engine.Effect{engine.GainCents(10)}},
 		{Kind: engine.Triggered, Text: "When the 4th counter is put on this, loot 4.", Trigger: whenCounterReaches(4), Effects: []engine.Effect{engine.Loot(4)}},

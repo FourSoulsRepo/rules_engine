@@ -39,17 +39,17 @@ var theHarbingers = engine.CardDef{
 			Trigger: engine.Trigger{On: engine.EvDeathPending, Match: func(_ *engine.Game, self engine.ObjectID, e engine.Event) bool {
 				return e.Object == self
 			}},
-			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
+			Effects: []engine.Effect{engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
 				g := c.G
 				g.CancelStackItem(c.EventStack)
-				g.AddCountersTo(c.Source, 1)
+				g.AddCountersTo(c.Source, 1) // "a counter"
 				c.Do(engine.GainTreasure(1))
 				c.Do(engine.CancelAttack())
 				g.HealObject(c.Source, g.Object(c.Source).Damage)
-				if g.Object(c.Source).AnyCounters() >= 4 {
+				if g.Object(c.Source).AnyCounters() >= c.Num(engine.NumText, 4) {
 					g.Flip(c.Source)
 				}
-			})},
+			}), append(numbersOf(engine.GainTreasure(1)), engine.Number{Kind: engine.NumText, Value: 4})...)},
 		},
 	},
 }

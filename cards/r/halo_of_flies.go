@@ -10,4 +10,5 @@ var haloOfFlies = engine.CardDef{
 	Kind:      engine.TreasureCard,
 	Copies:    1,
 	CombatMod: noCombatDamageTakenOn(1, 6),
+	Numbers:   rollNumbers(1, 6),
 }

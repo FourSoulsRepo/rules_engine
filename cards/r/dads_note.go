@@ -28,12 +28,20 @@ var dadsNote = engine.CardDef{
 
 // discardMonsterToSlot asks n times for a non-event monster card in the
 // monster discard and a slot not being attacked for it, then places them
-// in order. With upTo the player may stop early ("up to 3").
+// in order. With upTo the player may stop early ("up to 3"); then n is
+// printed and reads through markers: questions for as many cards as it
+// may come to (up to 6). Without upTo it is "a" card, no number.
 func discardMonsterToSlot(n int, upTo bool) engine.Effect {
+	count := func(*engine.Ctx) int { return n }
+	pairs := n
+	if upTo {
+		count = func(c *engine.Ctx) int { return c.Num(engine.NumText, n) }
+		pairs = max(n, 6)
+	}
 	var qs []engine.Question
-	for i := range n {
+	for i := range pairs {
 		qs = append(qs, engine.Question{Text: dadsNotePutWhichMonster, Options: func(c *engine.Ctx, a []int) []engine.Msg {
-			if i > 0 && (a[2*i-2] < 0 || a[2*i-1] < 0) {
+			if (i > 0 && (a[2*i-2] < 0 || a[2*i-1] < 0)) || i >= count(c) {
 				return nil // done
 			}
 			left := discardMonstersLeft(c, a[:2*i])
@@ -46,10 +54,10 @@ func discardMonsterToSlot(n int, upTo bool) engine.Effect {
 			return append(labelsOf(c.G, left), engine.AskDone.Msg())
 		}}, slotQuestionAfter(2*i))
 	}
-	return engine.Ask(func(c *engine.Ctx, a []int) {
+	e := engine.Ask(func(c *engine.Ctx, a []int) {
 		left := discardMonsters(c.G)
 		slots := freeSlots(c.G)
-		for i := 0; i+1 < len(a); i += 2 {
+		for i := 0; i+1 < len(a) && i/2 < count(c); i += 2 {
 			if a[i] < 0 || a[i] >= len(left) || a[i+1] < 0 || a[i+1] >= len(slots) {
 				return
 			}
@@ -57,6 +65,10 @@ func discardMonsterToSlot(n int, upTo bool) engine.Effect {
 			left = append(left[:a[i]:a[i]], left[a[i]+1:]...)
 		}
 	}, qs...)
+	if !upTo {
+		return e
+	}
+	return engine.Numbered(e, engine.Number{Kind: engine.NumText, Value: n})
 }
 
 // slotQuestionAfter asks for a slot once the card question before it

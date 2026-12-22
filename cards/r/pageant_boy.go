@@ -16,12 +16,16 @@ var pageantBoy = engine.CardDef{
 		Costs:   []engine.Cost{engine.DestroySelf()},
 		Effects: []engine.Effect{engine.Roll(pageantTable())},
 	}},
+	Numbers: []engine.Number{{Kind: engine.NumText, Value: 4}}, // "4 times the result"
 }
 
+// pageantTable prints no result: each is "the result"
+// (engine.EqualToRoll). The 4 is printed: the card lists it. The card
+// has no ¢ number, so GainCents of the sum reads no marker.
 func pageantTable() engine.RollTable {
-	var t engine.RollTable
-	for r := 1; r <= 6; r++ {
-		t = t.Results(r, r, engine.GainCents(4*r))
-	}
-	return t
+	return engine.EqualToRoll(func(r int) []engine.Effect {
+		return []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
+			c.Do(engine.GainCents(c.Num(engine.NumText, 4) * r))
+		})}
+	})
 }

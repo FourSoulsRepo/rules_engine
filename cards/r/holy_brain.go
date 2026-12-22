@@ -20,10 +20,14 @@ var holyBrain = engine.CardDef{
 		Kind:    engine.Triggered,
 		Text:    "Each time a player rolls a ❸, each monster gains -1 DC till end of turn.",
 		Trigger: engine.OnRollOf(3),
-		Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
+		Effects: []engine.Effect{engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
+			n := c.G.NumberNow(c.Source, minusOneDC)
 			for _, id := range cardkit.MonstersInPlay(c.G) {
-				c.G.Boosts = append(c.G.Boosts, engine.Boost{Source: c.Source, Stat: engine.StatMonsterDC, Player: engine.NoPlayer, Object: id, Amount: -1})
+				c.G.Boosts = append(c.G.Boosts, engine.Boost{Source: c.Source, Stat: engine.StatMonsterDC, Player: engine.NoPlayer, Object: id, Amount: n})
 			}
-		})},
+		}), minusOneDC)},
 	}},
 }
+
+// minusOneDC is a printed "-1 DC" a monster gains till end of turn.
+var minusOneDC = engine.Number{Kind: engine.NumStat, Value: -1, Stat: engine.StatMonsterDC}

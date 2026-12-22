@@ -19,13 +19,13 @@ var handMeDowns = engine.CardDef{
 		Kind:  engine.Activated,
 		Text:  "↷: Each other player may choose to loot 1. Each player that does gives you a loot card.",
 		Costs: []engine.Cost{engine.Tap()},
-		Effects: []engine.Effect{eachOtherMay(handMeDownsLoot1If, func(c *engine.Ctx, yes []engine.PlayerID) {
+		Effects: []engine.Effect{listing(eachOtherMay(handMeDownsLoot1If, func(c *engine.Ctx, yes []engine.PlayerID) {
 			for _, p := range yes {
 				them := *c
 				them.Controller = p
 				them.Do(engine.Loot(1))
 			}
 			c.Do(eachGivesYouALoot(yes))
-		})},
+		}), engine.Loot(1))},
 	}},
 }

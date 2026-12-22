@@ -10,4 +10,5 @@ var ballOfBandages = engine.CardDef{
 	Kind:      engine.TreasureCard,
 	Copies:    1,
 	CombatMod: noCombatDamageTakenOn(3),
+	Numbers:   rollNumbers(3),
 }

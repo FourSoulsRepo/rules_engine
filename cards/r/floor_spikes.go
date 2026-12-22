@@ -13,8 +13,8 @@ var floorSpikes = engine.CardDef{
 		Kind: engine.Triggered,
 		Text: "Each time a player rolls a 1, they take 1 damage.",
 		Trigger: engine.Trigger{On: engine.EvRollResolved, Match: func(g *engine.Game, self engine.ObjectID, e engine.Event) bool {
-			return e.Amount == 1 && anyPlayer(g, self, e)
-		}},
+			return e.Amount == g.Num(self, engine.NumRoll, 1) && anyPlayer(g, self, e)
+		}, Numbers: rollNumbers(1)},
 		Effects: []engine.Effect{theyTake(1)},
 	}},
 }

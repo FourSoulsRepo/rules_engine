@@ -17,10 +17,10 @@ var guttedFatty = engine.CardDef{
 		Kind:    engine.Triggered,
 		Text:    "When this dies expand monster slots by 1. The active player must make an additional attack.",
 		Trigger: engine.WhenThisDies(),
-		Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
-			c.G.ExpandMonsters(1)
-			c.G.ForceAttacks(1, false)
-			c.G.AttackAtOnce() // no "this turn" (Q-62)
-		})},
+		Effects: []engine.Effect{engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
+			c.G.ExpandMonsters(c.Num(engine.NumText, 1))
+			c.G.ForceAttacks(1, false) // "an additional attack": no number printed
+			c.G.AttackAtOnce()         // no "this turn" (Q-62)
+		}), engine.Number{Kind: engine.NumText, Value: 1})},
 	}},
 }

@@ -22,7 +22,7 @@ var jarOfFlies = engine.CardDef{
 			Kind:    engine.Triggered,
 			Text:    "Each time a monster dies, put a counter on this.",
 			Trigger: engine.WhenAMonsterDies(),
-			Effects: []engine.Effect{engine.AddCounters(1)},
+			Effects: []engine.Effect{engine.Unprinted(engine.AddCounters(1))}, // "a counter"
 		},
 		{
 			Kind:  engine.Activated,
@@ -31,10 +31,11 @@ var jarOfFlies = engine.CardDef{
 			// One counter is the cost; how many more come off is asked
 			// first. Counters of any kind; with several kinds the player
 			// picks which (R-MECH-12, 19.270).
-			Effects: []engine.Effect{engine.Ask(func(c *engine.Ctx, a []int) {
+			Effects: []engine.Effect{listing(engine.Ask(func(c *engine.Ctx, a []int) {
 				more := max(a[0], 0)
 				c.Do(engine.RemoveCountersFromThis(more))
-				if 1+more >= 3 {
+				// The cost removed the printed 1 (RemoveCounters reads it).
+				if c.Num(engine.NumText, 1)+more >= c.Num(engine.NumText, 3) {
 					c.Do(damageAMonster(1))
 					return
 				}
@@ -46,10 +47,11 @@ var jarOfFlies = engine.CardDef{
 				}
 				out := make([]engine.Msg, n+1)
 				for i := range out {
-					out[i] = engine.NumberOption(i + 1)
+					out[i] = engine.NumberOption(i + c.Num(engine.NumText, 1))
 				}
 				return out
-			}})},
+			}}), engine.Loot(1), damageAMonster(1))},
 		},
 	},
+	Numbers: []engine.Number{{Kind: engine.NumText, Value: 3}}, // "3+ counters"
 }

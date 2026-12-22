@@ -33,14 +33,14 @@ var keepersSack = engine.CardDef{
 			Kind:    engine.Triggered,
 			Text:    "At the end of your turn, discard a loot card. If you can't, take 2 damage.",
 			Trigger: engine.AtEndOfYourTurn(),
-			Effects: []engine.Effect{engine.Ask(func(c *engine.Ctx, a []int) {
+			Effects: []engine.Effect{listing(engine.Ask(func(c *engine.Ctx, a []int) {
 				hand := c.G.Players[c.Controller].Hand
 				if a[0] < 0 || a[0] >= len(hand) {
 					c.Do(engine.DealDamage(2, engine.You))
 					return
 				}
 				c.G.DiscardFromHand(c.Controller, hand[a[0]])
-			}, engine.HandQuestion(cardkit.AskDiscardWhich))},
+			}, engine.HandQuestion(cardkit.AskDiscardWhich)), engine.DealDamage(2, engine.You))},
 		},
 	},
 }

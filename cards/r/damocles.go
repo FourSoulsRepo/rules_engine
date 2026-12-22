@@ -15,11 +15,12 @@ var damocles = engine.CardDef{
 		When: func(g *engine.Game, self engine.ObjectID, a engine.Action) bool {
 			return a.Kind == engine.ActGainTreasure && a.Player == g.Object(self).Controller
 		},
-		Do: func(_ *engine.Game, _ engine.ObjectID, a engine.Action) []engine.Action {
-			a.Amount++
+		Do: func(g *engine.Game, self engine.ObjectID, a engine.Action) []engine.Action {
+			a.Amount += g.Num(self, engine.NumText, 1)
 			return []engine.Action{a}
 		},
 	}},
+	Numbers: []engine.Number{{Kind: engine.NumText, Value: 1}}, // "that many +1"
 	Abilities: []engine.Ability{{
 		Kind:    engine.Triggered,
 		Text:    "When you die, before paying penalties, destroy this.",

@@ -18,12 +18,12 @@ var lodestone = engine.CardDef{
 		Kind:    engine.Triggered,
 		Text:    "Each time a player rolls a ❸, choose a monster. It gains -1 DC, till end of turn.",
 		Trigger: engine.OnRollOf(3),
-		Effects: []engine.Effect{engine.Ask(func(c *engine.Ctx, a []int) {
+		Effects: []engine.Effect{engine.Numbered(engine.Ask(func(c *engine.Ctx, a []int) {
 			if ms := monstersInPlay(c.G); a[0] >= 0 && a[0] < len(ms) {
-				c.G.Boosts = append(c.G.Boosts, engine.Boost{Source: c.Source, Stat: engine.StatMonsterDC, Player: engine.NoPlayer, Object: ms[a[0]], Amount: -1})
+				c.G.Boosts = append(c.G.Boosts, engine.Boost{Source: c.Source, Stat: engine.StatMonsterDC, Player: engine.NoPlayer, Object: ms[a[0]], Amount: c.G.NumberNow(c.Source, minusOneDC)})
 			}
 		}, engine.Question{Text: lodestoneWhichMonsterGains, Options: func(c *engine.Ctx, _ []int) []engine.Msg {
 			return labelsOf(c.G, monstersInPlay(c.G))
-		}})},
+		}}), minusOneDC)},
 	}},
 }

@@ -19,6 +19,7 @@ var deadWeight = engine.CardDef{
 	Outside:   true,
 	Tap:       true,
 	CombatMod: noCombatDamageTakenOn(1),
+	Numbers:   rollNumbers(1),
 	Abilities: []engine.Ability{
 		{
 			Kind:  engine.Activated,

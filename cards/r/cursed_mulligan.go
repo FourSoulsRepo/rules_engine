@@ -17,6 +17,8 @@ var cursedMulligan = engine.CardDef{
 		Kind:    engine.Triggered,
 		Text:    "Each time a monster dies, expand monster slots by 1.",
 		Trigger: engine.WhenAMonsterDies(),
-		Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) { c.G.ExpandMonsters(1) })},
+		Effects: []engine.Effect{engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
+			c.G.ExpandMonsters(c.Num(engine.NumText, 1))
+		}), engine.Number{Kind: engine.NumText, Value: 1})},
 	}},
 }

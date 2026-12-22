@@ -21,6 +21,6 @@ var planetarium = engine.CardDef{
 		Kind:    engine.Triggered,
 		Text:    "At the start of the turn, the active player may gain +1 treasure.",
 		Trigger: atStartOfTheTurn(),
-		Effects: []engine.Effect{cardkit.May(planetariumGain1Treasure, engine.GainTreasure(1))},
+		Effects: []engine.Effect{listing(cardkit.May(planetariumGain1Treasure, engine.GainTreasure(1)), engine.GainTreasure(1))},
 	}},
 }

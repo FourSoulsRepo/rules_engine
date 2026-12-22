@@ -16,7 +16,7 @@ var hallowedGround = engine.CardDef{
 			Kind:    engine.Triggered,
 			Text:    "Each time a player rolls a ❷, put a counter on this.",
 			Trigger: engine.OnRollOf(2),
-			Effects: []engine.Effect{engine.AddCounters(1)},
+			Effects: []engine.Effect{engine.Unprinted(engine.AddCounters(1))}, // "a counter"
 		},
 		{
 			Kind:  engine.Activated,

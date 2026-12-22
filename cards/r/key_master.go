@@ -17,4 +17,5 @@ var keyMaster = engine.CardDef{
 		Targets: []engine.TargetSpec{engine.Choose(engine.TargetYourHandCard)},
 		Effects: []engine.Effect{rollTimesIfNamed("key", engine.RollTable{}.Results(5, 6, engine.GainTreasure(1)))},
 	}},
+	Numbers: []engine.Number{{Kind: engine.NumText, Value: 3}}, // "roll 3x" (rollTimesIfNamed)
 }

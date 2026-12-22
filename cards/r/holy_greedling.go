@@ -25,6 +25,6 @@ var holyGreedling = engine.CardDef{
 		Kind:    engine.Triggered,
 		Text:    "Each time a monster dies, the active player may gain 3¢.",
 		Trigger: engine.WhenAMonsterDies(),
-		Effects: []engine.Effect{cardkit.May(holyGreedlingGain3, engine.GainCents(3))},
+		Effects: []engine.Effect{listing(cardkit.May(holyGreedlingGain3, engine.GainCents(3)), engine.GainCents(3))},
 	}},
 }

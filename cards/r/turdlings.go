@@ -15,8 +15,9 @@ var turdlings = engine.CardDef{
 	ATK:     2,
 	Soul:    1,
 	Rewards: []engine.Reward{{Kind: engine.RewardLoot, Amount: 2}},
-	CombatMod: func(_ *engine.Game, _ engine.ObjectID, roll int, hit bool, n int) int {
-		if hit && roll != 2 {
+	Numbers: rollNumbers(2),
+	CombatMod: func(g *engine.Game, self engine.ObjectID, roll int, hit bool, n int) int {
+		if hit && roll != g.Num(self, engine.NumRoll, 2) {
 			return 0
 		}
 		return n

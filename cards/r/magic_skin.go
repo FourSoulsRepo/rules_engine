@@ -20,7 +20,7 @@ var magicSkin = engine.CardDef{
 			Kind:    engine.Activated,
 			Text:    "↷: Gain +1 treasure, put a counter on this, then give this to another player.",
 			Costs:   []engine.Cost{engine.Tap()},
-			Effects: []engine.Effect{engine.GainTreasure(1), engine.AddCounters(1), cardkit.GiveThisAway},
+			Effects: []engine.Effect{engine.GainTreasure(1), engine.Unprinted(engine.AddCounters(1)), cardkit.GiveThisAway},
 		},
 		{
 			Kind:    engine.Triggered,
@@ -31,10 +31,11 @@ var magicSkin = engine.CardDef{
 	},
 }
 
+// magicSkinTable prints no result: each is "the roll"
+// (engine.EqualToRoll).
 func magicSkinTable() engine.RollTable {
-	var t engine.RollTable
-	for r := 1; r <= 6; r++ {
-		t = t.Results(r, r, engine.EffectFunc(func(c *engine.Ctx) {
+	return engine.EqualToRoll(func(r int) []engine.Effect {
+		return []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
 			o := c.G.Object(c.Source)
 			if o.Zone.Kind != engine.ZoneInPlay || r >= o.AnyCounters() {
 				return
@@ -44,7 +45,6 @@ func magicSkinTable() engine.RollTable {
 			for _, id := range itemsOf(c.G, c.Controller) {
 				c.G.DestroyObject(c.Controller, id)
 			}
-		}))
-	}
-	return t
+		})}
+	})
 }

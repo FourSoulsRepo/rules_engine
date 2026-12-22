@@ -1,0 +1,15 @@
+{
+  "title": "Isaac makes Keeper's Bargain's 1 a 2 with Magic Marker; Cain takes the offer: does Cain gain 2¢ and Isaac 2¢ + 2¢?",
+  "source": ["card magic_marker", "card keepers_bargain", "R-ABIL-39", "Q-83"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["keepers_bargain"], "hand": ["magic_marker"]}, {"character": "cain"}],
+    "active": 0
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["keepers_bargain", "ask.number.cents 1", "ask.plus_one"]},
+    {"player": 0, "kind": "activate", "card": "keepers_bargain", "choices": ["ask.yes"],
+     "expect": {"allowed": true, "after": [{"player": 0, "cents": 4}, {"player": 1, "cents": 2}]}}
+  ],
+  "expect": {"allowed": true}
+}

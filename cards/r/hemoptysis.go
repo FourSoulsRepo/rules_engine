@@ -22,7 +22,7 @@ var hemoptysis = engine.CardDef{
 			Kind:    engine.Activated,
 			Text:    "↷: Put a counter on this.",
 			Costs:   []engine.Cost{engine.Tap()},
-			Effects: []engine.Effect{engine.AddCounters(1)},
+			Effects: []engine.Effect{engine.Unprinted(engine.AddCounters(1))},
 		},
 		{
 			Kind:    engine.Activated,

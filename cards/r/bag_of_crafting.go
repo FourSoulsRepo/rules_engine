@@ -21,7 +21,7 @@ var bagOfCrafting = engine.CardDef{
 			Text:    "$ Discard a loot card: Put a counter on this.",
 			Costs:   []engine.Cost{engine.DiscardChosen(0)},
 			Targets: []engine.TargetSpec{engine.Choose(engine.TargetYourHandCard)},
-			Effects: []engine.Effect{engine.AddCounters(1)},
+			Effects: []engine.Effect{engine.Unprinted(engine.AddCounters(1))},
 		},
 		{
 			Kind:    engine.Activated,

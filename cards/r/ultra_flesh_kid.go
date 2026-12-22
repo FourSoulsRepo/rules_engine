@@ -18,15 +18,15 @@ var ultraFleshKid = engine.CardDef{
 			Trigger: engine.Trigger{On: engine.EvDied, Match: func(*engine.Game, engine.ObjectID, engine.Event) bool {
 				return true
 			}},
-			Effects: []engine.Effect{engine.AddCounters(1)},
+			Effects: []engine.Effect{engine.Unprinted(engine.AddCounters(1))}, // "a counter"
 		},
 		{
 			Kind: engine.Triggered,
 			Text: "At the end of your turn, if this has 12+ counters, it becomes a soul and loses all abilities.",
 			Trigger: engine.Trigger{On: engine.EvEndOfTurn, Match: func(g *engine.Game, self engine.ObjectID, e engine.Event) bool {
 				o := g.Object(self)
-				return e.Player == o.Controller && o.AnyCounters() >= 12
-			}},
+				return e.Player == o.Controller && o.AnyCounters() >= g.Num(self, engine.NumText, 12)
+			}, Numbers: []engine.Number{{Kind: engine.NumText, Value: 12}}},
 			Effects: []engine.Effect{engine.BecomeSoul()},
 		},
 	},
