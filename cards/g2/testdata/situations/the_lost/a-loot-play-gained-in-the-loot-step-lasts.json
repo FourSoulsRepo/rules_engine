@@ -1,0 +1,15 @@
+{
+  "title": "The Lost uses ↷ in her loot step: does her action phase have 2 loot plays, her one and the gained one?",
+  "source": ["card the_lost", "R-TURN-04", "R-TURN-05"],
+  "sets": ["b2", "g2"],
+  "setup": {
+    "players": [{"character": "the_lost"}, {"character": "cain"}],
+    "active": 0,
+    "phase": "loot"
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "the_lost", "expect": {"allowed": true, "loot_plays": 2}},
+    {"player": 0, "kind": "pass", "expect": {"rule": "R-TURN-09", "loot_plays": 2}}
+  ],
+  "expect": {"rule": "R-TURN-09", "loot_plays": 2}
+}

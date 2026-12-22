@@ -287,7 +287,11 @@ func (g *Game) enterStep() {
 	case StepLootWindow:
 		g.openWindow(p)
 	case StepAction:
-		g.Turn.LootPlays, g.Turn.Attacks, g.Turn.Purchases = 1, 1, 1 // R-TURN-05, R-TURN-07
+		// The phase adds its one of each (R-TURN-05, R-TURN-07); what an
+		// effect gave "this turn" before it stays (19.288).
+		g.Turn.LootPlays++
+		g.Turn.Attacks++
+		g.Turn.Purchases++
 		g.openWindow(p)
 	case StepEndTriggers:
 		g.turnMoment(p) // R-TURN-10
