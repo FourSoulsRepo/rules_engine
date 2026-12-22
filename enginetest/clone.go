@@ -79,7 +79,7 @@ var CloneRules = map[string]string{
 	"Shield":       "Target Amount Cap Pool Source",
 	"Target":       "Object Player IsPlayer",
 	"Lingering":    "Ability Source Controller",
-	"Marker":       "Object Kind From To",
+	"Marker":       "Object Kind Stat From To",
 	"RewardChange": "Object Set Kind Amount",
 	"ManyDice":     "Chooser Dice Values* StackID Source",
 	"StackItem": "ID Kind Controller Source Noted* Chose Card Roll Amount Label* Target Attack " +

@@ -94,12 +94,44 @@ func (g *Game) Parts(stat Stat, p PlayerID, subject ObjectID) []Part {
 	return out
 }
 
-// amount is the static's amount for its object.
+// amount is the static's amount for its object. A printed amount reads
+// through the markers on it and keeps its sign (ADR 046 item 4).
 func (s Static) amount(g *Game, self ObjectID) int {
 	if s.Value != nil {
 		return s.Value(g, self)
 	}
+	if n, ok := s.number(); ok && len(g.Markers) > 0 {
+		return g.NumberNow(self, Number{Kind: NumStat, Value: s.Amount, Stat: n.Stat})
+	}
 	return s.Amount
+}
+
+// number is the static's printed amount as a number, without its sign:
+// none for a Value func or a flag stat (ADR 046 item 4).
+func (s Static) number() (Number, bool) {
+	if s.Value != nil || s.Amount == 0 || !printedStat(s.Stat) {
+		return Number{}, false
+	}
+	return Number{Kind: NumStat, Value: abs(s.Amount), Stat: s.Stat}, true
+}
+
+// printedStat reports whether a static's amount of stat s is a printed
+// number ("+1 ATK", "max hand size is 2"). A flag stat is on or off; its
+// amount is no number of the text (StatLockOthers, StatEternal, …).
+func printedStat(s Stat) bool { return !flagStats[s] && !notNumberStats[s] }
+
+// notNumberStats are the stats besides flagStats whose amount is no
+// number: engine bookkeeping and game-wide switches.
+var notNumberStats = map[Stat]bool{
+	StatUsed: true, StatEternal: true, StatDoubleRewards: true, StatRollToOne: true, StatTwoDiceLeftChooses: true,
+}
+
+// abs is n without its sign.
+func abs(n int) int {
+	if n < 0 {
+		return -n
+	}
+	return n
 }
 
 // YouHave changes a stat of the object's controller: YouHave(StatPlayerATK, 1).

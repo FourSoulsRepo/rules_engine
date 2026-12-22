@@ -163,6 +163,9 @@ type CardDef struct {
 	Lingering []Ability
 	// Statics are static abilities that change stats (R-ABIL-12).
 	Statics []Static
+	// Numbers are the printed numbers the card's own code reads with
+	// c.Num or g.Num; the shared blocks list theirs (CardNumbers, ADR 046).
+	Numbers []Number
 
 	// Rewards are gained by the active player when it dies (R-CARD-31).
 	Rewards []Reward

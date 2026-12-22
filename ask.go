@@ -45,6 +45,10 @@ type askEffect struct {
 	// nested: made while another effect ran, not as the ability's own
 	// effect; Asking.Effect cannot find it, so a save replays (19.177).
 	nested bool
+	// nums are the printed numbers its code reads (Numbered).
+	nums []Number
+	// unprinted: its numbers are not printed (EqualToRoll).
+	unprinted bool
 }
 
 // Ask asks the controller questions in order while the ability resolves,

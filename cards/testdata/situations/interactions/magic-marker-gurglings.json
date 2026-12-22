@@ -1,0 +1,16 @@
+{
+  "title": "Gurglings (DC 5) is at 2 HP, so its \"-1 DC\" makes it DC 4; Isaac makes that 1 a 2 with Magic Marker: is its DC 3?",
+  "source": ["card magic_marker", "card gurglings", "R-ABIL-39"],
+  "sets": ["b2", "g2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "hand": ["magic_marker"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["gurglings", "fly"],
+    "monster_damage": {"gurglings": 2}
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["gurglings", "ask.number.stat.dc 1", "ask.plus_one"],
+     "expect": {"allowed": true, "monsters": [{"slot": 1, "card": "gurglings", "hp": 2, "evasion": 3}]}}
+  ],
+  "expect": {"allowed": true}
+}

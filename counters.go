@@ -196,7 +196,9 @@ func (g *Game) RemoveAllCounters(id ObjectID) {
 // choice matters (19.270); fewer go if it has fewer.
 func RemoveCountersFromThis(n int) Effect {
 	avail := func(c *Ctx) []Counter { return c.G.Object(c.Source).CounterKinds() }
-	qs := make([]Question, max(n, 0))
+	// A question for each counter the number may come to (Magic Marker:
+	// up to 6); one past the count has no options and is never asked.
+	qs := make([]Question, max(n, 6))
 	for i := range qs {
 		qs[i] = Question{
 			Text: askRemoveWhichCounter, Subject: func(c *Ctx, _ []int) ObjectID { return c.Source },
@@ -204,17 +206,18 @@ func RemoveCountersFromThis(n int) Effect {
 				if c.G.Object(c.Source).Zone.Kind != ZoneInPlay {
 					return nil
 				}
-				return counterLabels(counterOptions(avail(c), n, counterPicks(avail(c), n, a)))
+				m := c.Num(NumText, n)
+				return counterLabels(counterOptions(avail(c), m, counterPicks(avail(c), m, a)))
 			},
 		}
 	}
-	return Ask(func(c *Ctx, a []int) {
+	return Numbered(Ask(func(c *Ctx, a []int) {
 		if c.G.Object(c.Source).Zone.Kind != ZoneInPlay {
 			return
 		}
-		av := avail(c)
-		c.G.removeCounterKinds(c.Source, c.Controller, counterTake(av, n, counterPicks(av, n, a)))
-	}, qs...)
+		av, m := avail(c), c.Num(NumText, n)
+		c.G.removeCounterKinds(c.Source, c.Controller, counterTake(av, m, counterPicks(av, m, a)))
+	}, qs...), Number{Kind: NumText, Value: n})
 }
 
 // nextCounterPick asks which kind each counter a "remove N counters"
@@ -254,7 +257,7 @@ func (g *Game) counterCost(a Activation) int {
 	n := 0
 	for _, c := range g.ability(a.Ability).Costs {
 		if rc, ok := c.(removeCountersCost); ok {
-			n += rc.n
+			n += rc.amount(g, a.Source)
 		}
 	}
 	return n

@@ -1,0 +1,18 @@
+{
+  "title": "Isaac's Modeling Clay copies Cain's Breakfast (\"+1 HP\"); Isaac makes the copy's 1 a 2 with Magic Marker: is his HP 4 and Cain's still 3, and Isaac's 3 again after his turn?",
+  "source": ["card magic_marker", "card modeling_clay", "card breakfast", "R-ABIL-39", "R-MECH-08"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["modeling_clay"], "hand": ["magic_marker"]}, {"character": "cain", "items": ["breakfast"]}],
+    "active": 0
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "modeling_clay", "choices": ["breakfast"],
+     "expect": {"allowed": true, "after": [{"player": 0, "hp": 3}]}},
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["modeling_clay", "ask.number.stat.hp 1", "ask.plus_one"],
+     "expect": {"allowed": true, "after": [{"player": 0, "hp": 4}, {"player": 1, "hp": 3}]}},
+    {"player": 0, "kind": "end_turn",
+     "expect": {"allowed": true, "active": 1, "after": [{"player": 0, "hp": 3}, {"player": 1, "hp": 3}]}}
+  ],
+  "expect": {"allowed": true}
+}

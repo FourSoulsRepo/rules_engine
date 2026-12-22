@@ -22,6 +22,9 @@ type Lingering struct {
 type Trigger struct {
 	On    EventKind
 	Match func(g *Game, self ObjectID, e Event) bool
+	// Numbers are the printed numbers Match reads with g.Num: the 6 of
+	// "each time you roll a 6" (ADR 046).
+	Numbers []Number
 }
 
 // Events used by triggers.
@@ -57,9 +60,9 @@ func WhenAMonsterDies() Trigger {
 
 // OnRollOf triggers when any roll resolves as n (circled number, R-ABIL-16).
 func OnRollOf(n int) Trigger {
-	return Trigger{On: EvRollResolved, Match: func(_ *Game, _ ObjectID, e Event) bool {
-		return e.Amount == n
-	}}
+	return Trigger{On: EvRollResolved, Match: func(g *Game, self ObjectID, e Event) bool {
+		return e.Amount == g.Num(self, NumRoll, n)
+	}, Numbers: []Number{{Kind: NumRoll, Value: n}}}
 }
 
 // WhenThisIsDestroyed triggers when this object is destroyed.
@@ -129,9 +132,9 @@ func WhenYouWouldDie() Trigger {
 // the roll: it may trigger more than once per roll, so a reward uses
 // "when you roll" (R-DICE-06), which triggers once.
 func WhenARollWouldBe(n int) Trigger {
-	return Trigger{On: EvRollWouldResolve, Match: func(_ *Game, _ ObjectID, e Event) bool {
-		return e.Amount == n && e.Player != NoPlayer
-	}}
+	return Trigger{On: EvRollWouldResolve, Match: func(g *Game, self ObjectID, e Event) bool {
+		return e.Amount == g.Num(self, NumRoll, n) && e.Player != NoPlayer
+	}, Numbers: []Number{{Kind: NumRoll, Value: n}}}
 }
 
 // EvAttackStart means the attack on the monster Object starts, before
