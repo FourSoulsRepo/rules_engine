@@ -7,8 +7,8 @@ import engine "github.com/FourSoulsRepo/rules_engine"
 //	Roll-
 //	1: Gain 1¢.
 //	2: Take 2 damage.
-//	3. Loot 3.
-//	4. Lose 4¢.
+//	3: Loot 3.
+//	4: Lose 4¢.
 //	5: Gain 5¢.
 //	6: Gain +1 treasure.
 var xWheelOfFortune = engine.CardDef{
