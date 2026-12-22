@@ -97,12 +97,15 @@ func minions(g *engine.Game) []engine.ObjectID {
 
 // --- Pilfering Krampus ---
 
+// printed is a printed number card code reads with Num (ADR 046 item 5).
+func printed(n int) engine.Number { return engine.Number{Kind: engine.NumText, Value: n} }
+
 // guardedBelow: "While the number of souls controlled by all players is
 // less than n or there is a minion in play, this can't be attacked or
-// take damage" (R-KRAMPUS-11, Q-30).
+// take damage" (R-KRAMPUS-11, Q-30). The card lists printed(n).
 func guardedBelow(n int) func(g *engine.Game, self engine.ObjectID) bool {
-	return func(g *engine.Game, _ engine.ObjectID) bool {
-		return g.SoulsInPlay() < n || len(minions(g)) > 0
+	return func(g *engine.Game, self engine.ObjectID) bool {
+		return g.SoulsInPlay() < g.Num(self, engine.NumText, n) || len(minions(g)) > 0
 	}
 }
 
@@ -116,22 +119,25 @@ func minionSpoils(g *engine.Game, _, dying engine.ObjectID) bool { return g.IsMi
 
 // takeCounters removes n counters from the present of kind.
 func takeCounters(kind string, n int) engine.Effect {
-	return engine.EffectFunc(func(c *engine.Ctx) { c.G.AddPresentCounters(kind, -n, engine.NoPlayer) })
+	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
+		c.G.AddPresentCounters(kind, -c.Num(engine.NumText, n), engine.NoPlayer)
+	}), printed(n))
 }
 
 // presentRoll is "As each turn starts, the active player rolls" with
 // its table and its extra rolls (R-KRAMPUS-12). extra counts the extra
-// rolls from the minions in play, once, as it resolves (Q-41).
-func presentRoll(text string, extra func(minions int) int, table engine.RollTable) engine.Ability {
+// rolls from the minions in play, once, as it resolves (Q-41); a number
+// it reads the card lists.
+func presentRoll(text string, extra func(c *engine.Ctx, minions int) int, table engine.RollTable) engine.Ability {
 	return engine.Ability{
 		Kind:    engine.Triggered,
 		Text:    text,
 		Trigger: engine.AtStartOfEachTurn(),
-		Effects: []engine.Effect{engine.RollTimes(func(c *engine.Ctx) int { return 1 + extra(len(minions(c.G))) }, table)},
+		Effects: []engine.Effect{engine.RollTimes(func(c *engine.Ctx) int { return 1 + extra(c, len(minions(c.G))) }, table)},
 	}
 }
 
-func noExtraRolls(int) int { return 0 }
+func noExtraRolls(*engine.Ctx, int) int { return 0 }
 
 // --- How the Krampus Stole Christmas ---
 
@@ -196,7 +202,7 @@ func whatsInTheBox(text string, n int) engine.Ability {
 		Trigger: engine.Trigger{On: engine.EvPresentCounters, Match: func(g *engine.Game, _ engine.ObjectID, e engine.Event) bool {
 			return e.Amount < 0 && g.PresentLive(e.Text) && g.PresentCounters(e.Text) == 0
 		}},
-		Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
+		Effects: []engine.Effect{engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
 			kind := c.G.PresentOf(c.EventObject)
 			if kind == "" || c.G.PresentCounters(kind) > 0 {
 				return // counters came back before this resolved
@@ -209,10 +215,10 @@ func whatsInTheBox(text string, n int) engine.Ability {
 				c.G.LoseChallenge(ReasonPresents.Msg())
 				return
 			}
-			for range n {
+			for range c.Num(engine.NumText, n) {
 				c.G.MinionFromDeck()
 			}
-		})},
+		}), printed(n))},
 	}
 }
 
@@ -232,7 +238,7 @@ func choosable(g *engine.Game) []engine.PlayerID {
 // happyHolidays is "Happy Holidays!": the first time the players hold n
 // souls between them, every present still there flips and becomes an
 // item; the active player picks who gains each, in order ¢, loot,
-// treasure, soul (R-KRAMPUS-10, Q-30, Q-40).
+// treasure, soul (R-KRAMPUS-10, Q-30, Q-40). The card lists printed(n).
 func happyHolidays(text string, n int) engine.Ability {
 	var questions []engine.Question
 	for _, kind := range presentKinds {
@@ -250,8 +256,8 @@ func happyHolidays(text string, n int) engine.Ability {
 	return engine.Ability{
 		Kind: engine.Triggered,
 		Text: text,
-		Trigger: engine.Trigger{On: engine.EvGainedSoul, Match: func(g *engine.Game, _ engine.ObjectID, _ engine.Event) bool {
-			return !g.Challenge.Holidays && g.SoulsInPlay() >= n
+		Trigger: engine.Trigger{On: engine.EvGainedSoul, Match: func(g *engine.Game, self engine.ObjectID, _ engine.Event) bool {
+			return !g.Challenge.Holidays && g.SoulsInPlay() >= g.Num(self, engine.NumText, n)
 		}},
 		Effects: []engine.Effect{
 			engine.EffectFunc(func(c *engine.Ctx) { c.G.FlipPresents() }),
@@ -284,6 +290,7 @@ func krampusGoal(boss engine.CardRef) engine.Ability {
 func ruleCard(d engine.CardDef, level string, box, holidays string) engine.CardDef {
 	l := krampusLevels[level]
 	d.Replacements = []engine.Replacement{allIWant}
+	d.Numbers = []engine.Number{printed(l.souls)}
 	d.Abilities = []engine.Ability{
 		whatsInTheBox(box, l.minions),
 		happyHolidays(holidays, l.souls),

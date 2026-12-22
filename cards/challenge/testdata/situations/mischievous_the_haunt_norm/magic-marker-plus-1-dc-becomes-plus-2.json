@@ -1,0 +1,16 @@
+{
+  "title": "Trick or Treat, Normal: Isaac has 2 fear counters and makes the Haunt's \"+1{DC}\" a +2 with Magic Marker; what evasion do the Fly and the Leech have?",
+  "source": ["card mischievous_the_haunt_norm", "card magic_marker", "card leech", "card fly", "R-TRICK-09", "R-ABIL-39", "Q-52"],
+  "sets": ["b2", "r", "challenge", "trick_trial"],
+  "setup": {
+    "game": {"type": "challenge", "id": "trick_or_treat", "difficulty": "normal"},
+    "players": [{"character": "isaac", "hand": ["magic_marker"], "counters": [{"card": "player", "name": "fear", "count": 2}]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["leech", "fly"]
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["mischievous_the_haunt_norm", "ask.number.stat.dc 1", "ask.plus_one"],
+     "expect": {"allowed": true, "monsters": [{"card": "fly", "evasion": 4}, {"card": "leech", "evasion": 6}]}}
+  ],
+  "expect": {"allowed": true}
+}

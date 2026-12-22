@@ -23,8 +23,9 @@ var pilferingKrampusUltra = engine.CardDef{
 	Outside:  true,
 	Guarded:  guardedBelow(7),
 	NoSpoils: minionSpoils,
+	Numbers:  []engine.Number{printed(7)},
 	Abilities: []engine.Ability{
-		presentRoll("As each turn starts, the active player rolls, then rolls again for each minion in play- 1: Remove 8 counters from the ¢ present. 2-3: Remove 2 counters from the loot present. 4-5: Remove 1 counter from the treasure present. 6: Remove 1 counter from the soul present.", func(m int) int { return m }, engine.RollTable{}.
+		presentRoll("As each turn starts, the active player rolls, then rolls again for each minion in play- 1: Remove 8 counters from the ¢ present. 2-3: Remove 2 counters from the loot present. 4-5: Remove 1 counter from the treasure present. 6: Remove 1 counter from the soul present.", func(_ *engine.Ctx, m int) int { return m }, engine.RollTable{}.
 			Results(1, 1, takeCounters(engine.PresentCents, 8)).
 			Results(2, 3, takeCounters(engine.PresentLoot, 2)).
 			Results(4, 5, takeCounters(engine.PresentTreasure, 1)).

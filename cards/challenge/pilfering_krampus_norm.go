@@ -25,6 +25,7 @@ var pilferingKrampusNorm = engine.CardDef{
 	Guarded:          guardedBelow(5),
 	NoSpoils:         minionSpoils,
 	MustAttackRandom: randomMinion,
+	Numbers:          []engine.Number{printed(5)},
 	Abilities: []engine.Ability{
 		presentRoll("As each turn starts, the active player rolls- 1-2: Remove 4 counters from the ¢ present. 3-4: Remove 1 counter from the loot present. 5: Remove 1 counter from the treasure present. 6: Remove 1 counter from the soul present.", noExtraRolls, engine.RollTable{}.
 			Results(1, 2, takeCounters(engine.PresentCents, 4)).

@@ -11,10 +11,11 @@ import engine "github.com/FourSoulsRepo/rules_engine"
 //	3-4: Reveal cards from the top of the monster deck until you reveal a non-event monster card. The monster being attacked gains its abilities till end of turn. Put any revealed cards on the bottom of the deck.
 //	5-6: The rewards of that monster become 1¢ till end of turn.
 var trickTreatNormhardultra = engine.CardDef{
-	Ref:    "trick_treat_normhardultra",
-	Kind:   engine.ChallengeCard,
-	Copies: 1,
-	Back:   "treat_normhardultra",
+	Ref:     "trick_treat_normhardultra",
+	Kind:    engine.ChallengeCard,
+	Copies:  1,
+	Back:    "treat_normhardultra",
+	Numbers: trickRollNumbers,
 	Abilities: []engine.Ability{
 		trickOrTreating(flipToTreatAsk),
 		nobodysFool,

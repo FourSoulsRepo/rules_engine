@@ -1,0 +1,21 @@
+{
+  "title": "Krampus challenge, Normal: the players hold 4 souls; Isaac makes Pilfering Krampus's \"less than 5\" a 4 with Magic Marker; may he attack it now?",
+  "source": ["card pilfering_krampus_norm", "card magic_marker", "R-KRAMPUS-11", "R-ABIL-39", "R-ATK-02", "Q-30"],
+  "sets": ["b2", "r", "challenge"],
+  "setup": {
+    "game": {"type": "challenge", "id": "krampus", "difficulty": "normal"},
+    "players": [
+      {"character": "isaac", "souls": ["monstro", "gemini", "chub"], "hand": ["magic_marker"]},
+      {"character": "cain", "souls": ["carrion_queen"]}
+    ],
+    "active": 0,
+    "monsters": ["leech", "fly"]
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["pilfering_krampus_norm", "ask.number.text 5", "ask.minus_one"],
+     "expect": {"allowed": true}},
+    {"player": 0, "kind": "attack",
+     "expect": {"allowed": true, "prompt": {"player": 0, "options": ["leech", "fly", "pilfering_krampus_norm", "ask.deck.monster"]}}}
+  ],
+  "expect": {"allowed": true}
+}

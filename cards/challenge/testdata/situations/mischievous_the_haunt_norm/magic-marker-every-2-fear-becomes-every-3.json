@@ -1,0 +1,17 @@
+{
+  "title": "Trick or Treat, Normal: Isaac has 5 fear counters and makes the Haunt's \"For every 2 fear counters\" a 3 with Magic Marker; what evasion do the monsters have?",
+  "source": ["card mischievous_the_haunt_norm", "card magic_marker", "card leech", "card fly", "R-TRICK-09", "R-ABIL-39", "Q-52"],
+  "sets": ["b2", "r", "challenge", "trick_trial"],
+  "setup": {
+    "game": {"type": "challenge", "id": "trick_or_treat", "difficulty": "normal"},
+    "players": [{"character": "isaac", "hand": ["magic_marker"], "counters": [{"card": "player", "name": "fear", "count": 5}]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["leech", "fly"]
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["mischievous_the_haunt_norm", "ask.number.text 2", "ask.plus_one"],
+     "expect": {"allowed": true}},
+    {"player": 0, "kind": "attack", "expect": {"allowed": true, "prompt": {"player": 0}, "monsters": [{"card": "fly", "evasion": 3}, {"card": "leech", "evasion": 5}, {"card": "mischievous_the_haunt_norm", "evasion": 6}]}}
+  ],
+  "expect": {"allowed": true}
+}

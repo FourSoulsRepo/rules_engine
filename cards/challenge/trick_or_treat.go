@@ -72,7 +72,7 @@ func trickSetup(g *engine.Game, difficulty string) error {
 	if b == 0 {
 		return fmt.Errorf("%s is no monster of the game", l.boss)
 	}
-	g.AddNamedCounters(b, TrickCounter, l.tricks)
+	g.AddNamedCounters(b, TrickCounter, g.Num(b, engine.NumText, l.tricks))
 	return nil
 }
 
@@ -109,8 +109,22 @@ func trickGuard(g *engine.Game, self engine.ObjectID) bool {
 }
 
 // fearEvasion: "For every 2 fear counters on the active player,
-// monsters have +1 DC" (R-TRICK-09, Q-52).
-var fearEvasion = engine.MonstersHavePerCounters(engine.StatMonsterDC, FearCounter, 2)
+// monsters have +1 DC" (R-TRICK-09, Q-52). Both numbers read through
+// Magic Marker's markers; haunt lists them (fearNumbers).
+var fearEvasion = engine.Static{
+	Stat:    engine.StatMonsterDC,
+	Applies: func(*engine.Game, engine.ObjectID, engine.PlayerID, engine.ObjectID) bool { return true },
+	Value: func(g *engine.Game, self engine.ObjectID) int {
+		if g.Turn.Active < 0 || int(g.Turn.Active) >= len(g.Players) {
+			return 0
+		}
+		per := g.Num(self, engine.NumText, 2)
+		return g.PlayerCounters(g.Turn.Active, FearCounter) / per * g.NumberNow(self, fearDC)
+	},
+}
+
+// fearDC is the "+1 DC" of fearEvasion.
+var fearDC = engine.Number{Kind: engine.NumStat, Value: 1, Stat: engine.StatMonsterDC}
 
 // fearOn: "Each time a player takes damage, put a fear counter on
 // them", or on each player (Ultra Hard). One per instance (R-TRICK-07,
@@ -141,10 +155,17 @@ var deathRoll = engine.Ability{
 	Effects: []engine.Effect{engine.Roll(engine.RollTable{}.Results(4, 6, removeFear))},
 }
 
-// haunt is a difficulty's boss card abilities.
+// haunt is a difficulty's boss card abilities. Its numbers: the trick
+// counters it starts with (trickSetup) and fearEvasion's.
 func haunt(d engine.CardDef, fearText string, each bool) engine.CardDef {
 	d.Guarded = trickGuard
 	d.Statics = []engine.Static{fearEvasion}
+	for _, l := range hauntLevels {
+		if l.boss == d.Ref {
+			d.Numbers = append(d.Numbers, printed(l.tricks))
+		}
+	}
+	d.Numbers = append(d.Numbers, fearDC, printed(2))
 	d.Abilities = []engine.Ability{fearOn(fearText, each), deathRoll}
 	return d
 }
@@ -178,16 +199,20 @@ var nobodysFool = engine.Ability{
 }
 
 // trickRolls is Ghostly Trickery's roll count: 1, Hard 2, Ultra Hard 3
-// (R-TRICK-13, Q-46).
+// (R-TRICK-13, Q-46). The 2 and the 3 are printed ("roll 2x"); the
+// card lists them (trickRollNumbers).
 func trickRolls(c *engine.Ctx) int {
 	if c.G.Challenge == nil {
 		return 1
 	}
-	if l, ok := hauntLevels[c.G.Challenge.Difficulty]; ok {
-		return l.rolls
+	if l, ok := hauntLevels[c.G.Challenge.Difficulty]; ok && l.rolls > 1 {
+		return c.Num(engine.NumText, l.rolls)
 	}
 	return 1
 }
+
+// trickRollNumbers are the printed roll counts of trickRolls.
+var trickRollNumbers = []engine.Number{printed(2), printed(3)}
 
 // ghostlyTrickery: "At the start of each attack against a monster, the
 // active player rolls" once per difficulty's roll; each result lasts
@@ -198,9 +223,13 @@ var ghostlyTrickery = engine.Ability{
 	Text:    "At the start of each attack against a monster, the active player rolls. If you are playing on hard, roll 2x instead. If you are playing on ultra hard, roll 3x instead- 1-2: Damage you would take is increased by 1 till end of turn. 3-4: Reveal cards from the top of the monster deck until you reveal a non-event monster card. The monster being attacked gains its abilities till end of turn. Put any revealed cards on the bottom of the deck. 5-6: The rewards of that monster become 1¢ till end of turn.",
 	Trigger: engine.AtStartOfAttackOnMonster(),
 	Effects: []engine.Effect{engine.RollTimes(trickRolls, engine.RollTable{}.
-		Results(1, 2, engine.EffectFunc(func(c *engine.Ctx) { c.G.IncreaseDamageTaken(c.Controller, 1, c.Source) })).
+		Results(1, 2, engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
+			c.G.IncreaseDamageTaken(c.Controller, c.Num(engine.NumText, 1), c.Source)
+		}), printed(1))).
 		Results(3, 4, engine.EffectFunc(func(c *engine.Ctx) { c.G.GainRevealedMonster(c.EventObject, c.Controller) })).
-		Results(5, 6, engine.EffectFunc(func(c *engine.Ctx) { c.G.SetRewardsToCents(c.EventObject, 1, c.Source) })))},
+		Results(5, 6, engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
+			c.G.SetRewardsToCents(c.EventObject, c.Num(engine.NumText, 1), c.Source)
+		}), printed(1))))},
 }
 
 // youDontScareMe: "Each time you gain rewards, remove a fear counter
@@ -215,9 +244,12 @@ var youDontScareMe = engine.Ability{
 	Effects: []engine.Effect{removeFear},
 }
 
-// addReward adds n of kind to the attacked monster's rewards.
-func addReward(kind engine.RewardKind, n int) engine.Effect {
-	return engine.EffectFunc(func(c *engine.Ctx) { c.G.AddReward(c.EventObject, kind, n, c.Source) })
+// addReward adds n of kind to the attacked monster's rewards; n is the
+// printed number of kind k.
+func addReward(kind engine.RewardKind, k engine.NumberKind, n int) engine.Effect {
+	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
+		c.G.AddReward(c.EventObject, kind, c.Num(k, n), c.Source)
+	}), engine.Number{Kind: k, Value: n})
 }
 
 // hallowsEveBounty: "At the start of each attack against a monster, the
@@ -228,9 +260,9 @@ var hallowsEveBounty = engine.Ability{
 	Text:    "At the start of each attack against a monster, the active player rolls- 1-2: Add 3¢ to the rewards of that monster till end of turn. 3-4: Add loot 1 to the rewards of that monster till end of turn. 5-6: Add +1 treasure to the rewards of that monster till end of turn.",
 	Trigger: engine.AtStartOfAttackOnMonster(),
 	Effects: []engine.Effect{engine.Roll(engine.RollTable{}.
-		Results(1, 2, addReward(engine.RewardCents, 3)).
-		Results(3, 4, addReward(engine.RewardLoot, 1)).
-		Results(5, 6, addReward(engine.RewardTreasure, 1)))},
+		Results(1, 2, addReward(engine.RewardCents, engine.NumText, 3)).
+		Results(3, 4, addReward(engine.RewardLoot, engine.NumLoot, 1)).
+		Results(5, 6, addReward(engine.RewardTreasure, engine.NumText, 1)))},
 }
 
 // trickGoal: the challenge is won when Mischievous The Haunt dies
