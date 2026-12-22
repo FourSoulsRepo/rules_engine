@@ -1458,6 +1458,37 @@ On 2026-12-22 the owner said of Q-80 to Q-99: "I don't know; research from what 
 5. Status: **Parked** (2026-12-22, from 19.286): no source searched yet.
 6. Owner (2026-12-22): kept for later.
 
+### Q-101 Magic Marker on a challenge rule card
+
+1. Question: is a challenge's rule card "a card in play"?
+   1. E.g. How the Krampus Stole Christmas, Trick/Treat.
+2. Sources: Magic Marker's text; no ruling found yet.
+3. The engine now: not a target (`markable` in `cards/r/magic_marker.go`).
+   1. Its numbers read through markers already (32.8).
+4. Options: (a) not a target; (b) a target.
+5. Status: **Parked** (2026-12-22, step 32): no source searched yet.
+6. Owner (2026-12-22): (a) for now; kept for later.
+
+### Q-102 Magic Marker on a bonus soul
+
+1. Question: may Magic Marker change a number on an active bonus soul?
+   1. E.g. Soul of Guppy's "2".
+2. Sources: Magic Marker's text; no ruling found yet.
+3. The engine now: not a target; a bonus soul has no object to read through.
+4. Options: (a) not a target; (b) a target.
+5. Status: **Parked** (2026-12-22, step 32): no source searched yet.
+6. Owner (2026-12-22): (a) for now; kept for later.
+
+### Q-103 Magic Marker on Magic Marker's own numbers
+
+1. Question: may a Magic Marker change "by 1", "1" or "6" of one being played?
+2. Sources: Magic Marker's text; no ruling found yet.
+   1. TS-Four-Souls keeps them fixed.
+3. The engine now: fixed in `MarkDeltas`; lasting exceptions in `r.txt`.
+4. Options: (a) fixed; (b) read through markers.
+5. Status: **Parked** (2026-12-22, step 32): no source searched yet.
+6. Owner (2026-12-22): (a) for now; kept for later.
+
 ## Old rulings re-checked (R-07)
 
 | # | Ruling (Ed's Notes, 2018–2019) | Check against current rules and V2 text | Status |
