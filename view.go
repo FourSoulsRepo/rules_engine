@@ -818,7 +818,9 @@ func rollStartText(text string) string {
 
 // rollResultText is the line of an ability's words for one roll result:
 // "1: Each player gains 1¢." A roll without a table keeps the words
-// after the roll; a result with no line says it did nothing.
+// after the roll; a result with no line says it did nothing. The client
+// finds these lines in the card's text in its language, and knows the
+// "Nothing happens." words by heart (frontend/src/words.ts, 29.11).
 func rollResultText(text string, result int) string {
 	m := rollWord.FindStringIndex(text)
 	if m == nil {
