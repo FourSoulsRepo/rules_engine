@@ -159,9 +159,10 @@ func shortfall(pools [ratioGroupCount][]CardRef) []RatioShort {
 	return out
 }
 
-// alwaysBanned are cards left out of every game (19.96): they do not work
-// properly yet.
-var alwaysBanned = []CardRef{"magic_marker"}
+// alwaysBanned are cards left out of every game, because they do not work
+// properly yet; docs/wiki/Banned-cards.md lists them. Empty since step 32
+// brought Magic Marker back (19.96, ADR 046); kept for the next such card.
+var alwaysBanned = []CardRef{}
 
 // inDecks reports whether a card may go into a deck of this game.
 func inDecks(d CardDef, s Setup) bool {

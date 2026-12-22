@@ -180,6 +180,7 @@ On 2026-12-22 the owner said of Q-80 to Q-99: "I don't know; research from what 
 3. Status: **Resolved** (2026-10-19): (a) now (R-ABIL-39); (b) is future work (CD-13).
 4. Basis: **House**: an engine limit, not a rules question.
 5. Owner (2026-12-22): (b) now, in step 32 (ADR 046).
+6. Done in step 32 (32.7): R-ABIL-39 is (b); the card is back in games.
 
 ### Q-15 Lemegeton used more than once
 
@@ -1830,7 +1831,7 @@ Every row of "Card rulings from Discord (S-DIS)" is Community too.
 | Q-10 | Fruitcake | Each player's own rolls in a row | House (open) |
 | Q-11 | PHD | Changes a roll once | House |
 | Q-12 | Euthanasia | Two attack rolls in a row | House (open) |
-| Q-14 | Magic Marker | Only loot, ¢, damage and roll-table numbers | House |
+| Q-14 | Magic Marker | Every printed number (ADR 046); no rule card, bonus soul or own number (Q-101 to Q-103) | House |
 | Q-15 | Lemegeton | Every trigger may pick the same item | Community |
 | Q-16 | Spindown Dice | Non-eternal items only; steal only if destroyed | House |
 | Q-17 | Rib of Greed | Steals still work | House |

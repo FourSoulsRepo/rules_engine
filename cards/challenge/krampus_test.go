@@ -176,7 +176,8 @@ func TestRegularKrampusStays(t *testing.T) {
 // R-KRAMPUS-01: seeded whole games end. Players who start with 5
 // souls (Happy Holidays! at once) and always attack, Pilfering Krampus
 // first, win; random players lose, by the timer or the presents.
-// Replays and saves keep the challenge.
+// Replays and saves keep the challenge. A won seed is a deal that wins;
+// a change of the decks re-picks it (32.7: Magic Marker is dealt again).
 func TestKrampusWholeGames(t *testing.T) {
 	for _, c := range []struct {
 		seed  uint64
@@ -184,8 +185,8 @@ func TestKrampusWholeGames(t *testing.T) {
 		souls int
 		won   bool
 	}{
-		{3, engine.DifficultyNormal, 5, true},
-		{11, engine.DifficultyHard, 5, true},
+		{14, engine.DifficultyNormal, 5, true},
+		{14, engine.DifficultyHard, 5, true},
 		{1, engine.DifficultyNormal, 0, false},
 		{2, engine.DifficultyHard, 0, false},
 		{3, engine.DifficultyUltra, 0, false},

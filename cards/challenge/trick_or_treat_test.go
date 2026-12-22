@@ -179,7 +179,9 @@ func TestTrickSetup(t *testing.T) {
 
 // R-TRICK-01, R-COOP-09: seeded whole games end. Players with souls and
 // few trick counters who always attack, the boss first, win; random
-// players lose by the timer. Replays and saves keep the challenge.
+// players lose by the timer. Replays and saves keep the challenge. A
+// won seed is a deal that wins; a change of the decks re-picks it (32.7:
+// Magic Marker is dealt again).
 func TestTrickWholeGames(t *testing.T) {
 	for _, c := range []struct {
 		seed   uint64
@@ -187,9 +189,9 @@ func TestTrickWholeGames(t *testing.T) {
 		greedy bool
 		won    bool
 	}{
-		{7, engine.DifficultyNormal, true, true},
-		{7, engine.DifficultyHard, true, true},
-		{7, engine.DifficultyUltra, true, true},
+		{76, engine.DifficultyNormal, true, true},
+		{76, engine.DifficultyHard, true, true},
+		{76, engine.DifficultyUltra, true, true},
 		{1, engine.DifficultyNormal, false, false},
 		{2, engine.DifficultyHard, false, false},
 		{3, engine.DifficultyUltra, false, false},

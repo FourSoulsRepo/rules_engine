@@ -51,6 +51,6 @@ Sources: S-OFF Abilities, Effects; S-RU Способности, Эффекты.
 36. **R-ABIL-36** Wording matters: "loot double that number" doubles once, however many uses are active; Two of Clubs doesn't stack (S-RU FAQ, Q-09).
 37. **R-ABIL-37** *(Requiem)* "Up to N" includes zero (S-YUG: Rag Mega).
 38. **R-ABIL-38** *(Requiem)* **Gaining abilities** (Glitch, Golden Trinket) keeps the object's own abilities, Eternal too; a gained "Destroy this. If you do" does nothing on an eternal object (S-YUG).
-39. **R-ABIL-39** *(Requiem, engine limit)* **Magic Marker** changes only numbers the engine knows: loot N, gain N¢, deal N damage, and roll results in a roll table (owner, Q-14).
+39. **R-ABIL-39** *(Requiem)* **Magic Marker** may change every number printed in the effect text of a card in play or a loot card being played: by 1, never below 1 or above 6, till end of turn (owner, Q-14, ADR 046). Not for now: a challenge's rule card, a bonus soul, or Magic Marker's own "by 1", "1" and "6" (parked, Q-101 to Q-103).
 40. **R-ABIL-40** A loot card or an ability with targets can't be played or used while it has no valid target; with modes, at least one mode needs its targets; an attack it cancels counts as a target (owner, Q-55).
 41. **R-ABIL-41** "As your turn starts/ends", "as each turn starts" happen at once: no stack, no priority, no response (S-DCR #55). They come after recharging and before that moment's triggers; their questions are asked there (S-DCR #52, 19.265).
