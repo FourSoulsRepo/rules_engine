@@ -103,6 +103,10 @@ type StatSourceView struct {
 	// Everyone: a game-wide effect, sent on the player who made it; it
 	// is for every player (ADR 037 item 3.18).
 	Everyone bool `json:"everyone,omitempty"`
+	// Numbers are the printed numbers of the effect's line as they read
+	// now, in its order (ADR 046 item 16): roll_to_one's "a 2 or 3
+	// becomes 1" is [2 3 1] until Magic Marker changes one.
+	Numbers []int `json:"numbers,omitempty"`
 }
 
 // PlayerView is what a viewer sees of one player.
@@ -1112,6 +1116,10 @@ func (g *Game) hiddenViews(p PlayerID) []StatSourceView {
 	for _, b := range g.Boosts {
 		if key := gameWideBoosts[b.Stat]; key != "" && b.Object == 0 && b.Player == NoPlayer && g.madeBy(b.Source) == p {
 			add(key, b.Source, 1, LastsTurn, true)
+			if b.Stat == StatRollToOne {
+				from, also, to := g.rollToOne(b.Source)
+				out[len(out)-1].Numbers = []int{from, also, to}
+			}
 		}
 	}
 	if g.Compost && g.madeBy(g.CompostSource) == p {

@@ -1,6 +1,9 @@
 package r
 
-import engine "github.com/FourSoulsRepo/rules_engine"
+import (
+	engine "github.com/FourSoulsRepo/rules_engine"
+	"github.com/FourSoulsRepo/rules_engine/cards/cardkit"
+)
 
 // Abel (Passive Treasure Card)
 //
@@ -15,6 +18,6 @@ var abel = engine.CardDef{
 		Kind:    engine.Triggered,
 		Text:    "Each time you deal combat damage to a monster, roll- 4-6: Deal 1 damage to another monster or player.",
 		Trigger: combatDamageToAMonster(),
-		Effects: []engine.Effect{engine.Roll(engine.RollTable{}.Results(4, 6, damageOtherThanEvent))},
+		Effects: []engine.Effect{engine.Roll(engine.RollTable{}.Results(4, 6, cardkit.DamageAnotherThanEvent(1)))},
 	}},
 }

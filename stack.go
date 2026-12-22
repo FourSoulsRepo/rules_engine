@@ -531,15 +531,20 @@ func (g *Game) rollResult(n, bonus int) int {
 	r := min(max(n+bonus, 1), 6)
 	changed := false
 	g.eachPart(StatRollToOne, NoPlayer, 0, func(pt Part) {
-		// "if a player would roll a 2 or 3, it becomes a 1 instead": its
-		// three printed results read through markers on the source
-		// (ADR 046). A replacement changes the roll once.
-		num := func(n int) int { return g.Num(pt.Source, NumRoll, n) }
-		if !changed && (r == num(2) || r == num(3)) {
-			r, changed = num(1), true
+		// A replacement changes the roll once.
+		if from, also, to := g.rollToOne(pt.Source); !changed && (r == from || r == also) {
+			r, changed = to, true
 		}
 	})
 	return r
+}
+
+// rollToOne are the results of "if a player would roll a 2 or 3, it
+// becomes a 1 instead" (Eternal D6, R-DICE-12): the two that change and
+// the one they become. They read through markers on src (ADR 046 item
+// 13); the roll and the view's line share them.
+func (g *Game) rollToOne(src ObjectID) (from, also, to int) {
+	return g.Num(src, NumRoll, 2), g.Num(src, NumRoll, 3), g.Num(src, NumRoll, 1)
 }
 
 // rollParts lists what changes p's roll as it resolves: an attack roll

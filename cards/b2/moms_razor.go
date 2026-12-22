@@ -25,13 +25,12 @@ var momsRazor = engine.CardDef{
 			Kind:    engine.Triggered,
 			Text:    "Each time a player rolls a 6, you may deal 1 damage to them.",
 			Trigger: engine.OnRollOf(6),
-			Effects: []engine.Effect{engine.Ask(func(c *engine.Ctx, a []int) {
-				if a[0] == 0 && c.EventPlayer != engine.NoPlayer {
+			// The damage as it reads now (32.11).
+			Effects: []engine.Effect{cardkit.MayArgs(momsRazorDealNDamage, cardkit.NumArg(engine.NumDamage, 1), engine.EffectFunc(func(c *engine.Ctx) {
+				if c.EventPlayer != engine.NoPlayer {
 					c.G.DealDamageTo(engine.Target{Player: c.EventPlayer, IsPlayer: true}, c.Num(engine.NumDamage, 1), c.Controller, c.Source)
 				}
-			}, engine.Question{Text: momsRazorDealNDamage, Options: cardkit.YesNo, Args: func(c *engine.Ctx, _ []int) []engine.Arg {
-				return []engine.Arg{engine.N("n", c.Num(engine.NumDamage, 1))} // the damage as it reads now (32.11)
-			}})},
+			}))},
 		},
 	},
 }

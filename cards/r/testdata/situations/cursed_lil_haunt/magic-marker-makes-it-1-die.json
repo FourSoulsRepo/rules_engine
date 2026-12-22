@@ -10,7 +10,7 @@
     "rolls": [6]
   },
   "steps": [
-    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["cursed_lil_haunt", "ask.number.stat 2", "ask.minus_one"],
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["cursed_lil_haunt", "ask.number.stat.dice 2", "ask.minus_one"],
      "expect": {"allowed": true}},
     {"player": 0, "kind": "attack", "choices": ["fly"],
      "expect": {"allowed": true, "resolved_rolls": [6], "monsters": [{"card": "fly", "dead": true}], "after": [{"player": 0, "damage": 0, "cents": 1}]}}

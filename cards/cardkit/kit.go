@@ -31,7 +31,7 @@ var (
 	AskPutIntoDiscard          = engine.NewKey("ask.put_it_into_discard")
 	AskChooseAnotherPlayer     = engine.NewKey("ask.choose_another_player")
 	AskChooseOne               = engine.NewKey("ask.choose_one")
-	AskDeal1DamageTo           = engine.NewKey("ask.deal_1_damage_to")
+	AskDealNDamageTo           = engine.NewKey("ask.deal_n_damage_to")
 	AskDestroyWhichOfYourSouls = engine.NewKey("ask.destroy_which_of_your_souls")
 	AskDestroyWhichSoul        = engine.NewKey("ask.destroy_which_soul")
 	AskGiveWhichLootCard       = engine.NewKey("ask.give_which_loot_card")
@@ -53,6 +53,10 @@ var (
 	// WhenFirstAttackRoll is the When of "for your first attack roll".
 	WhenFirstAttackRoll = engine.NewKey("ask.when.first_attack_roll")
 )
+
+// The line of DamageAnotherThanEvent before 32.13, with no {n}: match
+// records still show it.
+var _ = engine.NewKey("ask.deal_1_damage_to")
 
 // ExtraLoot is every Base Game character's ↷ ability. It can be used on
 // any player's turn, in response to anything. "an additional" prints no
@@ -281,11 +285,24 @@ func YesNo(*engine.Ctx, []int) []engine.Msg { return engine.Options(engine.AskYe
 // May asks "yes or no" and runs the effects on yes: "you may …". It
 // lists the printed numbers of the effects (Listing).
 func May(question engine.Key, effects ...engine.Effect) engine.Effect {
+	return MayArgs(question, nil, effects...)
+}
+
+// MayArgs is May whose question has values: args, when not nil. A
+// question that names a printed number passes it as it reads now
+// (NumArg, 32.13): "Loot {n}, then discard a loot card?".
+func MayArgs(question engine.Key, args func(c *engine.Ctx, a []int) []engine.Arg, effects ...engine.Effect) engine.Effect {
 	return Listing(engine.Ask(func(c *engine.Ctx, a []int) {
 		if a[0] == 0 {
 			c.Do(effects...)
 		}
-	}, engine.Question{Text: question, Options: YesNo}), effects...)
+	}, engine.Question{Text: question, Options: YesNo, Args: args}), effects...)
+}
+
+// NumArg is a question's value {n}: the printed number n of kind k as
+// it reads now (c.Num, ADR 046 item 14).
+func NumArg(k engine.NumberKind, n int) func(c *engine.Ctx, a []int) []engine.Arg {
+	return func(c *engine.Ctx, _ []int) []engine.Arg { return []engine.Arg{engine.N("n", c.Num(k, n))} }
 }
 
 // PutBackInOrder is "look at the top n cards of the deck. Put them back in
@@ -689,6 +706,48 @@ func ForRoller(effects ...engine.Effect) engine.Effect {
 
 // RollerDiscards is "they discard a loot card".
 var RollerDiscards = ForRoller(DiscardOne)
+
+// DamageAnotherThanEvent is "deal n damage to another monster or
+// player": any monster in play but the event's (c.EventObject), or any
+// living player. The question names n as it reads now (32.13).
+func DamageAnotherThanEvent(n int) engine.Effect {
+	return engine.Numbered(engine.Ask(func(c *engine.Ctx, a []int) {
+		if ts := targetsButEvent(c); a[0] >= 0 && a[0] < len(ts) {
+			c.G.DealDamageTo(ts[a[0]], c.Num(engine.NumDamage, n), c.Controller, c.Source)
+		}
+	}, engine.Question{
+		Text: AskDealNDamageTo,
+		Args: func(c *engine.Ctx, _ []int) []engine.Arg {
+			return []engine.Arg{engine.N("n", c.Num(engine.NumDamage, n))}
+		},
+		Options: func(c *engine.Ctx, _ []int) []engine.Msg {
+			var out []engine.Msg
+			for _, t := range targetsButEvent(c) {
+				if t.IsPlayer {
+					out = append(out, PlayerLabel(c.G, t.Player))
+				} else {
+					out = append(out, engine.CardOption(c.G.Object(t.Object).Card))
+				}
+			}
+			return out
+		},
+	}), engine.Number{Kind: engine.NumDamage, Value: n})
+}
+
+// targetsButEvent are the monsters in play but the event's, then the
+// living players.
+func targetsButEvent(c *engine.Ctx) []engine.Target {
+	var out []engine.Target
+	for _, id := range MonstersInPlay(c.G) {
+		if id != c.EventObject {
+			out = append(out, engine.Target{Object: id})
+		}
+	}
+	for _, p := range LivingPlayers(c.G, engine.NoPlayer) {
+		out = append(out, engine.Target{Player: p, IsPlayer: true})
+	}
+	return out
+}
 
 // EachMonsterGains gives each monster +1 of a stat till end of turn.
 func EachMonsterGains(stat engine.Stat) engine.Effect {

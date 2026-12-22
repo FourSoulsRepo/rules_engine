@@ -27,14 +27,10 @@ var sacredHeart = engine.CardDef{
 			Trigger: engine.Trigger{On: engine.EvRollWouldResolve, Match: func(g *engine.Game, self engine.ObjectID, e engine.Event) bool {
 				return e.Amount == g.Num(self, engine.NumRoll, 1) && e.Player == g.Object(self).Controller
 			}, Numbers: []engine.Number{{Kind: engine.NumRoll, Value: 1}}},
-			Effects: []engine.Effect{engine.Ask(func(c *engine.Ctx, a []int) {
-				if a[0] == 0 {
-					c.G.SetRoll(c.EventStack, c.Num(engine.NumText, 6), c.Source)
-				}
-			}, engine.Question{Text: sacredHeartChangeTheN, Options: cardkit.YesNo, Args: func(c *engine.Ctx, _ []int) []engine.Arg {
+			Effects: []engine.Effect{cardkit.MayArgs(sacredHeartChangeTheN, func(c *engine.Ctx, _ []int) []engine.Arg {
 				// Both numbers as they read now (32.11).
 				return []engine.Arg{engine.N("roll", c.Num(engine.NumRoll, 1)), engine.N("n", c.Num(engine.NumText, 6))}
-			}})},
+			}, engine.EffectFunc(func(c *engine.Ctx) { c.G.SetRoll(c.EventStack, c.Num(engine.NumText, 6), c.Source) }))},
 		},
 	},
 }

@@ -23,12 +23,7 @@ var planetarium = engine.CardDef{
 		Kind:    engine.Triggered,
 		Text:    "At the start of the turn, the active player may gain +1 treasure.",
 		Trigger: atStartOfTheTurn(),
-		Effects: []engine.Effect{listing(engine.Ask(func(c *engine.Ctx, a []int) {
-			if a[0] == 0 {
-				c.Do(engine.GainTreasure(1))
-			}
-		}, engine.Question{Text: planetariumGainNTreasure, Options: cardkit.YesNo, Args: func(c *engine.Ctx, _ []int) []engine.Arg {
-			return []engine.Arg{engine.N("n", c.Num(engine.NumText, 1))} // the treasure as it reads now (32.11)
-		}}), engine.GainTreasure(1))},
+		// The treasure as it reads now (32.11); May lists the 1.
+		Effects: []engine.Effect{cardkit.MayArgs(planetariumGainNTreasure, cardkit.NumArg(engine.NumText, 1), engine.GainTreasure(1))},
 	}},
 }

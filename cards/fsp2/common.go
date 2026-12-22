@@ -199,37 +199,6 @@ func combatDamageToAMonster() engine.Trigger {
 	}}
 }
 
-// damageAnotherThan deals 1 damage to a monster or player other than the
-// monster that was just damaged.
-var damageAnotherThan = engine.Numbered(engine.Ask(func(c *engine.Ctx, a []int) {
-	if ts := otherTargets(c); a[0] >= 0 && a[0] < len(ts) {
-		c.G.DealDamageTo(ts[a[0]], c.Num(engine.NumDamage, 1), c.Controller, c.Source)
-	}
-}, engine.Question{Text: cardkit.AskDeal1DamageTo, Options: func(c *engine.Ctx, _ []int) []engine.Msg {
-	var out []engine.Msg
-	for _, t := range otherTargets(c) {
-		if t.IsPlayer {
-			out = append(out, playerLabel(c.G, t.Player))
-		} else {
-			out = append(out, engine.CardOption(c.G.Object(t.Object).Card))
-		}
-	}
-	return out
-}}), engine.Number{Kind: engine.NumDamage, Value: 1})
-
-func otherTargets(c *engine.Ctx) []engine.Target {
-	var out []engine.Target
-	for _, id := range monstersInPlay(c.G) {
-		if id != c.EventObject {
-			out = append(out, engine.Target{Object: id})
-		}
-	}
-	for _, p := range livingPlayers(c.G, engine.NoPlayer) {
-		out = append(out, engine.Target{Player: p, IsPlayer: true})
-	}
-	return out
-}
-
 // eachPlayerDestroysASoul: each player, in turn order, picks a soul they
 // control to destroy.
 var eachPlayerDestroysASoul = engine.EffectFunc(func(c *engine.Ctx) {

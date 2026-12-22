@@ -44,8 +44,19 @@ var statNumberKeys = func() map[Stat]Key {
 			out[s] = NewKey("ask.number.stat." + statKeys[s])
 		}
 	}
+	for s, k := range listedStatKeys {
+		out[s] = NewKey("ask.number.stat." + k)
+	}
 	return out
 }()
+
+// listedStatKeys name the stats whose amount is no number but where a
+// card lists it as one (ADR 046 item 13): Curse of Fatigue's "more
+// than 1 item", Cursed Lil Haunt's "2 dice" (32.13).
+var listedStatKeys = map[Stat]string{
+	StatRechargeLimit:      "recharge_limit",
+	StatTwoDiceLeftChooses: "dice",
+}
 
 // Label names the number as the card says it, as an option.
 func (n Number) Label() Msg {
@@ -234,6 +245,16 @@ type numberedEffect struct {
 // (EqualToRoll).
 type unprintedEffect struct{ Effect }
 
+// apply runs the effect with no markers on its blocks: they print no
+// number, so a marked number of the same kind and value is not theirs
+// (XL Floor's "expand by 1" and its extra attack, 32.13).
+func (e unprintedEffect) apply(c *Ctx) {
+	was := c.unprinted
+	c.unprinted = true
+	e.Effect.apply(c)
+	c.unprinted = was
+}
+
 // unprinted reports whether e is an effect EqualToRoll made.
 func unprinted(e Effect) bool {
 	if a, ok := e.(askEffect); ok {
@@ -245,8 +266,9 @@ func unprinted(e Effect) bool {
 
 // EqualToRoll is a roll table whose results are not printed: "deal
 // damage equal to the roll". each(r) are the effects of a roll of r;
-// CardNumbers lists neither the results nor the numbers in them. An Ask
-// in it stays an Ask.
+// CardNumbers lists neither the results nor the numbers in them, and
+// their blocks read no markers (ADR 046 item 15). An Ask in it stays an
+// Ask.
 func EqualToRoll(each func(r int) []Effect) RollTable {
 	var t RollTable
 	for r := 1; r <= 6; r++ {
@@ -267,6 +289,25 @@ func EqualToRoll(each func(r int) []Effect) RollTable {
 // and lists Number{Kind: k, Value: n} in CardDef.Numbers. A negative n
 // keeps its sign: Num(NumText, -2) is -2, or -3 once the 2 reads 3.
 func (c *Ctx) Num(k NumberKind, n int) int { return c.G.Num(c.Source, k, n) }
+
+// num is Num for the engine's own blocks: inside an Unprinted or
+// EqualToRoll effect a block prints no number, so it reads n as it is
+// (32.13). Card code's Num reads markers there too: a number it reads
+// is printed (Pageant Boy's 4 in "4 times the result").
+func (c *Ctx) num(k NumberKind, n int) int {
+	if c.unprinted {
+		return n
+	}
+	return c.Num(k, n)
+}
+
+// numberNow is num for a number with a stat: a block's boost.
+func (c *Ctx) numberNow(n Number) int {
+	if c.unprinted {
+		return n.Value
+	}
+	return c.G.NumberNow(c.Source, n)
+}
 
 // Num is Ctx.Num for code with no Ctx: the printed number n of src.
 func (g *Game) Num(src ObjectID, k NumberKind, n int) int {

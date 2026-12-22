@@ -147,6 +147,7 @@ func (g *Game) askEffectOf(a *Asking) askEffect {
 func (g *Game) continueAsk(a *Asking) {
 	e := g.askEffectOf(a)
 	c := a.ctx(g)
+	c.unprinted = e.unprinted // its blocks read no markers (32.13)
 	for len(a.Answers) < len(e.questions) {
 		q := e.questions[len(a.Answers)]
 		if q.Order != nil {

@@ -240,3 +240,50 @@ func TestMarkerTheMoonPuts2OnTop(t *testing.T) {
 		}
 	}
 }
+
+// TestMarkerXLFloorExpandsBy2AttacksOnce: "Expand monster slots by 1.
+// The active player may attack an additional time this turn" (card
+// xl_floor) with its 1 made a 2 while its ability waits on the stack:
+// the slots grow by 2, and Isaac may attack once more, not twice: "an
+// additional time" prints no number (engine.Unprinted, ADR 046 item 15).
+func TestMarkerXLFloorExpandsBy2AttacksOnce(t *testing.T) {
+	tb := enginetest.NewSetup(t, engine.SituationSetup{
+		Players:  []engine.SituationPlayer{{Character: "isaac"}, seat("cain")},
+		Monsters: []engine.CardRef{"fly"},
+		Decks:    map[string][]engine.CardRef{"monster": {"xl_floor", "pooter", "leech"}},
+	}, Set)
+	if _, err := tb.G.Apply(engine.Intent{Player: 0, Kind: engine.IntentAttack}); err != nil {
+		t.Fatal(err)
+	}
+	choices := []string{"ask.deck.monster", tb.G.Plain(engine.SlotOption(1, "fly"))}
+	onStack := func() bool {
+		return len(tb.G.Stack) > 0 && tb.G.Object(tb.G.Stack[len(tb.G.Stack)-1].Source).Card == "xl_floor"
+	}
+	for range 50 {
+		if onStack() {
+			break
+		}
+		tb.ThrowPending()
+		switch w := tb.G.Prompt(); {
+		case w.Kind == engine.PromptChoose && len(choices) > 0:
+			tb.Choose(choices[0])
+			choices = choices[1:]
+		case w.Kind == engine.PromptPriority:
+			tb.Pass(int(w.Player))
+		default:
+			t.Fatalf("the game waits for %+v", w)
+		}
+	}
+	if !onStack() {
+		t.Fatalf("XL Floor's ability is not on the stack: %+v", tb.G.Stack)
+	}
+	mark(t, tb, tb.G.Stack[len(tb.G.Stack)-1].Source, engine.Number{Kind: engine.NumText, Value: 1}, 1)
+	tb.Settle()
+	if n := len(tb.G.Monsters); n != 3 {
+		t.Fatalf("%d monster slots, want 3 (1 + 2)", n)
+	}
+	// The reveal spent the turn's attack; "an additional time" is one.
+	if got := tb.G.View(engine.Viewer{Kind: engine.ViewSpectator}).Players[0].Attacks; got != 1 {
+		t.Fatalf("Isaac may attack %d more times, want 1", got)
+	}
+}

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	engine "github.com/FourSoulsRepo/rules_engine"
+	"github.com/FourSoulsRepo/rules_engine/cards/cardkit"
 	"github.com/FourSoulsRepo/rules_engine/enginetest"
 )
 
@@ -60,5 +61,55 @@ func TestMarkedPHDOffers2(t *testing.T) {
 	untilQuestion(tb)
 	if got, want := tb.Options(), []string{"card.phd.plus_n 2", "card.phd.minus_n 2", "ask.no"}; !slices.Equal(got, want) {
 		t.Fatalf("options %v, want %v", got, want)
+	}
+}
+
+// wizAsks: Isaac with The Wiz kills the Fly with a 3 (DC 2 +1 on his
+// turn, HP 1: cards fly, the_wiz), with The Wiz's "deal 1 damage"
+// marked by delta; it asks the question, then Gurdy takes the damage.
+func wizAsks(t *testing.T, delta int) (*enginetest.Table, engine.Msg) {
+	t.Helper()
+	tb := setup(t, engine.SituationSetup{
+		Players:  []engine.SituationPlayer{seat("isaac", "the_wiz"), seat("cain")},
+		Monsters: []engine.CardRef{"fly", "gurdy"},
+		Decks:    map[string][]engine.CardRef{"monster": {"dip"}},
+		Rolls:    []int{3},
+	})
+	if delta != 0 {
+		mark(t, tb.G, tb.Find(0, "the_wiz"), engine.Number{Kind: engine.NumDamage, Value: 1}, delta)
+	}
+	if _, err := tb.G.Apply(engine.Intent{Player: 0, Kind: engine.IntentAttack}); err != nil {
+		t.Fatal(err)
+	}
+	untilQuestion(tb)
+	tb.Choose("fly")
+	untilQuestion(tb)
+	q := tb.G.Prompt().Text
+	tb.Settle("gurdy")
+	return tb, q
+}
+
+// TestMarkedTheWizAsks2Damage: "deal 1 damage to another monster or
+// player" (card the_wiz) made a 2: the question says 2, and Gurdy
+// takes 2 (cardkit.DamageAnotherThanEvent, 32.13).
+func TestMarkedTheWizAsks2Damage(t *testing.T) {
+	tb, q := wizAsks(t, 1)
+	if want := cardkit.AskDealNDamageTo.Msg(engine.N("n", 2)); !reflect.DeepEqual(q, want) {
+		t.Fatalf("question %s %+v, want %s %+v", q.Key, q.Args, want.Key, want.Args)
+	}
+	if got := tb.G.Object(monsterIn(t, tb.G, 1)).Damage; got != 2 {
+		t.Errorf("Gurdy has %d damage, want 2", got)
+	}
+}
+
+// TestTheWizAsks1Damage: unmarked, the question says 1 (card the_wiz),
+// and Gurdy takes 1.
+func TestTheWizAsks1Damage(t *testing.T) {
+	tb, q := wizAsks(t, 0)
+	if want := cardkit.AskDealNDamageTo.Msg(engine.N("n", 1)); !reflect.DeepEqual(q, want) {
+		t.Fatalf("question %s %+v, want %s %+v", q.Key, q.Args, want.Key, want.Args)
+	}
+	if got := tb.G.Object(monsterIn(t, tb.G, 1)).Damage; got != 1 {
+		t.Errorf("Gurdy has %d damage, want 1", got)
 	}
 }

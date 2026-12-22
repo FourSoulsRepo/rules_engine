@@ -24,13 +24,8 @@ var momsBox = engine.CardDef{
 			Kind:    engine.Triggered,
 			Text:    "Each time a player rolls a 4, you may loot 1, then discard a loot card.",
 			Trigger: engine.OnRollOf(4),
-			Effects: []engine.Effect{engine.Numbered(engine.Ask(func(c *engine.Ctx, a []int) {
-				if a[0] == 0 {
-					c.Do(engine.Loot(1), discardOne)
-				}
-			}, engine.Question{Text: momsBoxLootNThen, Options: cardkit.YesNo, Args: func(c *engine.Ctx, _ []int) []engine.Arg {
-				return []engine.Arg{engine.N("n", c.Num(engine.NumLoot, 1))} // the loot as it reads now (32.11)
-			}}), engine.Number{Kind: engine.NumLoot, Value: 1})},
+			// The loot as it reads now (32.11); May lists its 1.
+			Effects: []engine.Effect{cardkit.MayArgs(momsBoxLootNThen, cardkit.NumArg(engine.NumLoot, 1), engine.Loot(1), discardOne)},
 		},
 	},
 }

@@ -86,7 +86,7 @@ var CloneRules = map[string]string{
 		"Ability Mode Targets* RollFor RollResult EventPlayer EventAmount " +
 		"EventStack EventObject EventSource EventBy Reward Checked Text " +
 		"SourceCard TargetCard Sources* Final",
-	"StatSourceView": "Stat Source Card Amount Lasts When* Everyone",
+	"StatSourceView": "Stat Source Card Amount Lasts When* Everyone Numbers*",
 	"Turn": "Active Number Step LootPlays Attacks Purchases AttackRolls " +
 		"BonusLootUsed BonusAttacksUsed BonusPurchasesUsed MustAttack MustAttackMore* " +
 		"ManualAttack ManualMore* MustAttacks MustAttackDeck MustAttackOneOfCards* MustAttackMoreOf* RandomAttackMade DeckAttacks AttackNow DeckAttacksMade ShopBought " +

@@ -10,7 +10,7 @@
     "rolls": [1, 6, 6, 6, 6, 6]
   },
   "steps": [
-    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["cursed_lil_haunt", "ask.number.stat 2", "ask.plus_one"],
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["cursed_lil_haunt", "ask.number.stat.dice 2", "ask.plus_one"],
      "expect": {"allowed": true}},
     {"player": 0, "kind": "attack", "choices": ["fly"], "expect": {"allowed": true, "prompt": {"player": 1, "options": ["1", "6", "6"]}}},
     {"kind": "choose", "choices": ["1", "6"]}

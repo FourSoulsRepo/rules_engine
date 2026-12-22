@@ -1,0 +1,17 @@
+{
+  "title": "Isaac makes Tick's \"heal +1 HP\" a 2 with Magic Marker and kills the Fly: may he attack only one more time, as \"an additional time\" prints no number?",
+  "source": ["card magic_marker", "card tick", "card fly", "R-ABIL-39"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["tick"], "hand": ["magic_marker"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rolls": [6]
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["tick", "ask.number.text 1", "ask.plus_one"]},
+    {"player": 0, "kind": "attack", "choices": ["fly"],
+     "expect": {"allowed": true, "monsters": [{"card": "fly", "dead": true}], "attacks": 1}}
+  ],
+  "expect": {"allowed": true}
+}

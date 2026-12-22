@@ -226,6 +226,9 @@ type Ctx struct {
 	// direct: the effect applied is the ability's own effect number
 	// effect, not one inside it (19.177).
 	direct bool
+	// unprinted: an Unprinted or EqualToRoll effect is applying, so the
+	// engine's blocks read no markers (num, 32.13).
+	unprinted bool
 }
 
 // Chosen is one chosen target.
@@ -404,7 +407,7 @@ type lootEffect struct{ n int }
 func Loot(n int) Effect { return lootEffect{n} }
 
 func (e lootEffect) apply(c *Ctx) {
-	c.G.enqueue(Action{Kind: ActLoot, Player: c.Controller, Amount: c.Num(NumLoot, e.n)})
+	c.G.enqueue(Action{Kind: ActLoot, Player: c.Controller, Amount: c.num(NumLoot, e.n)})
 }
 func (e lootEffect) numbers() []Number { return []Number{{Kind: NumLoot, Value: e.n}} }
 
@@ -414,7 +417,7 @@ type gainCentsEffect struct{ n int }
 func GainCents(n int) Effect { return gainCentsEffect{n} }
 
 func (e gainCentsEffect) apply(c *Ctx) {
-	c.G.enqueue(Action{Kind: ActGainCents, Player: c.Controller, Amount: c.Num(NumCents, e.n)})
+	c.G.enqueue(Action{Kind: ActGainCents, Player: c.Controller, Amount: c.num(NumCents, e.n)})
 }
 func (e gainCentsEffect) numbers() []Number { return []Number{{Kind: NumCents, Value: e.n}} }
 
@@ -424,7 +427,7 @@ type loseCentsEffect struct{ n int }
 func LoseCents(n int) Effect { return loseCentsEffect{n} }
 
 func (e loseCentsEffect) apply(c *Ctx) {
-	c.G.enqueue(Action{Kind: ActLoseCents, Player: c.Controller, Amount: c.Num(NumText, e.n)})
+	c.G.enqueue(Action{Kind: ActLoseCents, Player: c.Controller, Amount: c.num(NumText, e.n)})
 }
 func (e loseCentsEffect) numbers() []Number { return []Number{{Kind: NumText, Value: e.n}} }
 
@@ -434,7 +437,7 @@ type gainTreasureEffect struct{ n int }
 func GainTreasure(n int) Effect { return gainTreasureEffect{n} }
 
 func (e gainTreasureEffect) apply(c *Ctx) {
-	c.G.enqueue(Action{Kind: ActGainTreasure, Player: c.Controller, Amount: c.Num(NumText, e.n)})
+	c.G.enqueue(Action{Kind: ActGainTreasure, Player: c.Controller, Amount: c.num(NumText, e.n)})
 }
 func (e gainTreasureEffect) numbers() []Number { return []Number{{Kind: NumText, Value: e.n}} }
 
@@ -453,7 +456,7 @@ func (e damageEffect) apply(c *Ctx) {
 	if t.Kind == TargetPlayer {
 		tgt = Target{Player: t.Player, IsPlayer: true}
 	}
-	n := c.Num(NumDamage, e.n)
+	n := c.num(NumDamage, e.n)
 	c.G.push(StackItem{Kind: StackDamage, Controller: c.Controller, Source: c.Source, Amount: n, Label: eventDamage.Msg(), Target: tgt})
 }
 func (e damageEffect) numbers() []Number { return []Number{{Kind: NumDamage, Value: e.n}} }
@@ -464,7 +467,7 @@ type extraLootEffect struct{ n int }
 func AddLootPlays(n int) Effect { return extraLootEffect{n} }
 
 func (e extraLootEffect) apply(c *Ctx) {
-	n := c.Num(NumText, e.n)
+	n := c.num(NumText, e.n)
 	if c.Controller == c.G.Turn.Active {
 		c.G.Turn.LootPlays += n
 	} else {
@@ -548,7 +551,7 @@ func (e addCounterEffect) apply(c *Ctx) {
 	if o.Zone.Kind != ZoneInPlay {
 		return
 	}
-	n := c.Num(NumText, e.n)
+	n := c.num(NumText, e.n)
 	o.addCounters("", n)
 	c.G.emit(Event{Kind: EvCounters, Player: c.Controller, Object: c.Source, Card: o.Card, Amount: n})
 }
@@ -561,7 +564,7 @@ type modifyRollEffect struct{ n, target int }
 func ModifyRoll(n, t int) Effect { return modifyRollEffect{n, t} }
 
 func (e modifyRollEffect) apply(c *Ctx) {
-	id, n := c.Targets[e.target].StackID, c.Num(NumText, e.n)
+	id, n := c.Targets[e.target].StackID, c.num(NumText, e.n)
 	for i := range c.G.Stack {
 		if it := &c.G.Stack[i]; it.ID == id {
 			it.setRoll(it.Roll + n)
@@ -634,7 +637,7 @@ type stealCentsEffect struct{ n, target int }
 func StealCents(n, t int) Effect { return stealCentsEffect{n, t} }
 
 func (e stealCentsEffect) apply(c *Ctx) {
-	c.G.enqueue(Action{Kind: ActStealCents, Player: c.Controller, From: c.target(e.target).Player, Amount: c.Num(NumText, e.n)})
+	c.G.enqueue(Action{Kind: ActStealCents, Player: c.Controller, From: c.target(e.target).Player, Amount: c.num(NumText, e.n)})
 }
 func (e stealCentsEffect) numbers() []Number { return []Number{{Kind: NumText, Value: e.n}} }
 
@@ -655,7 +658,7 @@ func GainHPThisTurn(n, t int) Effect { return boostEffect{StatPlayerHP, StatMons
 func GainRollBonusThisTurn(n, t int) Effect { return boostEffect{StatRoll, StatRoll, n, t} }
 
 func (e boostEffect) apply(c *Ctx) {
-	t, n := c.target(e.target), c.G.NumberNow(c.Source, e.number())
+	t, n := c.target(e.target), c.numberNow(e.number())
 	b := Boost{Stat: e.monster, Player: NoPlayer, Object: t.Object, Amount: n, Source: c.Source}
 	if t.Kind == TargetPlayer {
 		b = Boost{Stat: e.player, Player: t.Player, Amount: n, Source: c.Source}
@@ -700,7 +703,7 @@ func PreventOfThatDamage(n int) Effect {
 		g := c.G
 		for i := range g.Stack {
 			if it := &g.Stack[i]; it.ID == c.EventStack && it.Kind == StackDamage {
-				prevented := min(c.Num(NumText, n), it.Amount)
+				prevented := min(c.num(NumText, n), it.Amount)
 				it.Amount -= prevented
 				g.emit(Event{Kind: EvPrevented, Player: it.Target.player(), Object: it.Target.Object, Amount: prevented, Source: c.Source})
 				if it.Amount == 0 {
@@ -717,7 +720,7 @@ func PreventOfThatDamage(n int) Effect {
 func PreventInstance(n, t int) Effect { return shieldEffect{n: n, target: t} }
 
 func (e shieldEffect) apply(c *Ctx) {
-	t, n := c.target(e.target), c.Num(NumText, e.n)
+	t, n := c.target(e.target), c.num(NumText, e.n)
 	s := Shield{Target: Target{Object: t.Object}, Amount: n, Source: c.Source, Pool: e.pool}
 	if t.Kind == TargetPlayer {
 		s.Target = Target{Player: t.Player, IsPlayer: true}
@@ -907,7 +910,7 @@ func EachMonsterTakesDamage(n int) Effect {
 		order := Ordered(monsters(c, nil), a)
 		// The first in the order resolves first: it goes on the stack last.
 		for i := len(order) - 1; i >= 0; i-- {
-			c.G.push(StackItem{Kind: StackDamage, Controller: c.Controller, Source: c.Source, Amount: c.Num(NumDamage, n), Label: eventDamage.Msg(), Target: Target{Object: order[i]}})
+			c.G.push(StackItem{Kind: StackDamage, Controller: c.Controller, Source: c.Source, Amount: c.num(NumDamage, n), Label: eventDamage.Msg(), Target: Target{Object: order[i]}})
 		}
 	}, OrderQuestions(promptDamageOrder, askRestInSlotOrder, 0, 8, active, monsters)...), Number{Kind: NumDamage, Value: n})
 }
@@ -920,7 +923,7 @@ func AddAttacks(n, t int) Effect { return addAttacksEffect{n, t} }
 
 func (e addAttacksEffect) apply(c *Ctx) {
 	if c.target(e.target).Player == c.G.Turn.Active {
-		c.G.Turn.Attacks += c.Num(NumText, e.n)
+		c.G.Turn.Attacks += c.num(NumText, e.n)
 	}
 }
 func (e addAttacksEffect) numbers() []Number { return []Number{{Kind: NumText, Value: e.n}} }
@@ -1025,7 +1028,7 @@ func CapNextDamage(n, t int) Effect { return capEffect{n, t} }
 type capEffect struct{ n, target int }
 
 func (e capEffect) apply(c *Ctx) {
-	t, n := c.target(e.target), c.Num(NumText, e.n)
+	t, n := c.target(e.target), c.num(NumText, e.n)
 	s := Shield{Target: Target{Object: t.Object}, Cap: n, Source: c.Source}
 	if t.Kind == TargetPlayer {
 		s.Target = Target{Player: t.Player, IsPlayer: true}
@@ -1257,13 +1260,14 @@ func NextAttackRoll(n int, active bool) Effect {
 		if active {
 			p = c.G.Turn.Active
 		}
-		c.G.Boosts = append(c.G.Boosts, Boost{Source: c.Source, Stat: StatNextAttackRoll, Player: p, Amount: c.G.NumberNow(c.Source, num)})
+		c.G.Boosts = append(c.G.Boosts, Boost{Source: c.Source, Stat: StatNextAttackRoll, Player: p, Amount: c.numberNow(num)})
 	}), num)
 }
 
 // Unprinted is an effect whose number the card writes in words, not as
 // a number: "play an additional loot card" is AddLootPlays(1) with no 1
-// printed. CardNumbers lists none of its numbers (ADR 046).
+// printed. CardNumbers lists none of its numbers, and its blocks read
+// no markers (ADR 046 item 15).
 func Unprinted(e Effect) Effect {
 	if a, ok := e.(askEffect); ok {
 		a.unprinted = true

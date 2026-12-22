@@ -27,12 +27,7 @@ var holyGreedling = engine.CardDef{
 		Kind:    engine.Triggered,
 		Text:    "Each time a monster dies, the active player may gain 3¢.",
 		Trigger: engine.WhenAMonsterDies(),
-		Effects: []engine.Effect{listing(engine.Ask(func(c *engine.Ctx, a []int) {
-			if a[0] == 0 {
-				c.Do(engine.GainCents(3))
-			}
-		}, engine.Question{Text: holyGreedlingGainN, Options: cardkit.YesNo, Args: func(c *engine.Ctx, _ []int) []engine.Arg {
-			return []engine.Arg{engine.N("n", c.Num(engine.NumCents, 3))} // the ¢ as they read now (32.11)
-		}}), engine.GainCents(3))},
+		// The ¢ as they read now (32.11); May lists the 3.
+		Effects: []engine.Effect{cardkit.MayArgs(holyGreedlingGainN, cardkit.NumArg(engine.NumCents, 3), engine.GainCents(3))},
 	}},
 }

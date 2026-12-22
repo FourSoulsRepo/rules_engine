@@ -222,6 +222,7 @@ func (s *StackItem) clone() StackItem {
 	c.Sources = cloneEach(s.Sources, func(v *StatSourceView) StatSourceView {
 		c := *v
 		c.When = v.When.clone()
+		c.Numbers = slices.Clone(v.Numbers)
 		return c
 	})
 	return c

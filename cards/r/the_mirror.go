@@ -25,17 +25,12 @@ var theMirror = engine.CardDef{
 		Trigger: atStartOfTheTurn(),
 		// "until they have 1 HP": its 1 and the 1 of "+1 treasure" are one
 		// number (Q-83); a marked 2 pays down to 2 HP (32.11).
-		Effects: []engine.Effect{engine.Numbered(engine.Ask(func(c *engine.Ctx, a []int) {
-			if a[0] != 0 {
-				return
-			}
+		Effects: []engine.Effect{cardkit.MayArgs(theMirrorPayHpDown, cardkit.NumArg(engine.NumText, 1), engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
 			if n := c.G.PlayerHP(c.Controller) - c.Num(engine.NumText, 1); n > 0 {
 				c.G.PayHP(c.Controller, n)
 			}
 			c.Do(engine.Linger(0)) // at 1 HP it costs nothing (S-YUG)
-		}, engine.Question{Text: theMirrorPayHpDown, Options: cardkit.YesNo, Args: func(c *engine.Ctx, _ []int) []engine.Arg {
-			return []engine.Arg{engine.N("n", c.Num(engine.NumText, 1))}
-		}}), engine.Number{Kind: engine.NumText, Value: 1})},
+		}), engine.Number{Kind: engine.NumText, Value: 1}))},
 	}},
 	Lingering: []engine.Ability{{
 		Kind:    engine.Triggered,

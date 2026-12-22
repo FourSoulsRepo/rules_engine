@@ -1,0 +1,19 @@
+{
+  "title": "Isaac makes Magic Skin's \"Gain +1 treasure\" a 2 with Magic Marker, then uses it: does he gain 2 treasure while \"put a counter on this\" still puts 1?",
+  "source": ["card magic_marker", "card magic_skin", "R-ABIL-39"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["magic_skin"], "hand": ["magic_marker"]}, {"character": "cain"}],
+    "active": 0,
+    "decks": {"treasure": ["book_of_sin", "breakfast"]}
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["magic_skin", "ask.number.text 1", "ask.plus_one"]},
+    {"player": 0, "kind": "activate", "card": "magic_skin", "choices": ["player 2 (cain)"],
+     "expect": {"allowed": true, "after": [
+       {"player": 0, "items": ["book_of_sin", "breakfast"]},
+       {"player": 1, "items": ["magic_skin"], "counters": [{"card": "magic_skin", "count": 1}]}
+     ]}}
+  ],
+  "expect": {"allowed": true}
+}

@@ -388,3 +388,36 @@ func TestEveryLingeringIsShown(t *testing.T) {
 		}
 	}
 }
+
+// TestViewRollToOneNumbers: Eternal D6's effect line names its numbers
+// as they read now (32.13): "if a player would roll a 2 or 3, it
+// becomes a 1 instead" (card eternal_d6) sends [2 3 1]; with its 3 made
+// a 4 by Magic Marker ("Change a number … by 1": card magic_marker),
+// [2 4 1].
+func TestViewRollToOneNumbers(t *testing.T) {
+	s := twoSeats(engine.SituationPlayer{Items: []engine.CardRef{"eternal_d6"}})
+	s.Monsters = []engine.CardRef{"fatty", "fly"}
+	tb := plainTable(t, s)
+	d6 := tb.Find(0, "eternal_d6")
+	tb.Activate(0, "eternal_d6", 0)
+	tb.G.Object(d6).Charged = true
+	tb.Activate(0, "eternal_d6", 0)
+	tb.Activate(0, "eternal_d6", 1)
+	tb.Settle()
+	numbers := func() []int {
+		for _, sv := range tb.G.View(engine.Viewer{Kind: engine.ViewSpectator}).Players[0].Sources {
+			if sv.Stat == "roll_to_one" {
+				return sv.Numbers
+			}
+		}
+		t.Fatal("no roll_to_one effect on Isaac")
+		return nil
+	}
+	if got := numbers(); !slices.Equal(got, []int{2, 3, 1}) {
+		t.Fatalf("numbers %v, want [2 3 1]", got)
+	}
+	tb.G.MarkNumber(d6, engine.Number{Kind: engine.NumRoll, Value: 3}, 1)
+	if got := numbers(); !slices.Equal(got, []int{2, 4, 1}) {
+		t.Fatalf("numbers %v, want [2 4 1]", got)
+	}
+}

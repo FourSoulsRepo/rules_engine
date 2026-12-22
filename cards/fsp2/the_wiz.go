@@ -1,6 +1,9 @@
 package fsp2
 
-import engine "github.com/FourSoulsRepo/rules_engine"
+import (
+	engine "github.com/FourSoulsRepo/rules_engine"
+	"github.com/FourSoulsRepo/rules_engine/cards/cardkit"
+)
 
 // The Wiz (Passive Treasure Card)
 //
@@ -15,6 +18,6 @@ var theWiz = engine.CardDef{
 		Kind:    engine.Triggered,
 		Text:    "Each time you deal combat damage, deal 1 damage to another monster or player.",
 		Trigger: combatDamageToAMonster(),
-		Effects: []engine.Effect{damageAnotherThan},
+		Effects: []engine.Effect{cardkit.DamageAnotherThanEvent(1)},
 	}},
 }

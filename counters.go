@@ -206,7 +206,7 @@ func RemoveCountersFromThis(n int) Effect {
 				if c.G.Object(c.Source).Zone.Kind != ZoneInPlay {
 					return nil
 				}
-				m := c.Num(NumText, n)
+				m := c.num(NumText, n)
 				return counterLabels(counterOptions(avail(c), m, counterPicks(avail(c), m, a)))
 			},
 		}
@@ -215,7 +215,7 @@ func RemoveCountersFromThis(n int) Effect {
 		if c.G.Object(c.Source).Zone.Kind != ZoneInPlay {
 			return
 		}
-		av, m := avail(c), c.Num(NumText, n)
+		av, m := avail(c), c.num(NumText, n)
 		c.G.removeCounterKinds(c.Source, c.Controller, counterTake(av, m, counterPicks(av, m, a)))
 	}, qs...), Number{Kind: NumText, Value: n})
 }
