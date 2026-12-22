@@ -1,0 +1,19 @@
+{
+  "title": "Isaac has declared an attack and not chosen its target: may he use Red Key to put the Clotty on the Fly, and then attack the Clotty?",
+  "source": ["card red_key", "R-ATK-02", "R-ABIL-08", "Q-98"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["red_key"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "decks": {"monster": ["clotty", "dip"]},
+    "declared": "attack"
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "red_key", "choices": ["ask.deck.monster", "clotty", "ask.slot 1"],
+     "expect": {"allowed": true, "monsters": [{"slot": 1, "card": "clotty"}, {"slot": 2, "card": "leech"}],
+       "after": [{"player": 0, "deactivated": ["red_key"]}],
+       "prompt": {"player": 0, "options": ["clotty", "leech", "ask.deck.monster"]}}}
+  ],
+  "expect": {"allowed": true}
+}

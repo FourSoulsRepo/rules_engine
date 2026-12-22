@@ -25,9 +25,10 @@ var redKey = engine.CardDef{
 		Text:  "↷: Look at the top 3 cards of the room or monster deck. You may put one of those in a slot and the rest back. This can't be activated during an attack.",
 		Costs: []engine.Cost{engine.Tap()},
 		// "This can't be activated during an attack.": a limit the card
-		// states, no cost (R-ABIL-08, 19.242).
+		// states, no cost (R-ABIL-08, 19.242). After the declaration,
+		// before the target, the attack has not begun (Q-98, 19.300).
 		Needs: []engine.Need{engine.OnlyIf(redKeyNotInAttack, func(g *engine.Game, _ engine.PlayerID, _ engine.ObjectID) bool {
-			return !g.Attack.On
+			return !g.DuringAttack()
 		})},
 		Effects: []engine.Effect{engine.Ask(func(c *engine.Ctx, a []int) {
 			ds := monsterOrRoomDecks(c.G)

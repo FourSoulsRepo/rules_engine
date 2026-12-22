@@ -1426,6 +1426,9 @@ On 2026-12-22 the owner said of Q-80 to Q-99: "I don't know; research from what 
 8. Status: **Resolved** (2026-12-22, from sources): (b), allow it before the target.
 9. Basis: **Official** (Yuggy).
 10. Engine: must change; bug 19.300.
+11. Fixed in 19.300: `Game.DuringAttack` starts at the target; R-ATK-04 updated.
+    1. Tests: red_key/after-the-declaration-before-the-target, red_key/not-during-an-attack.
+    2. The ? Card copies of Red Key: interactions/questionmark-card-red-key-*.
 
 ### Q-99 A draw with deck and discard both empty
 

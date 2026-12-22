@@ -5,7 +5,7 @@ Sources: S-OFF Attacking; S-RU Атака.
 1. **R-ATK-01** The active player may declare an attack in their action phase while the stack is empty.
 2. **R-ATK-02** Declaring an attack passes priority before a target is chosen; then the player picks a monster in a slot or the top of the monster deck (or another attackable object, R-MECH-04).
 3. **R-ATK-03** An effect that forces an attack on a target must be obeyed while it applies; if two force different targets, the attacker picks one. Monster Manual's monster comes first. Mom's Eye Shadow can't move a forced attack off the monsters it must go to (S-DCR #110, #119, #152; Q-76; 19.287). A later forcing effect does not replace an earlier one: each stays owed until an attack meets it, in the order the attacker picks (S-OFF Attacking; Q-82; 19.298).
-4. **R-ATK-04** Abilities may react to the declaration itself (before the target) or to a declaration against a target (after it).
+4. **R-ATK-04** Abilities may react to the declaration itself (before the target) or to a declaration against a target (after it). The window before the target comes before the attack begins, so it is not "during an attack": Red Key may be used there (S-YUG 2023-03-27; Q-98; 19.300).
 5. **R-ATK-05** Abilities that look for an attack *declared* on a monster do not react to an attack declared on the monster deck, even if a monster is revealed. Abilities about an attack on a monster, with no "declared", do apply once a monster is revealed (Q-24).
 6. **R-ATK-06** "When an attack is declared on this" works both for a card already in a slot and for a card revealed from the monster deck.
 7. **R-ATK-07** Killing a monster outside an attack is not an attack.

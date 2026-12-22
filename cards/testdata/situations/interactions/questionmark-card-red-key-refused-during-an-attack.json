@@ -1,12 +1,12 @@
 {
-  "title": "Isaac has declared an attack and Cain's Red Key is the only ↷ item in play: may Isaac play ? Card to copy it?",
-  "source": ["card questionmark_card", "card red_key", "R-ATK-02", "R-ABIL-08", "R-MECH-11"],
+  "title": "Isaac attacks the Fly (his roll is on the stack) and Cain's Red Key is the only ↷ item in play: may Isaac play ? Card to copy it?",
+  "source": ["card questionmark_card", "card red_key", "Q-98", "R-ATK-11", "R-ABIL-08", "R-MECH-11"],
   "sets": ["b2", "fsp2", "r"],
   "setup": {
     "players": [{"character": "isaac", "hand": ["questionmark_card"]}, {"character": "cain", "items": ["red_key"]}],
     "active": 0,
     "monsters": ["fly", "leech"],
-    "declared": "attack"
+    "stack": [{"kind": "attack_roll", "dice_roll": 3, "card": "fly", "owner": 0}]
   },
   "action": {"player": 0, "kind": "play", "card": "questionmark_card"},
   "expect": {

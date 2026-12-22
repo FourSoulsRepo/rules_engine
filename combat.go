@@ -425,6 +425,16 @@ func (g *Game) declareAttack(p PlayerID) {
 	g.openWindow(p)
 }
 
+// DuringAttack reports whether an attack is going on: declared, and its
+// target chosen, a monster deck attack's too (R-ATK-02, R-ATK-08). The
+// window after the declaration, before the target, comes before the
+// attack begins, so it is not "during an attack" (S-YUG 2023-03-27;
+// Q-98, 19.300). The attack still exists there: "cancel an attack" may
+// act on it (AttackFor, R-ATK-04).
+func (g *Game) DuringAttack() bool {
+	return g.Attack.On && (g.Attack.Started || g.Attack.Deck)
+}
+
 // spendAttack uses one of the turn's attacks on a declaration (R-TURN-07):
 // a regular one first, then a bonus one.
 func (g *Game) spendAttack() {
