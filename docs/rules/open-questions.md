@@ -1273,6 +1273,7 @@ On 2026-12-22 the owner said of Q-80 to Q-99: "I don't know; research from what 
 8. Status: **Resolved** (2026-12-22, from sources): (b), the active player.
 9. Basis: **Official** (S-OFF); Community agrees.
 10. Engine: must change; bug 19.299.
+11. Fixed in 19.299: situation ultra_greed/the-player-who-kills-it-gains-its-rewards.
 
 ### Q-89 A monster whose death is on the stack as a target
 

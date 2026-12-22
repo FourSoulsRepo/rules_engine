@@ -127,7 +127,8 @@ type CardDef struct {
 	// block (R-MECH-04: Punching Bag, Gus; Familiar).
 	Attackable bool
 	// RewardsToKiller: "The player who kills this gains its rewards"
-	// (Ultra Greed); its soul too.
+	// (Ultra Greed). Its soul still goes to the active player (R-DEATH-08,
+	// S-DCR #177, Q-88, 19.299).
 	RewardsToKiller bool
 	// TakesPenalties: "If another player would pay the death penalty, you
 	// choose what item they would destroy and you gain any loot cards and

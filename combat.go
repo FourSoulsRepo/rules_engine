@@ -1007,9 +1007,10 @@ func (g *Game) rewardsGiven(p PlayerID, holding ObjectID) {
 	}
 }
 
-// receiver gets a dead card's rewards and soul: the active player
-// (R-CARD-13), or its killer for "The player who kills this gains its
-// rewards" (Ultra Greed).
+// receiver gets a dead card's rewards: the active player (R-CARD-13), or
+// its killer for "The player who kills this gains its rewards" (Ultra
+// Greed). The soul is not a reward: soulStep gives it to the active
+// player (S-OFF Monster Death steps 3 and 5, S-DCR #177, Q-88, 19.299).
 func (g *Game) receiver(holding ObjectID) PlayerID {
 	if k := g.Object(holding).Killer(); g.def(holding).RewardsToKiller && k != NoPlayer {
 		return k
@@ -1023,7 +1024,9 @@ func (g *Game) receiver(holding ObjectID) PlayerID {
 func (g *Game) soulStep(holding ObjectID) {
 	if g.Object(holding).Zone.Kind == ZoneOutside {
 		if g.def(holding).Soul > 0 && !g.Object(holding).NoSpoils {
-			g.enqueue(Action{Kind: ActBecomeSoul, Player: g.receiver(holding), Object: holding})
+			// The active player, even when the killer gains the rewards
+			// (R-DEATH-08, S-DCR #177, Q-88, 19.299).
+			g.enqueue(Action{Kind: ActBecomeSoul, Player: g.Turn.Active, Object: holding})
 		} else {
 			g.enqueue(Action{Kind: ActDiscardObject, Player: NoPlayer, Object: holding})
 		}
