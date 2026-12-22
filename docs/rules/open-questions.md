@@ -1147,6 +1147,7 @@ On 2026-12-22 the owner said of Q-80 to Q-99: "I don't know; research from what 
    1. S-OFF only says an empty deck refills from its discard (R-ZONE-05).
    2. No ruling on a "reveal till" that runs through both.
 8. Status: **Parked** (2026-12-22): no source answers it; kept for the future.
+9. Owner (2026-12-22): kept for later; the engine keeps option (a).
 
 ### Q-82 Two "additional attack on X" duties in one turn
 
@@ -1190,6 +1191,7 @@ On 2026-12-22 the owner said of Q-80 to Q-99: "I don't know; research from what 
    2. So 10 can't move; 7 may go to 6; the clamp is bug 19.285.
    3. A number printed twice: no ruling found.
 8. Status: **Parked** (2026-12-22): the repeated number; kept for the future.
+9. Owner (2026-12-22): kept for later; a repeated number still changes everywhere.
 
 ### Q-84 Heavy Is The Head: recharge none
 
@@ -1442,6 +1444,18 @@ On 2026-12-22 the owner said of Q-80 to Q-99: "I don't know; research from what 
    1. S-OFF Game Zones, Decks: an empty deck takes its shuffled discard.
    2. Nothing for both empty.
 8. Status: **Parked** (2026-12-22): no source answers it; kept for the future.
+
+### Q-100 Daddy Haunt's increase in the damage order
+
+1. Question: is "damage you would take is increased" a step the player orders?
+2. Sources:
+   1. Daddy Haunt (`StatDamageTaken`): damage you take is increased by 1.
+   2. R-ABIL-33: the affected player orders replacement effects (19.286).
+3. The engine now: not in the order (19.286).
+   1. It applies after a shield that went first, before Dry Baby and other cuts.
+4. Options: (a) keep it; (b) make it one more step the player orders.
+5. Status: **Parked** (2026-12-22, from 19.286): no source searched yet.
+6. Owner (2026-12-22): kept for later.
 
 ## Old rulings re-checked (R-07)
 
