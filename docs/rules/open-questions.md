@@ -179,6 +179,7 @@ On 2026-12-22 the owner said of Q-80 to Q-99: "I don't know; research from what 
 2. Options: (a) only numbers in common blocks; (b) every card lists its numbers.
 3. Status: **Resolved** (2026-10-19): (a) now (R-ABIL-39); (b) is future work (CD-13).
 4. Basis: **House**: an engine limit, not a rules question.
+5. Owner (2026-12-22): (b) now, in step 32 (ADR 046).
 
 ### Q-15 Lemegeton used more than once
 
