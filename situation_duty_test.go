@@ -178,6 +178,11 @@ func TestSituationDutyErrors(t *testing.T) {
 		{`"phase": "end", "must_attacks": 1`, "R-ATK-03 refuses"},
 		{`"phase": "end", "must_attack_deck": 1`, "R-ATK-03"},
 		{`"must_atack": "gaper"`, "unknown field"},
+		{`"must_attack_more": ["gaper"]`, "must_attack_more: the first such duty goes in must_attack"},
+		{`"must_attack": "gaper", "must_attack_more": ["gaper"]`, `must_attack_more: "gaper" is named twice`},
+		{`"must_attack_more_of": [["gaper"]]`, "must_attack_more_of: the first such duty goes in must_attack_one_of"},
+		{`"must_attack_one_of": ["gaper"], "must_attack_more_of": [[]]`, "must_attack_more_of 1 is empty"},
+		{`"must_attack_one_of": ["gaper"], "must_attack_more_of": [["boss", "boss"]]`, `must_attack_more_of 1: "boss" is named twice`},
 		{`"must_attack": "gaper", "stack": [{"kind": "attack_roll", "dice_roll": 3, "card": "gaper", "owner": 0}]`, `the attack roll on the stack attacks "gaper", so the duty is met (R-ATK-22)`},
 	} {
 		_, err := buildDutySetup(c.extra)
@@ -189,5 +194,48 @@ func TestSituationDutyErrors(t *testing.T) {
 	g, err := BuildTable(SituationSetup{Players: []SituationPlayer{{Character: "hero_a"}, {Character: "hero_b"}}, Monsters: []CardRef{"gaper"}, MustAttack: "hero_b"}, testSet)
 	if err == nil || !strings.Contains(err.Error(), "options [gaper]") {
 		t.Errorf("hero_b without backstab: %v, %v; want an error with options [gaper]", g, err)
+	}
+}
+
+// Several duties of one kind stay owed together; the attacker picks the
+// order (S-OFF Attacking, S-DCR #119; Q-82, 19.298). An attack on one
+// meets its duty, and the other stays.
+func TestSeveralDutiesStayOwed(t *testing.T) {
+	// "Must attack this" twice (Krampus and The Harbingers).
+	g := buildDuty(t, `"attacks": 2, "must_attack": "gaper", "must_attack_more": ["boss"]`)
+	if got := attackOptions(t, g); !slices.Equal(got, []string{"gaper", "boss"}) {
+		t.Fatalf("must_attack and must_attack_more: target options %v; want gaper and boss", got)
+	}
+	if _, err := g.Apply(Intent{Player: 0, Kind: IntentChoose, Choice: g.OptionIndex("boss")}); err != nil {
+		t.Fatal(err)
+	}
+	if g.Turn.MustAttack != g.Monsters[0].Cards[0] || len(g.Turn.MustAttackMore) != 0 {
+		t.Errorf("after the attack on the boss: must attack %d, more %v; want the gaper alone", g.Turn.MustAttack, g.Turn.MustAttackMore)
+	}
+
+	// Monster Manual used twice: both stay owed, before any other (Q-76).
+	g = buildDuty(t, `"attacks": 2, "must_attack": "hero_b"`)
+	g.OweManualAttack(g.Monsters[1].Cards[0])
+	g.OweManualAttack(g.Monsters[0].Cards[0])
+	g.OweManualAttack(g.Monsters[1].Cards[0]) // the same monster again: one duty
+	if got := attackOptions(t, g); !slices.Equal(got, []string{"boss", "gaper"}) {
+		t.Fatalf("two Monster Manuals: target options %v; want boss and gaper", got)
+	}
+	if _, err := g.Apply(Intent{Player: 0, Kind: IntentChoose, Choice: g.OptionIndex("gaper")}); err != nil {
+		t.Fatal(err)
+	}
+	if got := g.manualTargets(); !slices.Equal(got, []ObjectID{g.Monsters[1].Cards[0]}) {
+		t.Errorf("after the attack on the gaper: Monster Manual owes %v; want the boss", got)
+	}
+
+	// "An additional attack on it" twice: each is its own duty.
+	g = buildDuty(t, "")
+	g.ForceAttackOn(g.Monsters[0].Cards[0])
+	g.ForceAttackOn(g.Players[1].Character)
+	if g.Turn.Attacks != 3 || len(g.Turn.cardDuties()) != 2 {
+		t.Fatalf("two duties: attacks %d, duties %v; want 3 and both", g.Turn.Attacks, g.Turn.cardDuties())
+	}
+	if got := attackOptions(t, g); !slices.Equal(got, []string{"gaper", "player 2 (hero_b)"}) {
+		t.Fatalf("two duties: target options %v; want gaper and hero_b", got)
 	}
 }

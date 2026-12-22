@@ -187,6 +187,28 @@ func TestDumpHandSetDuties(t *testing.T) {
 	if hasTodo(d, "no setup field says it") || hasTodo(d, "does not build") {
 		t.Errorf("todo %q; want the duties in the setup", d.Todo)
 	}
+	// Several duties of a kind: the later ones go to the *_more fields
+	// (Q-82, 19.298).
+	t.Run("several", func(t *testing.T) {
+		tb := NewSetup(t, engine.SituationSetup{Players: []engine.SituationPlayer{Seat("isaac", "book_of_sin"), Seat("cain")}, Monsters: []engine.CardRef{"clotty", "fly"}}, b2.Set)
+		tb.G.ForceRolls(5)
+		tb.G.OweAttack(tb.G.Monsters[0].Cards[0])
+		tb.G.OweAttack(tb.G.Monsters[1].Cards[0])
+		tb.G.ForceAttackOn(tb.G.Monsters[0].Cards[0], tb.G.Monsters[1].Cards[0])
+		tb.G.ForceAttackOn(tb.G.Monsters[1].Cards[0])
+		tb.Activate(0, "book_of_sin", 0)
+	})
+	d, _ = readDump(t, dir, "TestDumpHandSetDuties/several")
+	s := d.Setup
+	if s.MustAttack != "clotty" || !slices.Equal(s.MustAttackMore, []engine.CardRef{"fly"}) {
+		t.Errorf("setup must_attack %q, must_attack_more %v; want clotty, [fly]", s.MustAttack, s.MustAttackMore)
+	}
+	if got := mustJSON(t, [][]engine.CardRef{s.MustAttackOneOf}) + mustJSON(t, s.MustAttackMoreOf); got != `[["clotty","fly"]][["fly"]]` {
+		t.Errorf("setup must_attack_one_of and must_attack_more_of %s; want [[clotty fly]] and [[fly]]", got)
+	}
+	if hasTodo(d, "no setup field says it") || hasTodo(d, "does not build") {
+		t.Errorf("several: todo %q; want the duties in the setup", d.Todo)
+	}
 }
 
 // Every random pick the test made goes to setup.random by its label, so

@@ -1,0 +1,29 @@
+{
+  "title": "Isaac's deck attack reveals Lust for Blood! (Cain), then his Friendly Ball releases the Leech: does he owe both attacks, Leech or Cain first as he likes?",
+  "source": ["card friendly_ball", "card lust_for_blood", "S-DCR #119", "Q-82", "R-ATK-03"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["friendly_ball"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["leech", "fly"],
+    "decks": {"monster": ["clotty", "lust_for_blood", "dip"]},
+    "rolls": [6]
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "friendly_ball", "choices": ["leech"],
+     "expect": {"allowed": true, "monsters": [{"slot": 1, "card": "clotty"}, {"slot": 2, "card": "fly"}]}},
+    {"player": 0, "kind": "end_turn", "expect": {"allowed": true, "active": 1}},
+    {"player": 1, "kind": "end_turn", "expect": {"allowed": true, "active": 0}},
+    {"player": 0, "kind": "attack", "choices": ["ask.deck.monster", "ask.slot_card 1 clotty", "player 2 (cain)"],
+     "expect": {"allowed": true, "attacks": 1}},
+    {"player": 0, "kind": "activate", "card": "friendly_ball", "ability": 1, "choices": ["ask.slot 2"],
+     "expect": {"allowed": true, "attacks": 2, "monsters": [{"slot": 2, "card": "leech"}]}},
+    {"player": 0, "kind": "end_turn", "expect": {"allowed": false, "rule": "R-ATK-03"}},
+    {"player": 0, "kind": "attack", "expect": {"allowed": true, "prompt": {"player": 0, "options": ["leech", "player 2 (cain)"]}}},
+    {"kind": "choose", "choices": ["leech"],
+     "expect": {"allowed": true, "attacks": 1, "monsters": [{"card": "leech", "dead": true}]}},
+    {"player": 0, "kind": "end_turn", "expect": {"allowed": false, "rule": "R-ATK-03"}},
+    {"player": 0, "kind": "attack", "expect": {"allowed": true, "prompt": {"player": 0, "options": ["player 2 (cain)"]}}}
+  ],
+  "expect": {"allowed": false, "rule": "R-ATK-03"}
+}

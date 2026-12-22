@@ -1,0 +1,18 @@
+{
+  "title": "Krampus and The Harbingers are both out when Cain's turn starts: must he attack one of them, and may he pick which?",
+  "source": ["card krampus", "card the_harbingers", "S-DCR #119", "Q-82", "R-ATK-03", "R-TURN-03"],
+  "sets": ["b2", "fsp2", "r"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["krampus", "fly", "the_harbingers"],
+    "phase": "end"
+  },
+  "steps": [
+    {"player": 0, "kind": "pass", "choices": ["krampus: The active player must attack this once each turn if able."],
+     "expect": {"allowed": true, "active": 1}},
+    {"player": 1, "kind": "end_turn", "expect": {"allowed": false, "rule": "R-ATK-03", "active": 1}},
+    {"player": 1, "kind": "attack", "expect": {"allowed": true, "prompt": {"player": 1, "options": ["krampus", "the_harbingers"]}}}
+  ],
+  "expect": {"allowed": false, "rule": "R-ATK-03"}
+}

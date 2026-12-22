@@ -450,11 +450,25 @@ func observe(g *engine.Game) engine.SituationSetup {
 	}
 	loot, attacks, purchases := g.Turn.LootPlays, g.Turn.Attacks, g.Turn.Purchases
 	s.LootPlays, s.Attacks, s.Purchases = &loot, &attacks, &purchases
-	s.MustAttack = mustAttack(g)
+	if must := mustAttack(g); len(must) > 0 {
+		s.MustAttack, s.MustAttackMore = must[0], must[1:]
+	}
 	s.MustAttacks, s.MustAttackDeck = g.Turn.MustAttacks, g.Turn.MustAttackDeck
-	for _, ref := range g.Turn.MustAttackOneOfCards {
-		if attackableCard(g, ref) {
-			s.MustAttackOneOf = append(s.MustAttackOneOf, ref)
+	// Each duty of the turn, oldest first (Q-82, 19.298); one with no
+	// card left to attack is gone.
+	for _, duty := range append([][]engine.CardRef{g.Turn.MustAttackOneOfCards}, g.Turn.MustAttackMoreOf...) {
+		var cards []engine.CardRef
+		for _, ref := range duty {
+			if attackableCard(g, ref) {
+				cards = append(cards, ref)
+			}
+		}
+		switch {
+		case len(cards) == 0:
+		case len(s.MustAttackOneOf) == 0:
+			s.MustAttackOneOf = cards
+		default:
+			s.MustAttackMoreOf = append(s.MustAttackMoreOf, cards)
 		}
 	}
 	return s
@@ -525,12 +539,19 @@ func (r *recorder) pruneChallenge() {
 	}
 }
 
-// mustAttack is the ref of the card the active player must attack this
-// turn (19.235), when setup.must_attack can name it: a card in play the
-// active player may attack. Otherwise the rebuilt table lacks the duty,
-// and the diff makes it a todo.
-func mustAttack(g *engine.Game) engine.CardRef {
-	return attackableRef(g, g.Turn.MustAttack)
+// mustAttack are the refs of the cards the active player must attack
+// this turn (19.235; several, Q-82, 19.298), those setup.must_attack and
+// must_attack_more can name: a card in play the active player may
+// attack. Otherwise the rebuilt table lacks the duty, and the diff makes
+// it a todo.
+func mustAttack(g *engine.Game) []engine.CardRef {
+	var out []engine.CardRef
+	for _, id := range append([]engine.ObjectID{g.Turn.MustAttack}, g.Turn.MustAttackMore...) {
+		if ref := attackableRef(g, id); ref != "" {
+			out = append(out, ref)
+		}
+	}
+	return out
 }
 
 // attackableRef is the ref of id when setup.must_attack can name it: a

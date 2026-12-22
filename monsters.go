@@ -128,14 +128,116 @@ func (g *Game) AttackAtOnce() { g.Turn.AttackNow = true }
 // comes up later still counts (owner, 2026-11-24). Only those the active
 // player can attack now count (owedTargets); once none is left, the
 // owed attack ends and the extra attack stays as a free one. A new duty
-// replaces the old one.
+// does not replace an old one: each stays owed, and the attacker picks
+// the order (S-OFF Attacking, S-DCR #119; Q-82, 19.298).
 func (g *Game) ForceAttackOn(ids ...ObjectID) {
 	g.Turn.Attacks++
-	g.Turn.MustAttackOneOfCards = nil
+	var duty []CardRef
 	for _, id := range ids {
-		if card := g.Object(id).Card; !slices.Contains(g.Turn.MustAttackOneOfCards, card) {
-			g.Turn.MustAttackOneOfCards = append(g.Turn.MustAttackOneOfCards, card)
+		if card := g.Object(id).Card; !slices.Contains(duty, card) {
+			duty = append(duty, card)
 		}
+	}
+	if len(duty) > 0 {
+		g.Turn.setCardDuties(append(g.Turn.cardDuties(), duty))
+	}
+}
+
+// OweAttack makes the active player attack id this turn if able
+// (Krampus, The Harbingers: "must attack this once each turn"). A second
+// such duty does not replace the first; each stays owed (Q-82, 19.298).
+func (g *Game) OweAttack(id ObjectID) {
+	g.Turn.MustAttack, g.Turn.MustAttackMore = oweObject(g.Turn.MustAttack, g.Turn.MustAttackMore, id)
+}
+
+// OweManualAttack makes the active player attack id this turn if able,
+// before any other forced attack (Monster Manual, Q-76). A second use
+// adds its monster; both stay owed (Q-82, 19.298).
+func (g *Game) OweManualAttack(id ObjectID) {
+	g.Turn.ManualAttack, g.Turn.ManualMore = oweObject(g.Turn.ManualAttack, g.Turn.ManualMore, id)
+}
+
+// oweObject adds id to the duties first and more, once.
+func oweObject(first ObjectID, more []ObjectID, id ObjectID) (ObjectID, []ObjectID) {
+	switch {
+	case id == first || contains(more, id):
+		return first, more
+	case first == 0:
+		return id, more
+	default:
+		return first, append(more, id)
+	}
+}
+
+// meetObject drops id from the duties first and more: an attack on it is
+// made, which meets every "must attack it" duty on it.
+func meetObject(first ObjectID, more []ObjectID, id ObjectID) (ObjectID, []ObjectID) {
+	all := slices.DeleteFunc(append([]ObjectID{first}, more...), func(x ObjectID) bool { return x == 0 || x == id })
+	if len(all) == 0 {
+		return 0, nil
+	}
+	if len(all) == 1 {
+		return all[0], nil
+	}
+	return all[0], all[1:]
+}
+
+// objectDuties lists the duties first and more, without zeros.
+func objectDuties(first ObjectID, more []ObjectID) []ObjectID {
+	if first == 0 {
+		return more
+	}
+	return append([]ObjectID{first}, more...)
+}
+
+// cardDuties lists the turn's "additional attack on one of these"
+// duties, oldest first (19.241, 19.298).
+func (t *Turn) cardDuties() [][]CardRef {
+	var out [][]CardRef
+	if len(t.MustAttackOneOfCards) > 0 {
+		out = append(out, t.MustAttackOneOfCards)
+	}
+	return append(out, t.MustAttackMoreOf...)
+}
+
+// setCardDuties stores ds: the first in MustAttackOneOfCards, the rest
+// in MustAttackMoreOf.
+func (t *Turn) setCardDuties(ds [][]CardRef) {
+	t.MustAttackOneOfCards, t.MustAttackMoreOf = nil, nil
+	if len(ds) > 0 {
+		t.MustAttackOneOfCards = ds[0]
+	}
+	if len(ds) > 1 {
+		t.MustAttackMoreOf = ds[1:]
+	}
+}
+
+// owedCards lists every card a duty of the turn names, once.
+func (t *Turn) owedCards() []CardRef {
+	var out []CardRef
+	for _, d := range t.cardDuties() {
+		for _, c := range d {
+			if !slices.Contains(out, c) {
+				out = append(out, c)
+			}
+		}
+	}
+	return out
+}
+
+// meetCardDuty: an attack on card meets one duty that names it. With
+// several, the one with the fewest cards: the others keep the most
+// choice (R-ATK-03).
+func (t *Turn) meetCardDuty(card CardRef) {
+	ds := t.cardDuties()
+	best := -1
+	for i, d := range ds {
+		if slices.Contains(d, card) && (best < 0 || len(d) < len(ds[best])) {
+			best = i
+		}
+	}
+	if best >= 0 {
+		t.setCardDuties(slices.Delete(ds, best, best+1))
 	}
 }
 

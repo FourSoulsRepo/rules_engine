@@ -500,7 +500,7 @@ func damageNeighbour(left bool) engine.Effect {
 // if able".
 var mustAttackThis = engine.EffectFunc(func(c *engine.Ctx) {
 	if c.G.Object(c.Source).Zone.Kind == engine.ZoneInPlay && (!c.G.Attack.Started || c.G.Attack.Target != c.Source) {
-		c.G.Turn.MustAttack = c.Source
+		c.G.OweAttack(c.Source)
 	}
 })
 

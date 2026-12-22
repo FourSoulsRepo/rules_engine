@@ -1,0 +1,23 @@
+{
+  "title": "Isaac (2 attacks) owes one attack on Monstro or Widow (Boss Rush!) and one on Widow: he kills Widow; does he still owe Monstro?",
+  "source": ["card boss_rush", "S-DCR #119", "Q-82", "R-ATK-03"],
+  "sets": ["b2", "fsp2"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain"}],
+    "active": 0,
+    "attacks": 2,
+    "monsters": ["fatty", "monstro", "widow"],
+    "monster_damage": {"widow": 2},
+    "decks": {"monster": ["dip"]},
+    "must_attack_one_of": ["monstro", "widow"],
+    "must_attack_more_of": [["widow"]],
+    "rolls": [6]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "expect": {"allowed": true, "prompt": {"player": 0, "options": ["monstro", "widow"]}}},
+    {"kind": "choose", "choices": ["widow"], "expect": {"allowed": true, "attacks": 1}},
+    {"player": 0, "kind": "end_turn", "expect": {"allowed": false, "rule": "R-ATK-03"}},
+    {"player": 0, "kind": "attack", "expect": {"allowed": true, "prompt": {"player": 0, "options": ["monstro"]}}}
+  ],
+  "expect": {"allowed": false, "rule": "R-ATK-03"}
+}

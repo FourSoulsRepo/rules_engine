@@ -1168,6 +1168,9 @@ On 2026-12-22 the owner said of Q-80 to Q-99: "I don't know; research from what 
 8. Status: **Resolved** (2026-12-22, from sources): (a), both owed; the attacker picks the order.
 9. Basis: **Official** (S-OFF; Yuggy).
 10. Engine: must change; bug 19.298.
+11. Fixed in 19.298: every duty kind keeps a list (Krampus, Monster Manual, "an additional attack on").
+    1. Tests: interactions/friendly-ball-lust-for-blood-both-attacks-owed, interactions/krampus-the-harbingers-both-owed.
+    2. Test: boss_rush/a-later-duty-stays-owed; R-ATK-03 updated.
 
 ### Q-83 Magic Marker on numbers above 6 and repeated numbers
 
@@ -1704,7 +1707,7 @@ The owner decided Q-58 to Q-79 on 2026-12-15: follow Yuggy; fixes and tests in 3
 | 116 | 2023-10 | Magic Marker, Gurdy (alt art) | A change ends as soon as the card leaves play | Not in the game |
 | 117 | 2023-10 | Shadow Of War | Errata: a non-eternal item | Holds (the engine offers non-eternal only); test shadow_of_war/eternal-items-are-not-offered |
 | 118 | 2023-11 | Krampus, Champion Belt | A forced attack takes the first attack of the turn | Holds (R-ATK-22); test krampus/champion-belt-first-attack-goes-to-krampus |
-| 119 | 2023-11 | Krampus, Monster Manual | With several forced targets the attacker picks, but Monster Manual wins | **Fixed** (Q-76); tests krampus/monster-manual-comes-first, moms_eye_shadow/no-pick-against-monster-manual; R-ATK-03 updated |
+| 119 | 2023-11 | Krampus, Monster Manual | With several forced targets the attacker picks, but Monster Manual wins | **Fixed** (Q-76); tests krampus/monster-manual-comes-first, moms_eye_shadow/no-pick-against-monster-manual, interactions/krampus-the-harbingers-both-owed (19.298); R-ATK-03 updated |
 | 120 | 2023-12 | Friendly Ball, Gurdy (alt art) | A monster under Friendly Ball is not "covered in a slot" | Holds (R-ZONE-13); test friendly_ball/a-caught-monster-is-not-covered-in-a-slot; Gurdy (alt art) not in the game |
 | 121 | 2024-01 | Black Champions | Static HP changes count for "monsters with 2 or less HP" | Not in the game |
 | 122 | 2024-01 | Glitch, Belly Button | Each copy adds a loot play while it exists | **Fixed** (Q-66); test glitch/a-gained-end-trigger-works-that-turn |

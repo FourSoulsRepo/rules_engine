@@ -88,8 +88,8 @@ var CloneRules = map[string]string{
 		"SourceCard TargetCard Sources* Final",
 	"StatSourceView": "Stat Source Card Amount Lasts When* Everyone",
 	"Turn": "Active Number Step LootPlays Attacks Purchases AttackRolls " +
-		"BonusLootUsed BonusAttacksUsed BonusPurchasesUsed MustAttack " +
-		"ManualAttack MustAttacks MustAttackDeck MustAttackOneOfCards* RandomAttackMade DeckAttacks AttackNow DeckAttacksMade ShopBought " +
+		"BonusLootUsed BonusAttacksUsed BonusPurchasesUsed MustAttack MustAttackMore* " +
+		"ManualAttack ManualMore* MustAttacks MustAttackDeck MustAttackOneOfCards* MustAttackMoreOf* RandomAttackMade DeckAttacks AttackNow DeckAttacksMade ShopBought " +
 		"FreeShopItem EndDeclared DeathEnd NextHelpers* NextShare* " +
 		"MonsterDied RoomReplaced LateRooms* Entered",
 	"Priority": "Open Holder Passes Deferred",

@@ -448,9 +448,9 @@ func (g *Game) spendAttack() {
 // goes to one of its monsters at random; with another forced attack the
 // attacker picks which comes first, the random one as the last option.
 func (g *Game) askAttackTarget() {
-	if m := g.manualTarget(); m != 0 {
+	if m := g.manualTargets(); len(m) > 0 {
 		// Monster Manual comes before every other forced attack (Q-76).
-		g.ask(Choice{Purpose: ChooseAttackTarget, Player: g.Turn.Active, Rule: "R-ATK-03", Objects: []ObjectID{m}}, g.targetLabels([]ObjectID{m}))
+		g.ask(Choice{Purpose: ChooseAttackTarget, Player: g.Turn.Active, Rule: "R-ATK-03", Objects: m}, g.targetLabels(m))
 		return
 	}
 	random := g.randomAttackTargets()
@@ -514,7 +514,7 @@ func (g *Game) attackTargets() []ObjectID {
 	// The active player attacks themselves only when a duty names them:
 	// Lust for Blood! may choose yourself (S-DCR #111, Q-73).
 	me := g.Players[g.Turn.Active].Character
-	if _, ok := g.PlayerAttackDC(g.Turn.Active); ok && slices.Contains(g.Turn.MustAttackOneOfCards, g.Object(me).Card) {
+	if _, ok := g.PlayerAttackDC(g.Turn.Active); ok && slices.Contains(g.Turn.owedCards(), g.Object(me).Card) {
 		out = append(out, me)
 	}
 	return out
@@ -583,15 +583,11 @@ func (g *Game) startAttack(target ObjectID) {
 	g.AddAttackHelpers(g.Turn.NextHelpers...)
 	g.Attack.Share = append(g.Attack.Share, g.Turn.NextShare...)
 	g.Turn.NextHelpers, g.Turn.NextShare = nil, nil
-	if g.Turn.MustAttack == target {
-		g.Turn.MustAttack = 0 // the forced attack is made (Krampus)
-	}
-	if g.Turn.ManualAttack == target {
-		g.Turn.ManualAttack = 0 // Monster Manual's attack is made (Q-76)
-	}
-	if slices.Contains(g.Turn.MustAttackOneOfCards, g.Object(target).Card) {
-		g.Turn.MustAttackOneOfCards = nil // made on one of them (Boss Rush!, 19.241)
-	}
+	// The forced attacks on it are made (Krampus; Monster Manual, Q-76);
+	// the other duties stay owed (Q-82, 19.298).
+	g.Turn.MustAttack, g.Turn.MustAttackMore = meetObject(g.Turn.MustAttack, g.Turn.MustAttackMore, target)
+	g.Turn.ManualAttack, g.Turn.ManualMore = meetObject(g.Turn.ManualAttack, g.Turn.ManualMore, target)
+	g.Turn.meetCardDuty(g.Object(target).Card) // one duty on one of them (Boss Rush!, 19.241)
 	if contains(g.randomAttackTargets(), target) {
 		g.Turn.RandomAttackMade = true // Q-31: an attack went to one of them
 	}

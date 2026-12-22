@@ -230,6 +230,9 @@ func (s *StackItem) clone() StackItem {
 func (t Turn) clone() Turn {
 	t.NextHelpers = slices.Clone(t.NextHelpers)
 	t.MustAttackOneOfCards = slices.Clone(t.MustAttackOneOfCards)
+	t.MustAttackMore = slices.Clone(t.MustAttackMore)
+	t.ManualMore = slices.Clone(t.ManualMore)
+	t.MustAttackMoreOf = cloneEach(t.MustAttackMoreOf, func(d *[]CardRef) []CardRef { return slices.Clone(*d) })
 	t.NextShare = slices.Clone(t.NextShare)
 	t.LateRooms = slices.Clone(t.LateRooms)
 	return t

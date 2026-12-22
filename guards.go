@@ -41,25 +41,29 @@ func (g *Game) noSpoils(dying ObjectID) bool {
 }
 
 // owedTargets lists what the active player must attack now (R-ATK-03):
-// the MustAttack card while it is in play (a covered card is not,
+// each MustAttack card while it is in play (a covered card is not,
 // R-ZONE-10) and can be attacked, and every attack target whose card
-// is one of MustAttackOneOfCards (19.241). Those are named by card, so
+// one of the turn's duties names (19.241). Those are named by card, so
 // a boss that comes up uncovered as a new object (R-ZONE-01) still
 // counts; one in a discard, a deck or souls is no attack target. With
-// several owed, the attacker picks (R-ATK-03).
+// several owed, the attacker picks (R-ATK-03), as with several duties
+// (Q-82, 19.298).
 func (g *Game) owedTargets() []ObjectID {
-	if m := g.manualTarget(); m != 0 {
-		return []ObjectID{m} // Monster Manual first (Q-76)
+	if m := g.manualTargets(); len(m) > 0 {
+		return m // Monster Manual first (Q-76)
 	}
 	var out []ObjectID
-	if id := g.Turn.MustAttack; id != 0 && g.Object(id).Zone.Kind == ZoneInPlay && g.CanBeAttacked(id) {
-		out = append(out, id)
+	for _, id := range objectDuties(g.Turn.MustAttack, g.Turn.MustAttackMore) {
+		if !contains(out, id) && g.Object(id).Zone.Kind == ZoneInPlay && g.CanBeAttacked(id) {
+			out = append(out, id)
+		}
 	}
-	if len(g.Turn.MustAttackOneOfCards) == 0 {
+	cards := g.Turn.owedCards()
+	if len(cards) == 0 {
 		return out
 	}
 	for _, id := range g.attackTargets() {
-		if !contains(out, id) && slices.Contains(g.Turn.MustAttackOneOfCards, g.Object(id).Card) {
+		if !contains(out, id) && slices.Contains(cards, g.Object(id).Card) {
 			out = append(out, id)
 		}
 	}
@@ -126,11 +130,12 @@ func (g *Game) attackChosen(id ObjectID) {
 // redirectOptions lists the monsters Mom's Eye Shadow may move the
 // attack on declared to, declared first. It can't pick a monster the
 // attacker can't attack (S-DCR #110): an owed attack stays among the
-// owed targets (R-ATK-03, 19.287), Monster Manual's attack stays put
-// (Q-76), and so does a random one (Q-31). A one-item list: no choice.
+// owed targets (R-ATK-03, 19.287), Monster Manual's attack among its
+// monsters (Q-76; one use: it stays put), and a random one stays put
+// (Q-31). A one-item list: no choice.
 func (g *Game) redirectOptions(declared ObjectID) []ObjectID {
 	options := []ObjectID{declared}
-	if g.manualTarget() != 0 || contains(g.randomAttackTargets(), declared) {
+	if contains(g.randomAttackTargets(), declared) {
 		return options
 	}
 	pool := g.MonstersInPlay()
@@ -152,11 +157,14 @@ func btoi(b bool) int {
 	return 0
 }
 
-// manualTarget is Monster Manual's monster while the active player must
-// still attack it and can (Q-76), or 0.
-func (g *Game) manualTarget() ObjectID {
-	if id := g.Turn.ManualAttack; id != 0 && g.Object(id).Zone.Kind == ZoneInPlay && g.CanBeAttacked(id) {
-		return id
+// manualTargets are Monster Manual's monsters while the active player
+// must still attack them and can (Q-76), or none.
+func (g *Game) manualTargets() []ObjectID {
+	var out []ObjectID
+	for _, id := range objectDuties(g.Turn.ManualAttack, g.Turn.ManualMore) {
+		if !contains(out, id) && g.Object(id).Zone.Kind == ZoneInPlay && g.CanBeAttacked(id) {
+			out = append(out, id)
+		}
 	}
-	return 0
+	return out
 }

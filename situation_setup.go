@@ -328,12 +328,19 @@ func (g *Game) setUpDuties(s SituationSetup) error {
 			return fmt.Errorf("situation: %s %d is below 0", n.name, n.n)
 		}
 	}
-	if s.MustAttack == "" && s.MustAttacks == 0 && s.MustAttackDeck == 0 && len(s.MustAttackOneOf) == 0 {
+	if s.MustAttack == "" && s.MustAttacks == 0 && s.MustAttackDeck == 0 && len(s.MustAttackOneOf) == 0 &&
+		len(s.MustAttackMore) == 0 && len(s.MustAttackMoreOf) == 0 {
 		return nil
+	}
+	if len(s.MustAttackMore) > 0 && s.MustAttack == "" {
+		return errors.New("situation: must_attack_more: the first such duty goes in must_attack")
+	}
+	if len(s.MustAttackMoreOf) > 0 && len(s.MustAttackOneOf) == 0 {
+		return errors.New("situation: must_attack_more_of: the first such duty goes in must_attack_one_of")
 	}
 	if g.Turn.Step == StepEndTriggers {
 		return errors.New("situation: phase end: the turn's end is declared, which R-ATK-03 refuses while an attack is owed; " +
-			"leave out must_attack, must_attacks, must_attack_deck and must_attack_one_of")
+			"leave out must_attack, must_attacks, must_attack_deck and must_attack_one_of, must_attack_more and must_attack_more_of")
 	}
 	targets := g.attackTargets()
 	refs := make([]CardRef, len(targets))
@@ -360,17 +367,43 @@ func (g *Game) setUpDuties(s SituationSetup) error {
 		}
 		g.Turn.MustAttack = id
 	}
-	// must_attack_one_of names cards, not objects (19.241); a setup
-	// covers a card only under a deck attack's revealed one (24.33),
-	// so each is one the active player can attack now.
-	for _, ref := range s.MustAttackOneOf {
-		if slices.Contains(g.Turn.MustAttackOneOfCards, ref) {
-			return fmt.Errorf("situation: must_attack_one_of: %q is named twice", ref)
-		}
-		if _, err := target("must_attack_one_of", ref); err != nil {
+	for _, ref := range s.MustAttackMore {
+		id, err := target("must_attack_more", ref)
+		if err != nil {
 			return err
 		}
-		g.Turn.MustAttackOneOfCards = append(g.Turn.MustAttackOneOfCards, ref)
+		if id == g.Turn.MustAttack || contains(g.Turn.MustAttackMore, id) {
+			return fmt.Errorf("situation: must_attack_more: %q is named twice", ref)
+		}
+		g.OweAttack(id)
+	}
+	// must_attack_one_of names cards, not objects (19.241); a setup
+	// covers a card only under a deck attack's revealed one (24.33),
+	// so each is one the active player can attack now. Each list of
+	// must_attack_more_of is one more such duty (Q-82, 19.298).
+	duties := append([][]CardRef{s.MustAttackOneOf}, s.MustAttackMoreOf...)
+	for i, duty := range duties {
+		field := "must_attack_one_of"
+		if i > 0 {
+			field = fmt.Sprintf("must_attack_more_of %d", i)
+		}
+		var cards []CardRef
+		for _, ref := range duty {
+			if slices.Contains(cards, ref) {
+				return fmt.Errorf("situation: %s: %q is named twice", field, ref)
+			}
+			if _, err := target(field, ref); err != nil {
+				return err
+			}
+			cards = append(cards, ref)
+		}
+		if len(cards) == 0 {
+			if i > 0 {
+				return fmt.Errorf("situation: %s is empty", field)
+			}
+			continue
+		}
+		g.Turn.setCardDuties(append(g.Turn.cardDuties(), cards))
 	}
 	g.Turn.MustAttacks, g.Turn.MustAttackDeck = s.MustAttacks, s.MustAttackDeck
 	return nil
