@@ -187,11 +187,12 @@ func (g *Game) resolveTop() {
 			}
 			it.Roll = g.rollResult(it.Roll, bonus)
 		}
-		re := Event{Kind: EvRollResolved, Player: it.Controller, Amount: it.Roll, Sources: changed}
+		re := Event{Kind: EvRollResolved, Player: it.Controller, Amount: it.Roll, Sources: changed, StackID: it.ID}
 		if it.Attack {
 			re.Text = "attack"
 		}
 		g.emit(re)
+		g.RollThrows = g.dropThrow(it.ID)
 		if it.Controller != NoPlayer {
 			pl := &g.Players[it.Controller]
 			if pl.Rolls > 0 && pl.LastRoll == it.Roll {
@@ -290,6 +291,8 @@ func (g *Game) throwDie(t Throw) {
 	}
 	it := &g.Stack[i]
 	it.Roll = g.d6()
+	g.Throws++
+	g.RollThrows = append(g.dropThrow(it.ID), RollThrow{StackID: it.ID, Throw: g.Throws})
 	var text string
 	if t.Reroll {
 		text = "reroll"
@@ -587,5 +590,30 @@ func (g *Game) noteValues(it *StackItem) {
 	it.Noted = list[it.Ability.Index].Note(&Ctx{
 		G: g, Controller: it.Controller, Source: it.Source, Targets: it.Targets,
 		EventPlayer: it.EventPlayer, EventAmount: it.EventAmount, EventStack: it.EventStack, EventObject: it.EventObject, EventSource: it.EventSource, EventBy: it.EventBy,
+	})
+}
+
+// ThrowMark is the mark a "before a dice is rolled, choose a number"
+// choice keeps (Crystal Ball, Red Candle): a dice thrown before it was
+// rolled already (R-DICE-02), so only later throws count (19.291).
+func (g *Game) ThrowMark() int { return g.Throws }
+
+// ThrownAfter reports whether the roll of e (EvRollResolved) was thrown
+// after mark (ThrowMark). A roll set up as thrown has no throw: before.
+func (g *Game) ThrownAfter(e Event, mark int) bool {
+	for _, t := range g.RollThrows {
+		if t.StackID == e.StackID {
+			return t.Throw > mark
+		}
+	}
+	return false
+}
+
+// dropThrow is RollThrows without the roll stackID, nor rolls that left
+// the stack (a cancelled one).
+func (g *Game) dropThrow(stackID int) []RollThrow {
+	return slices.DeleteFunc(g.RollThrows, func(t RollThrow) bool {
+		_, on := g.StackItemByID(t.StackID)
+		return t.StackID == stackID || !on
 	})
 }

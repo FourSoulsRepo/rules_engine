@@ -54,6 +54,7 @@ func (g *Game) clone(keepSaved bool) *Game {
 		return t2
 	})
 	c.Boosts = slices.Clone(g.Boosts)
+	c.RollThrows = slices.Clone(g.RollThrows)
 	c.Shields = slices.Clone(g.Shields)
 	c.Lingering = slices.Clone(g.Lingering)
 	c.Markers = slices.Clone(g.Markers)

@@ -1,0 +1,20 @@
+{
+  "title": "Isaac's 3 waits on the stack; he uses Red Candle on 3: does that 3 deal nothing, and does his next 3 (Mystery Sack) deal 1 damage to the Fly?",
+  "source": ["card red_candle", "card mystery_sack", "card fly", "R-DICE-02", "R-DICE-01"],
+  "sets": ["b2", "fsp2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["red_candle", "mystery_sack"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "fatty"],
+    "decks": {"monster": ["dip"]},
+    "stack": [{"dice_roll": 3, "owner": 0}],
+    "rolls": [3]
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "red_candle", "choices": ["3"],
+     "expect": {"allowed": true, "events": [{"kind": "damaged", "none": true}], "monsters": [{"card": "fly", "damage": 0}]}},
+    {"player": 0, "kind": "activate", "card": "mystery_sack", "choices": ["mystery_sack: ↷: Roll- 1-2: Loot 1. 3-4: Gain 4¢.", "fly"],
+     "expect": {"allowed": true, "resolved_rolls": [3], "monsters": [{"card": "fly", "dead": true}]}}
+  ],
+  "expect": {"allowed": true, "monsters": [{"card": "fly", "dead": true}], "after": [{"player": 0, "cents": 5}]}
+}

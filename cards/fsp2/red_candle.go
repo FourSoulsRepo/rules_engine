@@ -27,7 +27,7 @@ var redCandle = engine.CardDef{
 			if a[0] < 0 {
 				return
 			}
-			cardkit.MarkUsedOn(c.G, c.Source, a[0]+1) // the chosen number
+			cardkit.MarkChosenNumber(c.G, c.Source, a[0]+1)
 			c.Do(engine.Linger(0))
 		}, engine.Question{Text: redCandleChooseANumber, Options: cardkit.DieFaces})},
 	}},
@@ -35,7 +35,7 @@ var redCandle = engine.CardDef{
 		Kind: engine.Triggered,
 		Text: "Each time the chosen number is rolled, deal 1 damage to a monster or player.",
 		Trigger: engine.Trigger{On: engine.EvRollResolved, Match: func(g *engine.Game, self engine.ObjectID, e engine.Event) bool {
-			return cardkit.UsedOn(g, self, e.Amount)
+			return cardkit.ChosenNumberRolled(g, self, e)
 		}},
 		Effects: []engine.Effect{damageAnything(1)},
 	}},

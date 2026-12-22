@@ -610,6 +610,24 @@ func MarkUsedOn(g *engine.Game, id engine.ObjectID, n int) {
 	g.Boosts = append(g.Boosts, engine.Boost{Stat: engine.StatUsed, Player: engine.NoPlayer, Object: id, Amount: n})
 }
 
+// MarkChosenNumber marks n as the number the object's ability chose
+// this turn "before a dice is rolled" (Red Candle): a used mark that
+// counts only dice thrown after it (ThrowMark, R-DICE-02, 19.291).
+func MarkChosenNumber(g *engine.Game, id engine.ObjectID, n int) {
+	g.Boosts = append(g.Boosts, engine.Boost{Stat: engine.StatUsed, Player: engine.NoPlayer, Object: id, Amount: n, Since: g.ThrowMark()})
+}
+
+// ChosenNumberRolled reports whether the roll of e (EvRollResolved) is a
+// number the object chose (MarkChosenNumber), thrown after the choice.
+func ChosenNumberRolled(g *engine.Game, id engine.ObjectID, e engine.Event) bool {
+	for _, b := range g.Boosts {
+		if b.Stat == engine.StatUsed && b.Object == id && b.Amount == e.Amount && g.ThrownAfter(e, b.Since) {
+			return true
+		}
+	}
+	return false
+}
+
 // ItemsOf lists the items p controls, or every player's for NoPlayer.
 func ItemsOf(g *engine.Game, p engine.PlayerID) []engine.ObjectID {
 	var out []engine.ObjectID
