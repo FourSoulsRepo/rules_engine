@@ -10,4 +10,5 @@ var infamy = engine.CardDef{
 	Kind:      engine.TreasureCard,
 	Copies:    1,
 	CombatMod: noCombatDamageTakenOn(1),
+	Numbers:   []engine.Number{{Kind: engine.NumRoll, Value: 1}},
 }

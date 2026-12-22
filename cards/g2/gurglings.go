@@ -15,6 +15,7 @@ var gurglings = engine.CardDef{
 	Soul:    1,
 	Rewards: []engine.Reward{{Kind: engine.RewardLoot, Amount: 2}},
 	Statics: []engine.Static{{Stat: engine.StatMonsterDC, Amount: -1, Applies: func(g *engine.Game, self engine.ObjectID, _ engine.PlayerID, m engine.ObjectID) bool {
-		return m == self && g.HP(self) <= 2 // "While this is at 2 HP or less"
+		return m == self && g.HP(self) <= g.Num(self, engine.NumText, 2) // "While this is at 2 HP or less"
 	}}},
+	Numbers: []engine.Number{{Kind: engine.NumText, Value: 2}},
 }

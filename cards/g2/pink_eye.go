@@ -15,8 +15,8 @@ var pinkEye = engine.CardDef{
 		Kind:    engine.Triggered,
 		Text:    "Each time you take combat damage from a monster or player on an attack roll of 1, deal 1 damage to them.",
 		Trigger: combatDamageOnRollOf(1),
-		Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
-			c.G.DealDamageTo(engine.Target{Object: c.EventSource}, 1, c.Controller, c.Source)
-		})},
+		Effects: []engine.Effect{engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
+			c.G.DealDamageTo(engine.Target{Object: c.EventSource}, c.Num(engine.NumDamage, 1), c.Controller, c.Source)
+		}), engine.Number{Kind: engine.NumDamage, Value: 1})},
 	}},
 }

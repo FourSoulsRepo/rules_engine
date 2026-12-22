@@ -12,4 +12,5 @@ var placenta = engine.CardDef{
 	Copies:    1,
 	Statics:   []engine.Static{engine.YouHave(engine.StatPlayerHP, 1)},
 	CombatMod: noCombatDamageTakenOn(4),
+	Numbers:   []engine.Number{{Kind: engine.NumRoll, Value: 4}},
 }

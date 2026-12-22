@@ -17,8 +17,8 @@ var gaper = engine.CardDef{
 		Kind: engine.Triggered,
 		Text: "When this dies on an attack roll of 6, the active player must make an additional attack on the monster deck.",
 		Trigger: engine.Trigger{On: engine.EvDied, Match: func(g *engine.Game, self engine.ObjectID, e engine.Event) bool {
-			return e.Prev == self && g.Object(self).KilledOn == 6
-		}},
+			return e.Prev == self && g.Object(self).KilledOn == g.Num(self, engine.NumRoll, 6)
+		}, Numbers: []engine.Number{{Kind: engine.NumRoll, Value: 6}}},
 		Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) { c.G.ForceAttacks(1, true); c.G.AttackAtOnce() })},
 	}},
 }

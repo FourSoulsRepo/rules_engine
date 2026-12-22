@@ -20,9 +20,9 @@ var lemonMishap = engine.CardDef{
 		Kind:    engine.Triggered,
 		Text:    "Each time a player rolls an attack roll of 1 or 2, deal 1 damage to each monster.",
 		ShownOn: engine.ShownForEveryone,
-		Trigger: engine.Trigger{On: engine.EvRollResolved, Match: func(_ *engine.Game, _ engine.ObjectID, e engine.Event) bool {
-			return e.Text == "attack" && (e.Amount == 1 || e.Amount == 2)
-		}},
+		Trigger: engine.Trigger{On: engine.EvRollResolved, Match: func(g *engine.Game, self engine.ObjectID, e engine.Event) bool {
+			return e.Text == "attack" && (e.Amount == g.Num(self, engine.NumRoll, 1) || e.Amount == g.Num(self, engine.NumRoll, 2))
+		}, Numbers: []engine.Number{{Kind: engine.NumRoll, Value: 1}, {Kind: engine.NumRoll, Value: 2}}},
 		Effects: []engine.Effect{engine.EachMonsterTakesDamage(1)},
 	}},
 }

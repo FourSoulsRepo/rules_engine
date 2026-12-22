@@ -13,6 +13,6 @@ var card9Volt = engine.CardDef{
 		Kind:    engine.Triggered,
 		Text:    "At the end of your turn, you may recharge up to 2 items you control.",
 		Trigger: engine.AtEndOfYourTurn(),
-		Effects: []engine.Effect{rechargeYourItem, rechargeYourItem},
+		Effects: upToItemsRecharged(2),
 	}},
 }
