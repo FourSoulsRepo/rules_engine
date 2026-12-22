@@ -17,6 +17,6 @@ var infestation = engine.CardDef{
 		Kind:    engine.Activated,
 		Text:    "↷: Loot 2, then discard 1 loot card.",
 		Costs:   []engine.Cost{engine.Tap()},
-		Effects: []engine.Effect{engine.Loot(2), discardOne},
+		Effects: []engine.Effect{engine.Loot(2), discard(1)},
 	}},
 }

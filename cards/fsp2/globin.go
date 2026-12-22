@@ -22,7 +22,7 @@ var globin = engine.CardDef{
 			return e.Object == self && g.HP(self) == 1
 		}},
 		Effects: []engine.Effect{engine.Roll(engine.RollTable{}.
-			Results(1, 4, engine.EffectFunc(func(c *engine.Ctx) { c.G.DealDamageTo(engine.Target{Object: c.Source}, 1, engine.NoPlayer, c.Source) })).
+			Results(1, 4, thisTakes(1)).
 			Results(5, 6, healThis(2)))},
 	}},
 }

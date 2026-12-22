@@ -13,6 +13,7 @@ var roundy = engine.CardDef{
 	DC:      4,
 	ATK:     2,
 	Rewards: []engine.Reward{{Kind: engine.RewardCents, Amount: 6}},
+	Numbers: []engine.Number{{Kind: engine.NumDamage, Value: 1}},
 	Abilities: []engine.Ability{{
 		Kind:    engine.Triggered,
 		Text:    "Each time this deals combat damage, it deals 1 damage to each other monster.",
@@ -20,7 +21,7 @@ var roundy = engine.CardDef{
 		Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
 			for _, id := range monstersInPlay(c.G) {
 				if id != c.Source {
-					c.G.DealDamageTo(engine.Target{Object: id}, 1, engine.NoPlayer, c.Source)
+					c.G.DealDamageTo(engine.Target{Object: id}, c.Num(engine.NumDamage, 1), engine.NoPlayer, c.Source)
 				}
 			}
 		})},

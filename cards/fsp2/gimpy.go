@@ -12,6 +12,9 @@ var (
 	gimpyCents = engine.NewKey("card.gimpy.cents")
 )
 
+// gimpyATKNumber is the 2 of "Gain +2 ATK" (ADR 046).
+var gimpyATKNumber = engine.Number{Kind: engine.NumStat, Value: 2, Stat: engine.StatPlayerATK}
+
 // Gimpy (Eternal Treasure Card)
 //
 //	Each time you take damage, choose one- Gain 2¢. Loot 1, then discard a loot card. Gain +2{ATK} till end of turn.
@@ -22,6 +25,8 @@ var gimpy = engine.CardDef{
 	Copies:  1,
 	Eternal: true,
 	Outside: true,
+	// The Ask's own blocks are hidden from CardNumbers; GainCents and Loot read theirs.
+	Numbers: []engine.Number{{Kind: engine.NumCents, Value: 2}, {Kind: engine.NumLoot, Value: 1}, gimpyATKNumber},
 	Abilities: []engine.Ability{{
 		Kind:    engine.Triggered,
 		Text:    "Each time you take damage, choose one- Gain 2¢. Loot 1, then discard a loot card. Gain +2 ATK till end of turn.",
@@ -33,7 +38,7 @@ var gimpy = engine.CardDef{
 			case 1:
 				c.Do(engine.Loot(1), discardOne)
 			case 2:
-				c.G.Boosts = append(c.G.Boosts, engine.Boost{Source: c.Source, Stat: engine.StatPlayerATK, Player: c.Controller, Amount: 2})
+				c.G.Boosts = append(c.G.Boosts, engine.Boost{Source: c.Source, Stat: engine.StatPlayerATK, Player: c.Controller, Amount: c.G.NumberNow(c.Source, gimpyATKNumber)})
 			}
 		}, engine.Question{Text: cardkit.AskChooseOne, Options: func(*engine.Ctx, []int) []engine.Msg {
 			return engine.Options(gimpyCents, gimpyLoot, gimpyATK)

@@ -26,6 +26,6 @@ var dingle = engine.CardDef{
 		Effects: []engine.Effect{engine.Roll(engine.RollTable{}.
 			Results(1, 2, damageActive(1)).
 			Results(3, 4, eachPlayerTakes(1)).
-			Results(5, 6, engine.EffectFunc(func(c *engine.Ctx) { c.G.DealDamageTo(engine.Target{Object: c.Source}, 1, engine.NoPlayer, c.Source) })))},
+			Results(5, 6, thisTakes(1)))},
 	}},
 }

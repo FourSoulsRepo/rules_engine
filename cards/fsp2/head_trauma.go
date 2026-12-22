@@ -13,6 +13,6 @@ var headTrauma = engine.CardDef{
 		Kind:    engine.Triggered,
 		Text:    "Discard 2 loot cards.",
 		Trigger: engine.WhenThisEntersPlay(),
-		Effects: []engine.Effect{discardOne, discardOne},
+		Effects: []engine.Effect{discard(2)},
 	}},
 }

@@ -1,6 +1,9 @@
 package fsp2
 
-import engine "github.com/FourSoulsRepo/rules_engine"
+import (
+	engine "github.com/FourSoulsRepo/rules_engine"
+	"github.com/FourSoulsRepo/rules_engine/cards/cardkit"
+)
 
 // Athame (Paid Treasure Card)
 //
@@ -15,6 +18,6 @@ var athame = engine.CardDef{
 		Text:    "Discard a loot card: Force a player to discard 2 loot cards.",
 		Costs:   []engine.Cost{engine.DiscardChosen(0)},
 		Targets: []engine.TargetSpec{engine.Choose(engine.TargetYourHandCard)},
-		Effects: []engine.Effect{engine.Ask(forcedDiscard(2), forcedDiscardQuestions(2)...)},
+		Effects: []engine.Effect{cardkit.ForcedDiscardOf(2)},
 	}},
 }

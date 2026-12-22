@@ -6,9 +6,10 @@ import engine "github.com/FourSoulsRepo/rules_engine"
 //
 //	Each time another player gains ¢, they must give you 1¢.
 var magnet = engine.CardDef{
-	Ref:    "magnet",
-	Kind:   engine.TreasureCard,
-	Copies: 1,
+	Ref:     "magnet",
+	Kind:    engine.TreasureCard,
+	Copies:  1,
+	Numbers: []engine.Number{{Kind: engine.NumText, Value: 1}},
 	Abilities: []engine.Ability{{
 		Kind:  engine.Triggered,
 		Text:  "Each time another player gains ¢, they must give you 1¢.",
@@ -17,7 +18,7 @@ var magnet = engine.CardDef{
 			return e.Player != engine.NoPlayer && e.Player != g.Object(self).Controller && e.Amount > 0
 		}},
 		Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
-			c.G.GiveCents(c.EventPlayer, c.Controller, 1)
+			c.G.GiveCents(c.EventPlayer, c.Controller, c.Num(engine.NumText, 1))
 		})},
 	}},
 }

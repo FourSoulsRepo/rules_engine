@@ -18,6 +18,6 @@ var blastocyst = engine.CardDef{
 		Kind:    engine.Triggered,
 		Text:    "When this dies, expand monster slots by 2. The active player may attack the monster deck an additional time.",
 		Trigger: engine.WhenThisDies(),
-		Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) { c.G.ExpandMonsters(2); c.G.AddDeckAttack() })},
+		Effects: []engine.Effect{expandSlots(2), engine.EffectFunc(func(c *engine.Ctx) { c.G.AddDeckAttack() })},
 	}},
 }

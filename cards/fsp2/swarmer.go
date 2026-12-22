@@ -17,6 +17,6 @@ var swarmer = engine.CardDef{
 		Kind:    engine.Triggered,
 		Text:    "When this dies, expand monster slots by 2.",
 		Trigger: engine.WhenThisDies(),
-		Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) { c.G.ExpandMonsters(2) })},
+		Effects: []engine.Effect{expandSlots(2)},
 	}},
 }

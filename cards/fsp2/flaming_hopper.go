@@ -13,8 +13,9 @@ var flamingHopper = engine.CardDef{
 	DC:      4,
 	ATK:     2,
 	Rewards: []engine.Reward{{Kind: engine.RewardCents, Amount: 4}},
-	CombatMod: func(_ *engine.Game, _ engine.ObjectID, roll int, hit bool, n int) int {
-		if hit && roll == 6 {
+	Numbers: []engine.Number{{Kind: engine.NumRoll, Value: 6}},
+	CombatMod: func(g *engine.Game, self engine.ObjectID, roll int, hit bool, n int) int {
+		if hit && roll == g.Num(self, engine.NumRoll, 6) {
 			return 0 // "This takes no combat damage on attack rolls of 6."
 		}
 		return n

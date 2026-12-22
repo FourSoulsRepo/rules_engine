@@ -17,6 +17,6 @@ var holyMulligan = engine.CardDef{
 		Kind:    engine.Triggered,
 		Text:    "When this dies, expand monster slots by 2. The active player may attack an additional time this turn.",
 		Trigger: engine.WhenThisDies(),
-		Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) { c.G.ExpandMonsters(2) }), engine.ActivePlayerAttacksAgain()},
+		Effects: []engine.Effect{expandSlots(2), engine.ActivePlayerAttacksAgain()},
 	}},
 }

@@ -26,7 +26,6 @@ var (
 	damageAMonster = cardkit.DamageAMonster
 	damageAnything = cardkit.DamageAnything
 	changeRollBy   = cardkit.ChangeRollBy
-	forcedDiscard  = cardkit.ForcedDiscard
 	giveThisAway   = cardkit.GiveThisAway
 	may            = cardkit.May
 	monstersInPlay = cardkit.MonstersInPlay
@@ -40,11 +39,10 @@ var (
 	pickAPlayer         = cardkit.PickAPlayer
 	putBackInOrder      = cardkit.PutBackInOrder
 
-	forcedDiscardQuestions = cardkit.ForcedDiscardQuestions
-	onYourAttackRollOf     = cardkit.OnYourAttackRollOf
-	itemsOf                = cardkit.ItemsOf
-	freeSlots              = cardkit.FreeSlots
-	lookMayDiscard         = cardkit.LookMayDiscard
+	onYourAttackRollOf = cardkit.OnYourAttackRollOf
+	itemsOf            = cardkit.ItemsOf
+	freeSlots          = cardkit.FreeSlots
+	lookMayDiscard     = cardkit.LookMayDiscard
 )
 
 // whenAnotherPlayerDies triggers each time another player dies.
@@ -55,9 +53,10 @@ func whenAnotherPlayerDies() engine.Trigger {
 }
 
 // reorderADeck is "Look at the top n cards of a deck and put them back in
-// any order": the deck first, then one order question (19.16).
+// any order": the deck first, then one order question (19.16). n reads
+// through markers (ADR 046).
 func reorderADeck(n int) engine.Effect {
-	return engine.Ask(func(c *engine.Ctx, a []int) {
+	return engine.Numbered(engine.Ask(func(c *engine.Ctx, a []int) {
 		if a[0] < 0 {
 			return
 		}
@@ -68,9 +67,9 @@ func reorderADeck(n int) engine.Effect {
 			if a[0] < 0 {
 				return nil
 			}
-			return c.G.DeckTop(c.Deck(a[0]), n)
+			return c.G.DeckTop(c.Deck(a[0]), c.Num(engine.NumText, n))
 		},
-	})
+	}), engine.Number{Kind: engine.NumText, Value: n})
 }
 
 // rerollAnItem is "Reroll an item" (yours only, if set), picked on
@@ -111,14 +110,32 @@ var rerollYourItems = engine.EffectFunc(func(c *engine.Ctx) {
 	}
 })
 
-// discardHandThenLoot is "Discard your hand, then loot n".
+// discardHandThenLoot is "Discard your hand, then loot n"; Loot reads n
+// through markers.
 func discardHandThenLoot(n int) engine.Effect {
-	return engine.EffectFunc(func(c *engine.Ctx) {
+	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
 		for _, id := range append([]engine.ObjectID(nil), c.G.Players[c.Controller].Hand...) {
 			c.G.DiscardFromHand(c.Controller, id)
 		}
 		c.Do(engine.Loot(n))
-	})
+	}), engine.Number{Kind: engine.NumLoot, Value: n})
+}
+
+// discard is "Discard n loot cards": one hand question per card, as
+// many as n reads through markers (ADR 046).
+func discard(n int) engine.Effect {
+	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
+		for range c.Num(engine.NumText, n) {
+			c.Do(discardOne)
+		}
+	}), engine.Number{Kind: engine.NumText, Value: n})
+}
+
+// expandSlots is "expand monster slots by n".
+func expandSlots(n int) engine.Effect {
+	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
+		c.G.ExpandMonsters(c.Num(engine.NumText, n))
+	}), engine.Number{Kind: engine.NumText, Value: n})
 }
 
 // cancelALoot is "Cancel the effect of a loot being played", picked on
@@ -203,9 +220,9 @@ func combatDamageToAMonster() engine.Trigger {
 
 // damageAnotherThan deals 1 damage to a monster or player other than the
 // monster that was just damaged.
-var damageAnotherThan = engine.Ask(func(c *engine.Ctx, a []int) {
+var damageAnotherThan = engine.Numbered(engine.Ask(func(c *engine.Ctx, a []int) {
 	if ts := otherTargets(c); a[0] >= 0 && a[0] < len(ts) {
-		c.G.DealDamageTo(ts[a[0]], 1, c.Controller, c.Source)
+		c.G.DealDamageTo(ts[a[0]], c.Num(engine.NumDamage, 1), c.Controller, c.Source)
 	}
 }, engine.Question{Text: cardkit.AskDeal1DamageTo, Options: func(c *engine.Ctx, _ []int) []engine.Msg {
 	var out []engine.Msg
@@ -217,7 +234,7 @@ var damageAnotherThan = engine.Ask(func(c *engine.Ctx, a []int) {
 		}
 	}
 	return out
-}})
+}}), engine.Number{Kind: engine.NumDamage, Value: 1})
 
 func otherTargets(c *engine.Ctx) []engine.Target {
 	var out []engine.Target
@@ -381,16 +398,15 @@ var deactivateAnItem = engine.Ask(func(c *engine.Ctx, a []int) {
 	return append(out, engine.AskNone.Msg())
 }})
 
-// storeRoll keeps the roll's result for Telepathy for Dummies.
+// storeRoll keeps the roll's result for Telepathy for Dummies. Its
+// results are not printed (engine.EqualToRoll).
 func storeRoll() engine.RollTable {
-	var t engine.RollTable
-	for r := 1; r <= 6; r++ {
-		t = t.Results(r, r, engine.EffectFunc(func(c *engine.Ctx) {
+	return engine.EqualToRoll(func(r int) []engine.Effect {
+		return []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
 			clearStoredRoll(c.G, c.Source)
 			c.G.Boosts = append(c.G.Boosts, engine.Boost{Source: c.Source, Stat: engine.StatUsed, Player: engine.NoPlayer, Object: c.Source, Amount: -r})
-		}))
-	}
-	return t
+		})}
+	})
 }
 
 // storedRoll is the stored result, 0 if none; it is kept as a negative
@@ -421,8 +437,8 @@ func cardArgs(card engine.CardRef) func(*engine.Ctx, []int) []engine.Arg {
 
 // revealGiveCurses: reveal the top 6 monster cards; each curse goes to a
 // player of the controller's choice; the rest go to the bottom.
-var revealGiveCurses = engine.EffectFunc(func(c *engine.Ctx) {
-	top := c.G.DeckTop(engine.MonsterDeck, 6)
+var revealGiveCurses = engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
+	top := c.G.DeckTop(engine.MonsterDeck, c.Num(engine.NumText, 6))
 	for _, pl := range c.G.Players {
 		c.G.LookAt(pl.ID, top...)
 	}
@@ -454,46 +470,58 @@ var revealGiveCurses = engine.EffectFunc(func(c *engine.Ctx) {
 		}
 		c.G.ToBottomRandom(engine.MonsterDeck, rest) // House: not "any order" (Q-22)
 	}, qs...))
-})
+}), engine.Number{Kind: engine.NumText, Value: 6})
 
-// thisGains gives this monster +n of a stat till end of turn.
+// thisGains gives this monster +n of a stat till end of turn; n may be
+// negative ("-1 ATK") and reads through markers with its sign (ADR 046).
 func thisGains(stat engine.Stat, n int) engine.Effect {
-	return engine.EffectFunc(func(c *engine.Ctx) {
-		c.G.Boosts = append(c.G.Boosts, engine.Boost{Source: c.Source, Stat: stat, Player: engine.NoPlayer, Object: c.Source, Amount: n})
-	})
+	num := engine.Number{Kind: engine.NumStat, Value: n, Stat: stat}
+	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
+		c.G.Boosts = append(c.G.Boosts, engine.Boost{Source: c.Source, Stat: stat, Player: engine.NoPlayer, Object: c.Source, Amount: c.G.NumberNow(c.Source, num)})
+	}), num)
 }
 
 // healThis heals this monster by n.
 func healThis(n int) engine.Effect {
-	return engine.EffectFunc(func(c *engine.Ctx) { c.G.HealObject(c.Source, n) })
+	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
+		c.G.HealObject(c.Source, c.Num(engine.NumText, n))
+	}), engine.Number{Kind: engine.NumText, Value: n})
+}
+
+// thisTakes deals n damage from this monster to itself: "This takes 1
+// damage".
+func thisTakes(n int) engine.Effect {
+	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
+		c.G.DealDamageTo(engine.Target{Object: c.Source}, c.Num(engine.NumDamage, n), engine.NoPlayer, c.Source)
+	}), engine.Number{Kind: engine.NumDamage, Value: n})
 }
 
 // damageActive deals n damage from this monster to the active player.
 func damageActive(n int) engine.Effect {
-	return engine.EffectFunc(func(c *engine.Ctx) {
-		c.G.DealDamageTo(engine.Target{Player: c.G.Turn.Active, IsPlayer: true}, n, engine.NoPlayer, c.Source)
-	})
+	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
+		c.G.DealDamageTo(engine.Target{Player: c.G.Turn.Active, IsPlayer: true}, c.Num(engine.NumDamage, n), engine.NoPlayer, c.Source)
+	}), engine.Number{Kind: engine.NumDamage, Value: n})
 }
 
 // eachPlayerTakes deals n damage from this card to each living player.
 func eachPlayerTakes(n int) engine.Effect {
-	return engine.EffectFunc(func(c *engine.Ctx) {
+	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
 		for _, p := range livingPlayers(c.G, engine.NoPlayer) {
-			c.G.DealDamageTo(engine.Target{Player: p, IsPlayer: true}, n, engine.NoPlayer, c.Source)
+			c.G.DealDamageTo(engine.Target{Player: p, IsPlayer: true}, c.Num(engine.NumDamage, n), engine.NoPlayer, c.Source)
 		}
-	})
+	}), engine.Number{Kind: engine.NumDamage, Value: n})
 }
 
 // damageNeighbour deals 1 damage to the player to the active player's
 // left (the next in turn order, R-TURN-01) or right.
 func damageNeighbour(left bool) engine.Effect {
-	return engine.EffectFunc(func(c *engine.Ctx) {
+	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
 		p := c.G.PlayerBefore(c.G.Turn.Active)
 		if left {
 			p = c.G.PlayerAfter(c.G.Turn.Active)
 		}
-		c.G.DealDamageTo(engine.Target{Player: p, IsPlayer: true}, 1, engine.NoPlayer, c.Source)
-	})
+		c.G.DealDamageTo(engine.Target{Player: p, IsPlayer: true}, c.Num(engine.NumDamage, 1), engine.NoPlayer, c.Source)
+	}), engine.Number{Kind: engine.NumDamage, Value: 1})
 }
 
 // mustAttackThis is "The active player must attack this once each turn
@@ -530,9 +558,9 @@ func mostSouls(g *engine.Game) []engine.PlayerID {
 // one on top if both share a slot (S-DCR #33, 19.260). Then one slot
 // question per boss, in that order; the bosses are placed bottom first,
 // so the first one ends on top.
-var revealTwoBosses = engine.EffectFunc(func(c *engine.Ctx) {
+var revealTwoBosses = engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
 	// An empty deck refills on the way (R-ZONE-05, 19.290).
-	bosses := c.G.RevealTill(engine.MonsterDeck, 2, func(id engine.ObjectID) bool {
+	bosses := c.G.RevealTill(engine.MonsterDeck, c.Num(engine.NumText, 2), func(id engine.ObjectID) bool {
 		d := c.G.Def(id)
 		return d.Kind == engine.MonsterCard && d.Soul > 0
 	})
@@ -576,4 +604,4 @@ var revealTwoBosses = engine.EffectFunc(func(c *engine.Ctx) {
 		}
 		c.G.ForceAttackOn(placed...) // "on one of them" (19.241)
 	}, qs...))
-})
+}), engine.Number{Kind: engine.NumText, Value: 2})

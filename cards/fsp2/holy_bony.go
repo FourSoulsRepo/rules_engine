@@ -19,4 +19,6 @@ var holyBony = engine.CardDef{
 		Trigger: engine.OnRollOf(6),
 		Effects: []engine.Effect{forRoller(reorderADeck(3))},
 	}},
+	// forRoller hides reorderADeck's 3 from CardNumbers; it reads it.
+	Numbers: []engine.Number{{Kind: engine.NumText, Value: 3}},
 }
