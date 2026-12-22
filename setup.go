@@ -200,6 +200,7 @@ func (g *Game) startGame(p PlayerID) {
 }
 
 // fillSlots reveals 2 shop items and 2 monsters (R-SETUP-03 to R-SETUP-05).
+// An Indomitable card takes a new slot of its own (R-ABIL-23).
 func (g *Game) fillSlots() error {
 	for i := range 2 {
 		id, ok := g.drawTop(TreasureDeck)
@@ -209,8 +210,8 @@ func (g *Game) fillSlots() error {
 		g.Shop = append(g.Shop, Slot{})
 		g.putInSlot(id, ShopSlot, i)
 	}
+	g.Monsters = append(g.Monsters, Slot{}, Slot{})
 	for i := range 2 {
-		g.Monsters = append(g.Monsters, Slot{})
 		placed := false
 		for tries := len(g.Decks[MonsterDeck]); tries >= 0; tries-- {
 			id, ok := g.drawTop(MonsterDeck)
@@ -221,6 +222,12 @@ func (g *Game) fillSlots() error {
 				// Events go to the bottom during setup (R-SETUP-05).
 				nid := g.move(id, DeckZone(MonsterDeck), NoPlayer)
 				g.Decks[MonsterDeck] = append([]ObjectID{nid}, g.Decks[MonsterDeck]...)
+				continue
+			}
+			if g.def(id).Indomitable {
+				// It takes a new slot; slot i still needs a monster
+				// (R-ABIL-23, 19.283).
+				g.putInSlot(id, MonsterSlot, g.newMonsterSlot())
 				continue
 			}
 			g.putInSlot(id, MonsterSlot, i)

@@ -1154,7 +1154,7 @@ func (g *Game) refillSlots() {
 			if !ok {
 				break
 			}
-			if g.def(id).Indomitable && g.Turn.Number > 0 {
+			if g.def(id).Indomitable {
 				g.putInSlot(id, MonsterSlot, g.newMonsterSlot()) // R-ABIL-23; slot i still needs a card
 				continue
 			}
