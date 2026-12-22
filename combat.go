@@ -756,26 +756,15 @@ func (g *Game) endAttack() {
 	g.emit(Event{Kind: EvAttackEnded, Player: g.Turn.Active})
 }
 
-// resolveDamage marks damage; an object at 0 HP gets its death on the
-// stack (R-MECH-15, R-MECH-16, R-DEATH-01).
+// resolveDamage applies the damage's replacements (damage_order.go),
+// then marks what is left.
 func (g *Game) resolveDamage(it StackItem) {
-	if it.Amount = g.shield(it.Target, it.Amount); it.Amount <= 0 {
-		return
-	}
-	if it.Target.IsPlayer {
-		// "Damage you would take is increased by 1": statics and this
-		// turn's boosts, before the cards that lower it (Daddy Haunt,
-		// Ghostly Trickery; Q-46: they add up).
-		it.Amount += max(g.bonus(StatDamageTaken, it.Target.Player, 0), 0)
-	}
-	for _, id := range g.inPlay() { // e.g. Dry Baby, The Dead Cat
-		if mod := g.def(id).DamageMod; mod != nil {
-			if it.Amount = mod(g, id, it.Target, it.Amount, it.Attack); it.Amount <= 0 {
-				g.emit(Event{Kind: EvPrevented, Player: it.Target.player(), Object: it.Target.Object, Source: id})
-				return
-			}
-		}
-	}
+	g.replaceDamage(PendingDamage{Item: it})
+}
+
+// markDamage marks damage; an object at 0 HP gets its death on the
+// stack (R-MECH-15, R-MECH-16, R-DEATH-01).
+func (g *Game) markDamage(it StackItem) {
 	if it.Target.IsPlayer {
 		p := it.Target.Player
 		hp := g.PlayerHP(p)

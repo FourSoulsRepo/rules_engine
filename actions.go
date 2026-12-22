@@ -172,6 +172,8 @@ type ReplacementPreview struct {
 	Actions []Action         `json:"actions,omitempty"`
 	Unused  []ReplacementRef `json:"unused,omitempty"`
 	Again   bool             `json:"again,omitempty"`
+	// Damage is the damage then taken, for a damage order (19.286).
+	Damage *int `json:"damage,omitempty"`
 }
 
 // previewReplacement applies ref first on a copy of the game, then any

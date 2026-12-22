@@ -29,6 +29,7 @@ const (
 	ChooseMayReplace                        // yes or no: an optional replacement (Replacement.May)
 	ChooseGift                              // decline or accept an offer of ¢ (R-BARTER-07, ADR 041)
 	ChooseCounters                          // the kind of a counter a "remove N counters" cost takes (R-MECH-12, 19.270)
+	ChooseDamageOrder                       // which damage replacement first (R-ABIL-33, 19.286)
 )
 
 // Choice is an open question to one player. Options are listed in the
@@ -39,8 +40,13 @@ type Choice struct {
 	Rule         string           `json:"rule"`
 	Replacements []ReplacementRef `json:"replacements,omitempty"`
 	Objects      []ObjectID       `json:"objects,omitempty"`
-	// Previews say what each order of Replacements gives (19.17).
+	// Previews say what each order of Replacements gives (19.17), or of
+	// Steps (19.286).
 	Previews []ReplacementPreview `json:"previews,omitempty"`
+	// Damage is the damage whose replacements Steps the player orders
+	// (ChooseDamageOrder, 19.286).
+	Damage *PendingDamage `json:"damage,omitempty"`
+	Steps  []DamageStep   `json:"steps,omitempty"`
 	// Deck adds the monster deck as the last option (attack targets).
 	Deck bool `json:"deck,omitempty"`
 	// Random adds, after the deck, the owed random attack (Q-31): the
@@ -130,6 +136,8 @@ func (g *Game) answer(i int) {
 		g.chooseMode(c, i)
 	case ChooseCounters:
 		g.chooseCounter(i)
+	case ChooseDamageOrder:
+		g.answerDamageOrder(c, i)
 	case ChooseAnswer:
 		g.answerAsk(c, i)
 	case ChooseStartingItem:

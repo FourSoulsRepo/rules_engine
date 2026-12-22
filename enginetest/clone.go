@@ -59,10 +59,12 @@ var CloneRules = map[string]string{
 	"AttackState": "LastRoll On Started Target Revealed Deck Rolls StopAfter Helpers* " +
 		"Queue* Share*",
 	"PurchaseState": "On",
-	"Choice": "Purpose Player Rule Replacements* Objects* Previews* Deck Random " +
+	"Choice": "Purpose Player Rule Replacements* Objects* Previews* Damage* Steps* Deck Random " +
 		"Slots* Targets* Indexes* Abilities* Ask* Question* Subject Look* " +
 		"Owner To Amount",
-	"ReplacementPreview": "Actions* Unused* Again",
+	"ReplacementPreview": "Actions* Unused* Again Damage*",
+	"PendingDamage":      "Item* Done* Increased",
+	"DamageStep":         "Shield Object",
 	"Msg":                "Key Args*",
 	"Key":                "name",
 	"Arg":                "Name Value!",

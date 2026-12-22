@@ -60,20 +60,21 @@ var refusePick = map[TargetKind][2]Key{
 
 // The engine's own questions (Prompt.Text).
 var (
-	promptReplacement      = NewKey("prompt.replacement")
-	promptReplacementCents = NewKey("prompt.replacement_cents") // n: the ¢ gained
-	promptWhichDie         = NewKey("prompt.which_die")
-	promptRedirect         = NewKey("prompt.redirect")
-	promptPassCurse        = NewKey("prompt.pass_curse")
-	promptCopyAbility      = NewKey("prompt.copy_ability")
-	promptDiscardRoom      = NewKey("prompt.discard_room")
-	promptDamageOrder      = NewKey("prompt.damage_order")
-	askRestInSlotOrder     = NewKey("ask.rest_in_slot_order")
-	askRollOf              = NewKey("ask.roll_of") // n: the roll
-	promptGift             = NewKey("prompt.gift") // player: the giver; n: the ¢
-	askDecline             = NewKey("ask.decline")
-	askAccept              = NewKey("ask.accept")
-	askRemoveWhichCounter  = NewKey("ask.remove_which_counter")
+	promptReplacement       = NewKey("prompt.replacement")
+	promptReplacementCents  = NewKey("prompt.replacement_cents")  // n: the ¢ gained
+	promptReplacementDamage = NewKey("prompt.replacement_damage") // n: the damage
+	promptWhichDie          = NewKey("prompt.which_die")
+	promptRedirect          = NewKey("prompt.redirect")
+	promptPassCurse         = NewKey("prompt.pass_curse")
+	promptCopyAbility       = NewKey("prompt.copy_ability")
+	promptDiscardRoom       = NewKey("prompt.discard_room")
+	promptDamageOrder       = NewKey("prompt.damage_order")
+	askRestInSlotOrder      = NewKey("ask.rest_in_slot_order")
+	askRollOf               = NewKey("ask.roll_of") // n: the roll
+	promptGift              = NewKey("prompt.gift") // player: the giver; n: the ¢
+	askDecline              = NewKey("ask.decline")
+	askAccept               = NewKey("ask.accept")
+	askRemoveWhichCounter   = NewKey("ask.remove_which_counter")
 )
 
 // What a stack item is (StackItem.Label), also on its events and on the

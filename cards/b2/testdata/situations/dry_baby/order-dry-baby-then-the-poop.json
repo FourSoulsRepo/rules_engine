@@ -1,0 +1,15 @@
+{
+  "title": "Isaac has Dry Baby and The Poop's shield (prevent the next 1); Gold Bomb!! deals him 3: he puts Dry Baby first (3 to 1), then the shield prevents it, so he takes 0 (19.286)?",
+  "source": ["card dry_baby", "card the_poop", "card gold_bomb", "R-ABIL-29", "R-ABIL-30", "R-ABIL-33"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["dry_baby", "the_poop", "breakfast"], "counters": [{"card": "the_poop", "count": 1}], "hand": ["gold_bomb"]}, {"character": "cain"}],
+    "active": 0
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "the_poop", "ability": 1},
+    {"player": 0, "kind": "play", "card": "gold_bomb", "choices": ["player 1 (isaac)", "dry_baby"],
+     "expect": {"allowed": true, "after": [{"player": 0, "damage": 0}]}}
+  ],
+  "expect": {"allowed": true}
+}

@@ -172,8 +172,15 @@ func (ch *Choice) clone() Choice {
 	c.Replacements = slices.Clone(ch.Replacements)
 	c.Objects = slices.Clone(ch.Objects)
 	c.Previews = cloneEach(ch.Previews, func(p *ReplacementPreview) ReplacementPreview {
-		return ReplacementPreview{Actions: cloneActions(p.Actions), Unused: slices.Clone(p.Unused), Again: p.Again}
+		return ReplacementPreview{
+			Actions: cloneActions(p.Actions), Unused: slices.Clone(p.Unused), Again: p.Again,
+			Damage: clonePtr(p.Damage, func(n *int) int { return *n }),
+		}
 	})
+	c.Damage = clonePtr(ch.Damage, func(d *PendingDamage) PendingDamage {
+		return PendingDamage{Item: d.Item.clone(), Done: slices.Clone(d.Done), Increased: d.Increased}
+	})
+	c.Steps = slices.Clone(ch.Steps)
 	c.Slots = slices.Clone(ch.Slots)
 	c.Targets = slices.Clone(ch.Targets)
 	c.Indexes = slices.Clone(ch.Indexes)
