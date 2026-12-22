@@ -12,6 +12,7 @@ Basis of an answer (see "Rulings to revisit" at the end):
 3. **House**: no ruling found, or the sources disagree; the owner chose.
 
 On 2026-10-09 the owner parked every open decision for later.
+On 2026-12-22 the owner said of Q-80 to Q-99: "I don't know; research from what we already have or keep them for the future."
 
 ## Decisions for the owner
 
@@ -1119,6 +1120,15 @@ On 2026-10-09 the owner parked every open decision for later.
 4. TS-Four-Souls (step 31): the ward stops a death already on the stack.
 5. Options: (a) as damage shields: it stops the pending death; (b) keep it.
 6. Status: **Owner** (2026-12-22, step 31.7).
+7. Research (2026-12-22): the sources answer it.
+   1. S-OFF Death: a death is stopped if it is prevented "by the time it resolves".
+   2. S-OFF Prevent: "prevent death" removes that death from the stack.
+   3. S-YUG (Reddit, 2021-07-05, "lost + kill monster + bomb + the holy mantle").
+   4. There the Lost dies, then uses Holy Mantle to save themselves.
+   5. That was the V1 text; V2 keeps the same "would die … prevent".
+8. Status: **Resolved** (2026-12-22, from sources): (a), it stops the pending death.
+9. Basis: **Official** (S-OFF; Yuggy).
+10. Engine: must change; bug 19.297.
 
 ### Q-81 Boss Rush! with fewer than 2 bosses left
 
@@ -1131,6 +1141,10 @@ On 2026-10-09 the owner parked every open decision for later.
 4. TS-Four-Souls: it stops after deck and discard together are revealed.
 5. Options: (a) stop once every card was revealed once; (b) stop at the first refill.
 6. Status: **Owner** (2026-12-22, step 31.7).
+7. Searched (2026-12-22): S-OFF, S-RU, S-YUG, S-X, S-DCR, S-RED, S-DIS caches.
+   1. S-OFF only says an empty deck refills from its discard (R-ZONE-05).
+   2. No ruling on a "reveal till" that runs through both.
+8. Status: **Parked** (2026-12-22): no source answers it; kept for the future.
 
 ### Q-82 Two "additional attack on X" duties in one turn
 
@@ -1144,6 +1158,14 @@ On 2026-10-09 the owner parked every open decision for later.
 4. TS-Four-Souls: both are owed, in any order.
 5. Options: (a) both owed, attacker picks the order; (b) keep it.
 6. Status: **Owner** (2026-12-22, step 31.7).
+7. Research (2026-12-22): the sources answer it.
+   1. S-OFF Attacking: several forcing effects may be active at once.
+   2. Then the attacker picks which forced target to attack.
+   3. So a new duty does not replace an old one; each stays while it applies.
+   4. S-DCR row 119 (Yuggy, 2023-11): with several forced targets, the active player picks.
+8. Status: **Resolved** (2026-12-22, from sources): (a), both owed; the attacker picks the order.
+9. Basis: **Official** (S-OFF; Yuggy).
+10. Engine: must change; bug 19.298.
 
 ### Q-83 Magic Marker on numbers above 6 and repeated numbers
 
@@ -1158,6 +1180,11 @@ On 2026-10-09 the owner parked every open decision for later.
    1. (a) Only numbers 2–5, and 1 up, 6 down; one place.
    2. (b) Any number may move by 1 toward 1–6; one place.
 6. Status: **Owner** (2026-12-22, step 31.7).
+7. Searched (2026-12-22): S-OFF, S-RU, S-YUG, S-X, S-DCR, S-RED, S-DIS caches.
+   1. A 10 or 7: the card text answers it: the result can't be above 6.
+   2. So 10 can't move; 7 may go to 6; the clamp is bug 19.285.
+   3. A number printed twice: no ruling found.
+8. Status: **Parked** (2026-12-22): the repeated number; kept for the future.
 
 ### Q-84 Heavy Is The Head: recharge none
 
@@ -1168,6 +1195,9 @@ On 2026-10-09 the owner parked every open decision for later.
 4. TS-Four-Souls: "none" is offered.
 5. Options: (a) offer "none"; (b) keep it.
 6. Status: **Owner** (2026-12-22, step 31.7).
+7. Searched (2026-12-22): S-OFF, S-RU, S-YUG, S-X, S-DCR, S-RED, S-DIS caches.
+   1. No source names Heavy Is The Head.
+8. Status: **Parked** (2026-12-22): no source answers it; kept for the future.
 
 ### Q-85 A window before each dice throw
 
@@ -1180,6 +1210,15 @@ On 2026-10-09 the owner parked every open decision for later.
 4. TS-Four-Souls: while such a card is in play, each roll waits on the stack first.
 5. Options: (a) a window only while such a card is ready; (b) keep it.
 6. Status: **Owner** (2026-12-22, step 31.7).
+7. Research (2026-12-22): the sources answer it.
+   1. S-OFF Dice Rolls, step 1: a roll is rolled first, then put on the stack.
+   2. S-YUG (Reddit, 2024-01-30, Ultra Greed thread): attack rolls go on the stack as rolled.
+   3. The next attack roll comes only after the last one resolved.
+   4. So no roll waits for a window before its throw.
+   5. "Before a dice is rolled" is any earlier priority.
+8. Status: **Resolved** (2026-12-22, from sources): (b), no extra window.
+9. Basis: **Official** (S-OFF; Yuggy).
+10. Engine: no change; 19.291 still stands.
 
 ### Q-86 Ehwaz and Flush! on a covered monster slot
 
@@ -1191,6 +1230,11 @@ On 2026-10-09 the owner parked every open decision for later.
 4. TS-Four-Souls: a new card goes on top; the covered card stays covered.
 5. Options: (a) draw on top ("replace"); (b) keep it.
 6. Status: **Owner** (2026-12-22, step 31.7).
+7. Searched (2026-12-22): S-OFF, S-RU, S-YUG, S-X, S-DCR, S-RED, S-DIS caches.
+   1. S-OFF Covered in a Slot: the card below enters play when the one above leaves.
+   2. Nothing on "replace" at that moment.
+   3. S-DIS (2026-01-08) asked about Ehwaz and covered cards; no judge answered.
+8. Status: **Parked** (2026-12-22): no source answers it; kept for the future.
 
 ### Q-87 The Revenant: a helper's killing roll
 
@@ -1202,6 +1246,12 @@ On 2026-10-09 the owner parked every open decision for later.
 4. TS-Four-Souls: the player whose roll killed it.
 5. Options: (a) the active player; (b) the helper.
 6. Status: **Owner** (2026-12-22, step 31.7).
+7. Research (2026-12-22): the sources answer it.
+   1. S-OFF Attacking: players told to roll by an ability "aren't the attacking player".
+   2. So "the player attacking this" is the active player, never a helper.
+8. Status: **Resolved** (2026-12-22, from sources): (a), the active player.
+9. Basis: **Official** (S-OFF).
+10. Engine: no change.
 
 ### Q-88 Ultra Greed!: who gains the soul
 
@@ -1213,6 +1263,15 @@ On 2026-10-09 the owner parked every open decision for later.
 4. TS-Four-Souls: the killer gains the ¢; the active player the soul.
 5. Options: (a) the soul is a reward: the killer; (b) the active player.
 6. Status: **Owner** (2026-12-22, step 31.7).
+7. Research (2026-12-22): the sources answer it.
+   1. S-OFF Monster Death: rewards (step 3) and the soul (step 5) are separate.
+   2. S-OFF card anatomy lists Souls apart from Rewards.
+   3. S-DCR row 177 (Yuggy, 2026-04): "rewards, but not souls".
+   4. S-RED "Who gets the soul" (2026-07-29), on this card.
+   5. There: the killer gets the 40¢; the active player the soul.
+8. Status: **Resolved** (2026-12-22, from sources): (b), the active player.
+9. Basis: **Official** (S-OFF); Community agrees.
+10. Engine: must change; bug 19.299.
 
 ### Q-89 A monster whose death is on the stack as a target
 
@@ -1222,6 +1281,11 @@ On 2026-10-09 the owner parked every open decision for later.
 4. TS-Four-Souls: no.
 5. Options: (a) keep it; (b) not offered.
 6. Status: **Owner** (2026-12-22, step 31.7).
+7. Searched (2026-12-22): S-OFF, S-RU, S-YUG, S-X, S-DCR, S-RED, S-DIS caches.
+   1. S-DCR row 85 (Yuggy): Gello can't pick a monster at 0 HP.
+   2. Its reason is Gello's own "being attacked": the attack ended.
+   3. No ruling on other targets.
+8. Status: **Parked** (2026-12-22): no source answers it; kept for the future.
 
 ### Q-90 Golden Trinket and a gold item's set-up text
 
@@ -1236,6 +1300,11 @@ On 2026-10-09 the owner parked every open decision for later.
 4. TS-Four-Souls: 9 counters on the trinket; only yours; it is destroyed.
 5. Options: decide each part; see Q-27, Q-28.
 6. Status: **Owner** (2026-12-22, step 31.7).
+7. Searched (2026-12-22): S-OFF, S-RU, S-YUG, S-X, S-DCR, S-RED, S-DIS caches.
+   1. S-DCR rows 58, 74, 142 cover other Golden Trinket parts.
+   2. Fresh counters on a copy (R-07 #3, Yuggy on Diplopia) are about copies.
+   3. Gained abilities are not a copy; no ruling for them.
+8. Status: **Parked** (2026-12-22): no source answers it; kept for the future.
 
 ### Q-91 1-Up after another card prevented the death
 
@@ -1245,6 +1314,9 @@ On 2026-10-09 the owner parked every open decision for later.
 4. TS-Four-Souls: a "would die" trigger fizzles once the death is gone.
 5. Options: (a) it fizzles (as R-DICE-07 for rolls); (b) keep it.
 6. Status: **Owner** (2026-12-22, step 31.7).
+7. Searched (2026-12-22): S-OFF, S-RU, S-YUG, S-X, S-DCR, S-RED, S-DIS caches.
+   1. No ruling on a "would die" trigger once the death is gone.
+8. Status: **Parked** (2026-12-22): no source answers it; kept for the future.
 
 ### Q-92 A roll that ends the turn and the roll's other triggers
 
@@ -1256,6 +1328,14 @@ On 2026-10-09 the owner parked every open decision for later.
 4. TS-Four-Souls: every later trigger of that roll is skipped.
 5. Options: (a) keep the chosen order; (b) skip them all.
 6. Status: **Owner** (2026-12-22, step 31.7).
+7. Research (2026-12-22): the sources answer it.
+   1. S-OFF Triggered Abilities: same-time triggers go on in an order the players choose.
+   2. S-OFF The Stack: the stack resolves top first.
+   3. So triggers above the end-turn trigger resolve; those below are cancelled.
+   4. S-YUG (Reddit, 2023-04-03, Steven): a bomb above the trigger resolves first.
+8. Status: **Resolved** (2026-12-22, from sources): (a), keep the chosen order.
+9. Basis: **Official** (S-OFF; Yuggy).
+10. Engine: no change.
 
 ### Q-93 An attack where neither side can take damage
 
@@ -1267,6 +1347,10 @@ On 2026-10-09 the owner parked every open decision for later.
 4. TS-Four-Souls: a "truce" ends the attack (their check misses cases).
 5. Options: (a) house truce: the attack ends; (b) keep it.
 6. Status: **Owner** (2026-12-22, step 31.7).
+7. Searched (2026-12-22): S-OFF, S-RU, S-YUG, S-X, S-DCR, S-RED, S-DIS caches.
+   1. S-OFF Attacking: an attack goes on until a death or 0 HP.
+   2. No ruling on an attack that can't end.
+8. Status: **Parked** (2026-12-22): no source answers it; kept for the future.
 
 ### Q-94 Equality: "the player"
 
@@ -1276,6 +1360,9 @@ On 2026-10-09 the owner parked every open decision for later.
 4. TS-Four-Souls: not checked.
 5. Options: (a) any player; (b) the active player (a room's "you").
 6. Status: **Owner** (2026-12-22, step 31.7).
+7. Searched (2026-12-22): S-OFF, S-RU, S-YUG, S-X, S-DCR, S-RED, S-DIS caches.
+   1. No source names Equality's "the player".
+8. Status: **Parked** (2026-12-22): no source answers it; kept for the future.
 
 ### Q-95 The Dead Cat with fewer counters than the damage
 
@@ -1285,6 +1372,9 @@ On 2026-10-09 the owner parked every open decision for later.
 4. TS-Four-Souls: the same.
 5. Options: (a) keep it; (b) it can't remove 7, so nothing is prevented.
 6. Status: **Owner** (2026-12-22, step 31.7).
+7. Searched (2026-12-22): S-OFF, S-RU, S-YUG, S-X, S-DCR, S-RED, S-DIS caches.
+   1. Yuggy's Dead Cat rulings cover copies and prevention, not too few counters.
+8. Status: **Parked** (2026-12-22): no source answers it; kept for the future.
 
 ### Q-96 Rib of Greed and a discard cost
 
@@ -1296,6 +1386,10 @@ On 2026-10-09 the owner parked every open decision for later.
 4. TS-Four-Souls: the same.
 5. Options: (a) keep it; (b) the cost can't be paid.
 6. Status: **Owner** (2026-12-22, step 31.7).
+7. Searched (2026-12-22): S-OFF, S-RU, S-YUG, S-X, S-DCR, S-RED, S-DIS caches.
+   1. S-OFF Costs: text before a colon is a cost.
+   2. No ruling on Rib of Greed and a cost.
+8. Status: **Parked** (2026-12-22): no source answers it; kept for the future.
 
 ### Q-97 Compost with an empty loot discard
 
@@ -1305,6 +1399,10 @@ On 2026-10-09 the owner parked every open decision for later.
 4. TS-Four-Souls: the loot comes from the deck.
 5. Options: (a) from the deck; (b) no loot.
 6. Status: **Owner** (2026-12-22, step 31.7).
+7. Searched (2026-12-22): S-OFF, S-RU, S-YUG, S-X, S-DCR, S-RED, S-DIS caches.
+   1. S-YUG (Reddit, 2022-03-28): Compost waits for the next loot, even turns later.
+   2. No ruling for an empty loot discard.
+8. Status: **Parked** (2026-12-22): no source answers it; kept for the future.
 
 ### Q-98 Red Key after an attack is declared
 
@@ -1314,6 +1412,14 @@ On 2026-10-09 the owner parked every open decision for later.
 4. TS-Four-Souls: allowed then.
 5. Options: (a) keep it; (b) allow it before the target.
 6. Status: **Owner** (2026-12-22, step 31.7).
+7. Research (2026-12-22): the sources answer it.
+   1. S-YUG (Reddit, 2023-03-27, "rearranging the top of the decks after someone declares").
+   2. A response to an attack declaration may rearrange the decks.
+   3. It "will therefore take place before the attack begins".
+   4. So the window before the target is not "during an attack".
+8. Status: **Resolved** (2026-12-22, from sources): (b), allow it before the target.
+9. Basis: **Official** (Yuggy).
+10. Engine: must change; bug 19.300.
 
 ### Q-99 A draw with deck and discard both empty
 
@@ -1323,6 +1429,10 @@ On 2026-10-09 the owner parked every open decision for later.
 4. TS-Four-Souls: the game ends.
 5. Options: (a) keep it; (b) a house end of game.
 6. Status: **Owner** (2026-12-22, step 31.7).
+7. Searched (2026-12-22): S-OFF, S-RU, S-YUG, S-X, S-DCR, S-RED, S-DIS caches.
+   1. S-OFF Game Zones, Decks: an empty deck takes its shuffled discard.
+   2. Nothing for both empty.
+8. Status: **Parked** (2026-12-22): no source answers it; kept for the future.
 
 ## Old rulings re-checked (R-07)
 
