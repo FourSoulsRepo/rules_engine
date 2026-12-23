@@ -128,7 +128,7 @@ GOLDEN=update go test -count=1 -run TestGolden ./cards/
 
 `GOLDEN=update` writes the file only when `Version` differs from the file's; at the same `Version` it refuses while any game's results differ. Adding or removing a golden game needs no bump: the games both lists hold still match. A file made at another `Version` fails until it is rewritten, so the file always names the `Version` that made it.
 
-`mise run wasm-test` runs both tests on js/wasm under node (`go_js_wasm_exec`), so the browser engine is checked to play the same games (EV-18). `mise run check` and CI run it after the wasm build; `mise install` installs node.
+`mise run wasm-test` runs both tests on js/wasm under node (`go_js_wasm_exec`), so the browser engine is checked to play the same games (EV-18) and to hash them the same: the checksums are a binary form written by hand (`hash.go`, ADR 050), not JSON ([Rules engine](Rules-engine), Checksums). `mise run check` and CI run it after the wasm build; `mise install` installs node.
 
 ## Running
 

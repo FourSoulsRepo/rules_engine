@@ -1,9 +1,7 @@
 package rulesengine
 
 import (
-	"encoding/json"
 	"fmt"
-	"hash/fnv"
 	"slices"
 )
 
@@ -469,14 +467,13 @@ func (g *Game) Follow(id ObjectID) ObjectID {
 	return id
 }
 
-// Checksum is a stable hash of the whole state (RP-12).
+// Checksum is a stable hash of the whole state (RP-12): the binary form
+// of every field the saved state holds, in FNV-64a (hash.go, ADR 050).
+// It fails only on a message value of a kind a save cannot read back.
 func (g *Game) Checksum() (uint64, error) {
-	// Encode straight into the hash: no copy of the state is kept.
-	h := fnv.New64a()
-	if err := json.NewEncoder(h).Encode(g); err != nil {
-		return 0, fmt.Errorf("checksum: %w", err)
-	}
-	return h.Sum64(), nil
+	h := newHasher()
+	h.game(g)
+	return h.sum, h.err
 }
 
 // inPlay lists the objects in play whose abilities work, in a fixed

@@ -149,3 +149,21 @@ Step 34.12 builds the card index once per set list and shares it between every g
 * A fresh game no longer holds its own copy of about 400 KB of card definitions; the cache holds one per set list.
 * `Apply` and a server action spend much less time in lookups: a `def` was a 400-byte copy each call.
 * `TestHeapPerGame`'s bound drops from 2 MB to 1 MB: twice the new heap after 2,000 steps.
+
+## After 34.15 (checksums)
+
+Step 34.15 (EV-43, EV-54) replaces the JSON hashing of `Checksum` and the step chain with a binary form written by hand into FNV-64a (`hash.go`, ADR 050, Decision 2). Measured on 2026-12-23 at engine `Version` 0.5.18 on the same M4: test binaries of the same benchmark file before (commit c6d0348) and after, run in turns, six times each (`GOMAXPROCS=1`, `-cpu=1`).
+
+Other agents loaded the CPU, and one benchmark's time moved up to 1.6 times between runs. The allocations are the same on every run; for the time, the table gives the median and the fastest of the six runs.
+
+| Benchmark | allocs before | allocs after | B before | B after | ns median before → after | ns fastest before → after |
+|-----------|--------------:|-------------:|---------:|--------:|-------------------------:|--------------------------:|
+| ServerEngine (step) | 229 | 219 | 38,347 | 33,438 | 62,704 → 62,654 | 49,991 → 45,929 |
+| Step (step) | 17.4 | 7.5 | 6,642 | 1,733 | 15,535 → 9,867 | 12,675 → 7,066 |
+| Apply (step) | 7.4 | 7.4 | 1,732 | 1,732 | 8,466 → 8,795 | 6,499 → 6,262 |
+| Checksum (state) | 5.3 | 0 | 193 | 0 | 519,804 → 64,759 | 364,278 → 55,714 |
+
+* `Step` costs about 1.1 times `Apply`, fastest to fastest (it was 1.9 times): its bytes and allocations are now `Apply`'s.
+* An anchor step's full `Checksum` allocates nothing; the JSON one built about 100 KB in a pooled buffer, which each GC dropped (EV-54).
+* `Checksum` is about 6.5 times faster: the binary form is smaller than the JSON (integers are varints, most of them one byte) and needs no reflection.
+* A first try with every integer as eight fixed bytes was only 10% faster than JSON: FNV-64a costs one multiply a byte, so the hash pays by the byte.

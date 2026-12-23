@@ -2,12 +2,8 @@ package rulesengine
 
 import (
 	"bytes"
-	"encoding/binary"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"hash"
-	"hash/fnv"
 )
 
 // StepRecord is one applied intent with what happened and the state
@@ -66,30 +62,25 @@ func (g *Game) Step(in Intent) (StepRecord, error) {
 // chainWith hashes the chain so far with one step: its intent, what
 // happened and the random state after it. The events and the RNG show
 // what the state did, so the chain catches any change to them.
+// It uses the state's binary form (hash.go, ADR 050, Decision 2).
 func (g *Game) chainWith(in Intent, ev []Event) (uint64, error) {
-	h := fnv.New64a()
-	writeSum(h, g.Chain)
-	for _, v := range []any{in, ev, g.RNG} {
-		if err := json.NewEncoder(h).Encode(v); err != nil {
-			return 0, fmt.Errorf("checksum: %w", err)
-		}
+	h := newHasher()
+	h.u64(g.Chain)
+	h.intent(&in)
+	h.int(len(ev))
+	for i := range ev {
+		h.event(&ev[i])
 	}
-	return h.Sum64(), nil
+	h.rng(&g.RNG)
+	return h.sum, h.err
 }
 
 // mixSums folds the whole-state sum into a chain value.
 func mixSums(chain, full uint64) uint64 {
-	h := fnv.New64a()
-	writeSum(h, chain)
-	writeSum(h, full)
-	return h.Sum64()
-}
-
-// writeSum writes one sum as eight bytes.
-func writeSum(h hash.Hash64, v uint64) {
-	var b [8]byte
-	binary.LittleEndian.PutUint64(b[:], v)
-	h.Write(b[:]) //nolint:gosec // a hash never fails to write
+	h := newHasher()
+	h.u64(chain)
+	h.u64(full)
+	return h.sum
 }
 
 // ErrMismatch means a replayed step ended in a different state.

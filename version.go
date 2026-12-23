@@ -5,7 +5,7 @@ package rulesengine
 // TestGolden in cards enforces it (ADR 048, Decision 6): changed game
 // checksums at the same Version fail. After the bump,
 // GOLDEN=update go test -run TestGolden ./cards/ rewrites its file.
-const Version = "0.5.17"
+const Version = "0.5.18"
 
 // StateMeaning numbers what the saved state's fields mean (N-20). Raise
 // it when a field keeps its JSON name and type but means something new:
@@ -16,4 +16,5 @@ const Version = "0.5.17"
 // keeps the last clean state and the steps to replay after it (19.177).
 // A state from before may hold one that loads as the wrong question.
 // 4: Bum-Bo!'s levels are level counters, not general ones (19.270).
-const StateMeaning = 4
+// 5: chain and a nested-ask save's sum are binary hashes (34.15, ADR 050).
+const StateMeaning = 5

@@ -80,6 +80,7 @@
        1. Not a new `Game` field.
        2. Each `Game` field costs JSON, `Clone` and `CloneRules` lines.
        3. Details: `docs/wiki/Rules-engine.md` (Copies and new state fields).
+       4. And a line in `hash.go`; `TestHashCoversEveryField` checks it.
 5. Developer pages
    1. `docs/wiki/Rules-engine.md`: how the engine works.
    2. `docs/wiki/Effect-blocks.md`: cardkit effect blocks.
