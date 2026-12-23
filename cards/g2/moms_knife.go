@@ -1,6 +1,9 @@
 package g2
 
-import engine "github.com/FourSoulsRepo/rules_engine"
+import (
+	engine "github.com/FourSoulsRepo/rules_engine"
+	"github.com/FourSoulsRepo/rules_engine/cards/cardkit"
+)
 
 // Mom’s Knife (Passive Treasure Card)
 //
@@ -14,7 +17,7 @@ var momsKnife = engine.CardDef{
 	Abilities: []engine.Ability{{
 		Kind:    engine.Triggered,
 		Text:    "Each time you deal combat damage to a monster on an attack roll of 6, deal 1 damage to each other monster.",
-		Trigger: combatDamageToAMonster(6),
+		Trigger: cardkit.WhenYouDealCombatDamageToAMonster(6),
 		Effects: []engine.Effect{damageOtherMonsters},
 	}},
 }

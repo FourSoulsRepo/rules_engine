@@ -17,7 +17,7 @@ var theWiz = engine.CardDef{
 	Abilities: []engine.Ability{{
 		Kind:    engine.Triggered,
 		Text:    "Each time you deal combat damage, deal 1 damage to another monster or player.",
-		Trigger: combatDamageToAMonster(),
+		Trigger: cardkit.WhenYouDealCombatDamage(),
 		Effects: []engine.Effect{cardkit.DamageAnotherThanEvent(1)},
 	}},
 }

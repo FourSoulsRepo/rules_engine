@@ -73,9 +73,7 @@ func eachOtherThanDead(effects ...engine.Effect) engine.Effect {
 	return listing(engine.EffectFunc(func(c *engine.Ctx) {
 		for _, p := range c.G.TurnOrderFrom(c.G.Turn.Active) {
 			if p != c.EventPlayer {
-				them := *c
-				them.Controller = p
-				them.Do(effects...)
+				c.As(p).Do(effects...)
 			}
 		}
 	}), effects...)

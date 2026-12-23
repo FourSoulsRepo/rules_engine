@@ -1,6 +1,9 @@
 package b2
 
-import engine "github.com/FourSoulsRepo/rules_engine"
+import (
+	engine "github.com/FourSoulsRepo/rules_engine"
+	"github.com/FourSoulsRepo/rules_engine/cards/cardkit"
+)
 
 // Rag Man (Boss Card)
 //
@@ -20,14 +23,7 @@ var ragMan = engine.CardDef{
 			Kind:    engine.Triggered,
 			Text:    "When this dies, after gaining rewards, the active player rolls- 1 or 6: Put this on top of the monster deck.",
 			Trigger: engine.AfterThisRewards(),
-			Effects: []engine.Effect{engine.Roll(engine.RollTable{}.Results(1, 1, ragManBack).Results(6, 6, ragManBack))},
+			Effects: []engine.Effect{engine.Roll(engine.RollTable{}.Results(1, 1, cardkit.BackOnTop).Results(6, 6, cardkit.BackOnTop))},
 		},
 	},
 }
-
-// ragManBack puts the dead Rag Man on top of the monster deck.
-var ragManBack = engine.EffectFunc(func(c *engine.Ctx) {
-	if c.G.Object(c.EventObject).Zone.Kind == engine.ZoneOutside {
-		c.G.PutIntoDeck(engine.MonsterDeck, c.EventObject, 0)
-	}
-})

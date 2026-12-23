@@ -28,9 +28,7 @@ var keepersBargain = engine.CardDef{
 		Costs: []engine.Cost{engine.Tap()},
 		Effects: []engine.Effect{listing(eachOtherMay(keepersBargainGainNThey, engine.Number{Kind: engine.NumCents, Value: 1}, func(c *engine.Ctx, yes []engine.PlayerID) {
 			for _, p := range yes {
-				them := *c
-				them.Controller = p
-				them.Do(engine.GainCents(1))
+				c.As(p).Do(engine.GainCents(1))
 			}
 			// "1¢ + 1¢ for each": one printed 1 (Q-83). The sum reads no
 			// marker of its own: its only ¢ number is that 1, and the sum

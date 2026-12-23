@@ -53,9 +53,7 @@ var theRevenant = engine.CardDef{
 		}},
 		Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
 			attacker := c.G.Turn.Active
-			them := *c
-			them.Controller = attacker
-			them.Do(engine.Loot(2))
+			c.As(attacker).Do(engine.Loot(2))
 			c.G.Flip(c.Source)
 			c.G.Turn.Attacks++
 		})},

@@ -26,16 +26,20 @@ var (
 	notAttacked         = cardkit.NotAttacked
 	inShop              = cardkit.InShop
 	discardTarget       = cardkit.DiscardTarget
+
+	noCombatDamageTakenOn = cardkit.NoCombatDamageTakenOn
+	freeSlots             = cardkit.FreeSlots
+	healThis              = cardkit.HealThis
+	thisGains             = cardkit.ThisGains
+	backOnTop             = cardkit.BackOnTop
 )
 
-// centsEqualToRoll: "that player gains ¢ equal to the result" for
+// targetGainsCentsEqualToRoll: "that player gains ¢ equal to the result" for
 // target 0. The card prints no number (ADR 046 item 11).
-func centsEqualToRoll() engine.RollTable {
+func targetGainsCentsEqualToRoll() engine.RollTable {
 	return engine.EqualToRoll(func(r int) []engine.Effect {
 		return []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
-			them := *c
-			them.Controller = c.Targets[0].Player
-			them.Do(engine.GainCents(r))
+			c.As(c.Targets[0].Player).Do(engine.GainCents(r))
 		})}
 	})
 }
@@ -44,9 +48,7 @@ func centsEqualToRoll() engine.RollTable {
 // "they gain …".
 func forTarget(effects ...engine.Effect) engine.Effect {
 	return engine.EffectFunc(func(c *engine.Ctx) {
-		them := *c
-		them.Controller = c.Targets[0].Player
-		them.Do(effects...)
+		c.As(c.Targets[0].Player).Do(effects...)
 	})
 }
 
@@ -64,7 +66,7 @@ var rechargeYourItems = engine.EffectFunc(func(c *engine.Ctx) {
 func attackedDC(n int) engine.Effect {
 	dc := engine.Number{Kind: engine.NumStat, Value: n, Stat: engine.StatAttackedDC}
 	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
-		c.G.Boosts = append(c.G.Boosts, engine.Boost{Source: c.Source, Stat: engine.StatAttackedDC, Player: c.Controller, Amount: c.G.NumberNow(c.Source, dc)})
+		c.G.AddBoost(engine.Boost{Source: c.Source, Stat: engine.StatAttackedDC, Player: c.Controller, Amount: c.G.NumberNow(c.Source, dc)})
 	}), dc)
 }
 
@@ -112,17 +114,6 @@ func rechargeYourItem(ok func(c *engine.Ctx) bool) engine.Effect {
 	}})
 }
 
-// freeSlots lists monster slots whose monster is not being attacked.
-func freeSlots(g *engine.Game) []int {
-	var out []int
-	for i, s := range g.Monsters {
-		if top, ok := s.TopOf(); !ok || !g.Attack.On || top != g.Attack.Target {
-			out = append(out, i)
-		}
-	}
-	return out
-}
-
 // coverASlot: "put the top card of the monster deck in a monster slot not
 // being attacked"; optional adds a "none" option.
 func coverASlot(optional bool) engine.Effect {
@@ -166,31 +157,6 @@ func targetsYours(g *engine.Game, self engine.ObjectID, c engine.Chosen) bool {
 		}
 	}
 	return false
-}
-
-// noCombatDamageTakenOn is "You take no combat damage on attack rolls
-// of n". The n is a printed roll: its card lists it in Numbers.
-func noCombatDamageTakenOn(n int) func(*engine.Game, engine.ObjectID, int, bool, int) int {
-	return func(g *engine.Game, self engine.ObjectID, roll int, hit bool, dmg int) int {
-		if !hit && roll == g.Num(self, engine.NumRoll, n) {
-			return 0
-		}
-		return dmg
-	}
-}
-
-// combatDamageToAMonster triggers when the controller deals combat damage
-// to a monster, on an attack roll of roll (0: any roll). A roll is a
-// printed number (ADR 046 item 11).
-func combatDamageToAMonster(roll int) engine.Trigger {
-	var nums []engine.Number
-	if roll != 0 {
-		nums = []engine.Number{{Kind: engine.NumRoll, Value: roll}}
-	}
-	return engine.Trigger{On: engine.EvDamaged, Match: func(g *engine.Game, self engine.ObjectID, e engine.Event) bool {
-		return e.Text == "combat" && e.Player == engine.NoPlayer && e.Object != 0 &&
-			g.Turn.Active == g.Object(self).Controller && (roll == 0 || g.Attack.LastRoll == g.Num(self, engine.NumRoll, roll))
-	}, Numbers: nums}
 }
 
 // damageOtherMonsters: "deal 1 damage to each other monster" than the one
@@ -268,26 +234,3 @@ func ouijaEvents(g *engine.Game, ids []engine.ObjectID) []engine.ObjectID {
 	}
 	return out
 }
-
-// healThis heals this monster by n, a printed number (ADR 046).
-func healThis(n int) engine.Effect {
-	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
-		c.G.HealObject(c.Source, c.Num(engine.NumText, n))
-	}), engine.Number{Kind: engine.NumText, Value: n})
-}
-
-// thisGains gives this monster +n of a stat till end of turn. The n
-// reads through markers as a number of that stat (ADR 046).
-func thisGains(stat engine.Stat, n int) engine.Effect {
-	num := engine.Number{Kind: engine.NumStat, Value: n, Stat: stat}
-	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
-		c.G.Boosts = append(c.G.Boosts, engine.Boost{Source: c.Source, Stat: stat, Player: engine.NoPlayer, Object: c.Source, Amount: c.G.NumberNow(c.Source, num)})
-	}), num)
-}
-
-// backOnTop puts the dead monster on top of the monster deck.
-var backOnTop = engine.EffectFunc(func(c *engine.Ctx) {
-	if c.G.Object(c.EventObject).Zone.Kind == engine.ZoneOutside {
-		c.G.PutIntoDeck(engine.MonsterDeck, c.EventObject, 0)
-	}
-})

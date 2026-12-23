@@ -1,0 +1,22 @@
+{
+  "title": "Samson (2 ATK with Mom's Knife) helps Isaac attack Sisters Vis at 3 HP; both roll 6: only Samson's 6 is combat damage he deals, so Mom's Knife deals 1 to Gurdy once (19.308; House, owner 2026-12-23: \"you\" is who dealt it)",
+  "source": ["card moms_knife", "card sisters_vis", "card gurdy", "R-ATK-21", "R-ATK-12", "R-CARD-13"],
+  "sets": ["b2", "g2", "r"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain"}, {"character": "samson", "items": ["moms_knife"]}],
+    "active": 0,
+    "monsters": ["sisters_vis", "gurdy"],
+    "monster_damage": {"sisters_vis": 3},
+    "decks": {"monster": ["clotty"], "treasure": ["book_of_sin", "the_d6"]},
+    "rolls": [6, 6]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["sisters_vis", "player 3 (samson)"]}
+  ],
+  "expect": {
+    "allowed": true,
+    "resolved_rolls": [6, 6],
+    "monsters": [{"card": "sisters_vis", "dead": true}, {"slot": 1, "card": "clotty", "damage": 0}, {"slot": 2, "card": "gurdy", "damage": 1}],
+    "after": [{"player": 0, "souls": 1, "damage": 0}, {"player": 2, "damage": 0}]
+  }
+}

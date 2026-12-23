@@ -22,9 +22,7 @@ var ragMega = engine.CardDef{
 			Trigger: whenAttackedThis(),
 			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
 				for _, p := range othersOfActive(c.G) {
-					them := *c
-					them.Controller = p
-					them.Do(discardOne)
+					c.As(p).Do(discardOne)
 				}
 			})},
 		},

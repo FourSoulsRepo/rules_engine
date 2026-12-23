@@ -1,6 +1,9 @@
 package b2
 
-import engine "github.com/FourSoulsRepo/rules_engine"
+import (
+	engine "github.com/FourSoulsRepo/rules_engine"
+	"github.com/FourSoulsRepo/rules_engine/cards/cardkit"
+)
 
 // Brimstone (Passive Treasure Card)
 //
@@ -16,7 +19,7 @@ var brimstone = engine.CardDef{
 		{
 			Kind:    engine.Triggered,
 			Text:    "Each time you deal combat damage to a monster, deal 1 damage to another player.",
-			Trigger: whenYouDealCombatDamage(),
+			Trigger: cardkit.WhenYouDealCombatDamageToAMonster(0),
 			Effects: []engine.Effect{damageAPlayer(1, true)},
 		},
 	},

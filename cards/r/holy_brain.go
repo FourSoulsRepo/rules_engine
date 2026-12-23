@@ -23,7 +23,7 @@ var holyBrain = engine.CardDef{
 		Effects: []engine.Effect{engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
 			n := c.G.NumberNow(c.Source, minusOneDC)
 			for _, id := range cardkit.MonstersInPlay(c.G) {
-				c.G.Boosts = append(c.G.Boosts, engine.Boost{Source: c.Source, Stat: engine.StatMonsterDC, Player: engine.NoPlayer, Object: id, Amount: n})
+				c.G.AddBoost(engine.Boost{Source: c.Source, Stat: engine.StatMonsterDC, Player: engine.NoPlayer, Object: id, Amount: n})
 			}
 		}), minusOneDC)},
 	}},

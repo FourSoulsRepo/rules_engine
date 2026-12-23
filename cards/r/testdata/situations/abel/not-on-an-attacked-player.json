@@ -1,0 +1,24 @@
+{
+  "title": "Isaac has Abel and Backstabber and hits Cain, who has a soul: combat damage to a player is not to a monster, so Abel does not roll (19.308; owner 2026-12-23: \"to a monster\" means only a monster)",
+  "source": ["card abel", "card backstabber", "R-ATK-20", "R-MECH-06"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [
+      {"character": "isaac", "items": ["abel", "backstabber"]},
+      {"character": "cain", "souls": ["monstro"]},
+      {"character": "samson"}
+    ],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rolls": [6, 6]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["player 2 (cain)"]}
+  ],
+  "expect": {
+    "allowed": true,
+    "resolved_rolls": [6, 6],
+    "monsters": [{"slot": 1, "card": "fly", "damage": 0}, {"slot": 2, "card": "leech", "damage": 0}],
+    "after": [{"player": 0, "damage": 0, "hand": 1}, {"player": 1, "dead": true}, {"player": 2, "damage": 0}]
+  }
+}

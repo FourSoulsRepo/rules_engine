@@ -24,9 +24,7 @@ var charmedKeeper = engine.CardDef{
 			Trigger: engine.AfterThisRewards(),
 			Effects: []engine.Effect{engine.AskWithRoll(func(c *engine.Ctx, a []int) {
 				if ps := othersOfActive(c.G); a[0] >= 0 && a[0] < len(ps) {
-					them := *c
-					them.Controller = ps[a[0]]
-					them.Do(engine.Roll(centsEqualToRoll()))
+					c.As(ps[a[0]]).Do(engine.Roll(centsEqualToRoll()))
 				}
 			}, centsEqualToRoll(), engine.Question{Text: cardkit.AskChooseAnotherPlayer, Options: func(c *engine.Ctx, _ []int) []engine.Msg {
 				return playerLabels(c.G, othersOfActive(c.G))

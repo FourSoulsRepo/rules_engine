@@ -272,7 +272,7 @@ func TestBossArmorDamageAndMinionEvent(t *testing.T) {
 // never refilled.
 func TestBossCombatDamageAndDeath(t *testing.T) {
 	tb := slotsTable(t, engine.SituationPlayer{})
-	tb.G.Boosts = append(tb.G.Boosts, engine.Boost{Stat: engine.StatPlayerATK, Player: 0, Amount: 4})
+	tb.G.AddBoost(engine.Boost{Stat: engine.StatPlayerATK, Player: 0, Amount: 4})
 	tb.Attack("gurdy", 6)
 	if _, ok := tb.G.Bosses[0].TopOf(); ok || len(tb.G.Bosses) != 1 {
 		t.Fatalf("5 combat damage kills gurdy (HP 5); bosses %+v", tb.G.Bosses)
@@ -365,7 +365,7 @@ func TestMinionSlotsRemoved(t *testing.T) {
 		}
 	}
 	squirt, _ := tb.G.Minions[2].TopOf()
-	tb.G.Boosts = append(tb.G.Boosts, engine.Boost{Stat: engine.StatPlayerATK, Player: 0, Amount: 4})
+	tb.G.AddBoost(engine.Boost{Stat: engine.StatPlayerATK, Player: 0, Amount: 4})
 	tb.Attack("dip", 6) // dip: HP 1
 	if got := minionCards(tb.G); !slices.Equal(got, []engine.CardRef{"pooter", "squirt"}) {
 		t.Fatalf("minions %v after dip died", got)

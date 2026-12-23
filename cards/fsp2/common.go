@@ -45,6 +45,13 @@ var (
 	itemsOf            = cardkit.ItemsOf
 	freeSlots          = cardkit.FreeSlots
 	lookMayDiscard     = cardkit.LookMayDiscard
+
+	thisGains       = cardkit.ThisGains
+	healThis        = cardkit.HealThis
+	damageActive    = cardkit.DamageActive
+	damageNeighbour = cardkit.DamageNeighbour
+	killYou         = cardkit.KillYou
+	mustAttackThis  = cardkit.MustAttackThis
 )
 
 // whenAnotherPlayerDies triggers each time another player dies.
@@ -157,15 +164,6 @@ func isAttackRoll(g *engine.Game, _ engine.ObjectID, c engine.Chosen) bool {
 	return ok && it.Attack
 }
 
-// killYou is "die!" for the controller.
-var killYou = engine.EffectFunc(func(c *engine.Ctx) {
-	if !c.G.Players[c.Controller].Dead {
-		them := *c
-		them.Targets = []engine.Chosen{{Kind: engine.TargetPlayer, Player: c.Controller}}
-		them.Do(engine.Kill(0))
-	}
-})
-
 // monstersDCOnYourTurn is "Monsters have +1 DC on your turn".
 var monstersDCOnYourTurn = engine.Static{Stat: engine.StatMonsterDC, Amount: 1, Applies: func(g *engine.Game, self engine.ObjectID, _ engine.PlayerID, _ engine.ObjectID) bool {
 	return g.Turn.Active == g.Object(self).Controller
@@ -191,23 +189,13 @@ func whenYouKill() engine.Trigger {
 	}}
 }
 
-// combatDamageToAMonster triggers when the controller's attack deals
-// combat damage to a monster; c.EventObject is the monster.
-func combatDamageToAMonster() engine.Trigger {
-	return engine.Trigger{On: engine.EvDamaged, Match: func(g *engine.Game, self engine.ObjectID, e engine.Event) bool {
-		return e.Text == "combat" && e.Player == engine.NoPlayer && e.Object != 0 && g.Turn.Active == g.Object(self).Controller
-	}}
-}
-
 // eachPlayerDestroysASoul: each player, in turn order, picks a soul they
 // control to destroy.
 var eachPlayerDestroysASoul = engine.EffectFunc(func(c *engine.Ctx) {
 	p := c.G.Turn.Active
 	for range c.G.Players {
 		pl := p
-		them := *c
-		them.Controller = pl
-		them.Do(engine.Ask(func(c *engine.Ctx, a []int) {
+		c.As(pl).Do(engine.Ask(func(c *engine.Ctx, a []int) {
 			if ids := c.G.DestroyableSouls(c.Controller); a[0] >= 0 && a[0] < len(ids) {
 				c.G.DestroyObject(c.Controller, ids[a[0]])
 			}
@@ -354,7 +342,7 @@ func storeRoll() engine.RollTable {
 	return engine.EqualToRoll(func(r int) []engine.Effect {
 		return []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
 			clearStoredRoll(c.G, c.Source)
-			c.G.Boosts = append(c.G.Boosts, engine.Boost{Source: c.Source, Stat: engine.StatUsed, Player: engine.NoPlayer, Object: c.Source, Amount: -r})
+			c.G.AddBoost(engine.Boost{Source: c.Source, Stat: engine.StatUsed, Player: engine.NoPlayer, Object: c.Source, Amount: -r})
 		})}
 	})
 }
@@ -422,34 +410,11 @@ var revealGiveCurses = engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
 	}, qs...))
 }), engine.Number{Kind: engine.NumText, Value: 6})
 
-// thisGains gives this monster +n of a stat till end of turn; n may be
-// negative ("-1 ATK") and reads through markers with its sign (ADR 046).
-func thisGains(stat engine.Stat, n int) engine.Effect {
-	num := engine.Number{Kind: engine.NumStat, Value: n, Stat: stat}
-	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
-		c.G.Boosts = append(c.G.Boosts, engine.Boost{Source: c.Source, Stat: stat, Player: engine.NoPlayer, Object: c.Source, Amount: c.G.NumberNow(c.Source, num)})
-	}), num)
-}
-
-// healThis heals this monster by n.
-func healThis(n int) engine.Effect {
-	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
-		c.G.HealObject(c.Source, c.Num(engine.NumText, n))
-	}), engine.Number{Kind: engine.NumText, Value: n})
-}
-
 // thisTakes deals n damage from this monster to itself: "This takes 1
 // damage".
 func thisTakes(n int) engine.Effect {
 	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
 		c.G.DealDamageTo(engine.Target{Object: c.Source}, c.Num(engine.NumDamage, n), engine.NoPlayer, c.Source)
-	}), engine.Number{Kind: engine.NumDamage, Value: n})
-}
-
-// damageActive deals n damage from this monster to the active player.
-func damageActive(n int) engine.Effect {
-	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
-		c.G.DealDamageTo(engine.Target{Player: c.G.Turn.Active, IsPlayer: true}, c.Num(engine.NumDamage, n), engine.NoPlayer, c.Source)
 	}), engine.Number{Kind: engine.NumDamage, Value: n})
 }
 
@@ -461,26 +426,6 @@ func eachPlayerTakes(n int) engine.Effect {
 		}
 	}), engine.Number{Kind: engine.NumDamage, Value: n})
 }
-
-// damageNeighbour deals 1 damage to the player to the active player's
-// left (the next in turn order, R-TURN-01) or right.
-func damageNeighbour(left bool) engine.Effect {
-	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
-		p := c.G.PlayerBefore(c.G.Turn.Active)
-		if left {
-			p = c.G.PlayerAfter(c.G.Turn.Active)
-		}
-		c.G.DealDamageTo(engine.Target{Player: p, IsPlayer: true}, c.Num(engine.NumDamage, 1), engine.NoPlayer, c.Source)
-	}), engine.Number{Kind: engine.NumDamage, Value: 1})
-}
-
-// mustAttackThis is "The active player must attack this once each turn
-// if able".
-var mustAttackThis = engine.EffectFunc(func(c *engine.Ctx) {
-	if c.G.Object(c.Source).Zone.Kind == engine.ZoneInPlay && (!c.G.Attack.Started || c.G.Attack.Target != c.Source) {
-		c.G.OweAttack(c.Source)
-	}
-})
 
 // mostSouls lists the players who control the most souls, or tied.
 func mostSouls(g *engine.Game) []engine.PlayerID {

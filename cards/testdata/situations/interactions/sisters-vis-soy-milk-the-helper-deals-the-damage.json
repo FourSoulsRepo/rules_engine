@@ -1,0 +1,22 @@
+{
+  "title": "Samson has Soy Milk and helps Isaac attack Sisters Vis at 2 HP: Isaac's hit is not Samson's damage; Samson's hit kills it and is his, so Soy Milk deals 1 to Gurdy once (19.308; House, owner 2026-12-23: \"you\" is who dealt it)",
+  "source": ["card soy_milk", "card sisters_vis", "card gurdy", "R-ATK-21", "R-ATK-12", "R-CARD-13"],
+  "sets": ["b2", "g2", "r"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain"}, {"character": "samson", "items": ["soy_milk"]}],
+    "active": 0,
+    "monsters": ["sisters_vis", "gurdy"],
+    "monster_damage": {"sisters_vis": 4},
+    "decks": {"monster": ["clotty"], "treasure": ["book_of_sin", "the_d6"]},
+    "rolls": [6, 6]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["sisters_vis", "player 3 (samson)"]}
+  ],
+  "expect": {
+    "allowed": true,
+    "resolved_rolls": [6, 6],
+    "monsters": [{"card": "sisters_vis", "dead": true}, {"slot": 1, "card": "clotty", "damage": 0}, {"slot": 2, "card": "gurdy", "damage": 1}],
+    "after": [{"player": 0, "souls": 1, "damage": 0}, {"player": 2, "damage": 0}]
+  }
+}

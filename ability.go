@@ -894,9 +894,7 @@ func (e eachPlayerEffect) apply(c *Ctx) {
 		if e.others && p == c.Controller {
 			continue
 		}
-		each := *c
-		each.Controller = p
-		each.Do(e.effects...)
+		c.As(p).Do(e.effects...)
 	}
 }
 

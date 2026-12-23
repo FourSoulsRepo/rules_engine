@@ -22,9 +22,7 @@ var doubleTreasure = engine.CardDef{
 				return
 			}
 			c.Do(engine.GainTreasure(1))
-			them := *c
-			them.Controller = ps[a[0]]
-			them.Do(engine.GainTreasure(1))
+			c.As(ps[a[0]]).Do(engine.GainTreasure(1))
 		}, engine.Question{Text: cardkit.AskChooseAnotherPlayer, Options: func(c *engine.Ctx, _ []int) []engine.Msg {
 			return playerLabels(c.G, othersOfActive(c.G))
 		}}), engine.GainTreasure(1))},

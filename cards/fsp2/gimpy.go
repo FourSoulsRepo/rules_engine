@@ -42,7 +42,7 @@ var gimpy = engine.CardDef{
 			case 1:
 				c.Do(engine.Loot(1), discardOne)
 			case 2:
-				c.G.Boosts = append(c.G.Boosts, engine.Boost{Source: c.Source, Stat: engine.StatPlayerATK, Player: c.Controller, Amount: c.G.NumberNow(c.Source, gimpyATKNumber)})
+				c.G.AddBoost(engine.Boost{Source: c.Source, Stat: engine.StatPlayerATK, Player: c.Controller, Amount: c.G.NumberNow(c.Source, gimpyATKNumber)})
 			}
 		}, engine.Question{Text: cardkit.AskChooseOne, Options: func(c *engine.Ctx, _ []int) []engine.Msg {
 			// The numbers as they read now (32.11).

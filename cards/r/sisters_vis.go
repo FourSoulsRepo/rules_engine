@@ -41,9 +41,7 @@ var sistersVis = engine.CardDef{
 			Trigger: engine.WhenThisDies(),
 			Effects: []engine.Effect{listing(engine.EffectFunc(func(c *engine.Ctx) {
 				if p, ok := markedHelper(c); ok {
-					them := *c
-					them.Controller = p
-					them.Do(engine.GainTreasure(1))
+					c.As(p).Do(engine.GainTreasure(1))
 				}
 			}), engine.GainTreasure(1))},
 		},

@@ -23,9 +23,7 @@ var handMeDowns = engine.CardDef{
 		Costs: []engine.Cost{engine.Tap()},
 		Effects: []engine.Effect{listing(eachOtherMay(handMeDownsLootNIf, engine.Number{Kind: engine.NumLoot, Value: 1}, func(c *engine.Ctx, yes []engine.PlayerID) {
 			for _, p := range yes {
-				them := *c
-				them.Controller = p
-				them.Do(engine.Loot(1))
+				c.As(p).Do(engine.Loot(1))
 			}
 			c.Do(eachGivesYouALoot(yes))
 		}), engine.Loot(1))},

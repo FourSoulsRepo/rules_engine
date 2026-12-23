@@ -27,7 +27,7 @@ var sumptorium = engine.CardDef{
 			Costs:   []engine.Cost{engine.RemoveCounters(2)},
 			Targets: []engine.TargetSpec{engine.Choose(engine.TargetMonster)},
 			Effects: []engine.Effect{engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
-				c.G.Boosts = append(c.G.Boosts, engine.Boost{Source: c.Source, Stat: engine.StatMonsterDC, Player: engine.NoPlayer, Object: c.Targets[0].Object, Amount: c.G.NumberNow(c.Source, minusOneDC)})
+				c.G.AddBoost(engine.Boost{Source: c.Source, Stat: engine.StatMonsterDC, Player: engine.NoPlayer, Object: c.Targets[0].Object, Amount: c.G.NumberNow(c.Source, minusOneDC)})
 			}), minusOneDC)},
 		},
 	},

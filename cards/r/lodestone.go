@@ -22,7 +22,7 @@ var lodestone = engine.CardDef{
 		Trigger: engine.OnRollOf(3),
 		Effects: []engine.Effect{engine.Numbered(engine.Ask(func(c *engine.Ctx, a []int) {
 			if ms := monstersInPlay(c.G); a[0] >= 0 && a[0] < len(ms) {
-				c.G.Boosts = append(c.G.Boosts, engine.Boost{Source: c.Source, Stat: engine.StatMonsterDC, Player: engine.NoPlayer, Object: ms[a[0]], Amount: c.G.NumberNow(c.Source, minusOneDC)})
+				c.G.AddBoost(engine.Boost{Source: c.Source, Stat: engine.StatMonsterDC, Player: engine.NoPlayer, Object: ms[a[0]], Amount: c.G.NumberNow(c.Source, minusOneDC)})
 			}
 		}, engine.Question{Text: lodestoneWhichMonsterGains, Args: func(c *engine.Ctx, _ []int) []engine.Arg {
 			return []engine.Arg{engine.N("n", c.G.NumberNow(c.Source, minusOneDC))} // signed, as it reads now: -1 (32.11)

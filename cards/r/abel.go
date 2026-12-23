@@ -17,7 +17,7 @@ var abel = engine.CardDef{
 	Abilities: []engine.Ability{{
 		Kind:    engine.Triggered,
 		Text:    "Each time you deal combat damage to a monster, roll- 4-6: Deal 1 damage to another monster or player.",
-		Trigger: combatDamageToAMonster(),
+		Trigger: cardkit.WhenYouDealCombatDamageToAMonster(0),
 		Effects: []engine.Effect{engine.Roll(engine.RollTable{}.Results(4, 6, cardkit.DamageAnotherThanEvent(1)))},
 	}},
 }

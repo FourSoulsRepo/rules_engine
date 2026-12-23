@@ -1,6 +1,9 @@
 package g2
 
-import engine "github.com/FourSoulsRepo/rules_engine"
+import (
+	engine "github.com/FourSoulsRepo/rules_engine"
+	"github.com/FourSoulsRepo/rules_engine/cards/cardkit"
+)
 
 // Soy Milk (Passive Treasure Card)
 //
@@ -20,7 +23,7 @@ var soyMilk = engine.CardDef{
 	Abilities: []engine.Ability{{
 		Kind:    engine.Triggered,
 		Text:    "Each time you deal combat damage to a monster, deal 1 damage to each other monster.",
-		Trigger: combatDamageToAMonster(0),
+		Trigger: cardkit.WhenYouDealCombatDamageToAMonster(0),
 		Effects: []engine.Effect{damageOtherMonsters},
 	}},
 }

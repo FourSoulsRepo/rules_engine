@@ -19,11 +19,9 @@ var bookOfVirtues = engine.CardDef{
 	Outside: true,
 	Abilities: []engine.Ability{
 		{
-			Kind: engine.Triggered,
-			Text: "Each time you deal combat damage, roll- 5-6: Deal 1 damage to a monster or player.",
-			Trigger: engine.Trigger{On: engine.EvDamaged, Match: func(g *engine.Game, self engine.ObjectID, e engine.Event) bool {
-				return e.Text == "combat" && e.By == int(g.Object(self).Controller)+1
-			}},
+			Kind:    engine.Triggered,
+			Text:    "Each time you deal combat damage, roll- 5-6: Deal 1 damage to a monster or player.",
+			Trigger: cardkit.WhenYouDealCombatDamage(),
 			Effects: []engine.Effect{engine.Roll(engine.RollTable{}.Results(5, 6, damageAnything(1)))},
 		},
 		{
@@ -38,9 +36,7 @@ var bookOfVirtues = engine.CardDef{
 					return
 				}
 				c.Do(engine.Loot(1))
-				them := *c
-				them.Controller = others[a[0]]
-				them.Do(engine.Loot(1))
+				c.As(others[a[0]]).Do(engine.Loot(1))
 			}, engine.Question{Text: cardkit.AskChooseAnotherPlayer, Options: func(c *engine.Ctx, _ []int) []engine.Msg {
 				return playerLabels(c.G, otherPlayers(c))
 			}})},

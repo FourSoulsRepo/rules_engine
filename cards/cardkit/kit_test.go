@@ -25,8 +25,8 @@ func TestPicks(t *testing.T) {
 		if got := Picked(ids, tc.picks); !slices.Equal(got, tc.picked) {
 			t.Errorf("Picked(%v) = %v, want %v", tc.picks, got, tc.picked)
 		}
-		if got := LeftAfter(ids, tc.picks); !slices.Equal(got, tc.left) {
-			t.Errorf("LeftAfter(%v) = %v, want %v", tc.picks, got, tc.left)
+		if got := leftAfter(ids, tc.picks); !slices.Equal(got, tc.left) {
+			t.Errorf("leftAfter(%v) = %v, want %v", tc.picks, got, tc.left)
 		}
 	}
 	if !slices.Equal(ids, []engine.ObjectID{10, 20, 30, 40}) {
@@ -66,5 +66,32 @@ func TestAdditional(t *testing.T) {
 	}
 	if v := d.Statics[0].Value(nil, 0); v != 1 {
 		t.Errorf("Value = %d, want 1", v)
+	}
+}
+
+// TestMovedBlockNumbers: the blocks moved from the sets list the
+// numbers their card text prints (ADR 046). "This gains -1 ATK" prints
+// the digit 1, of that stat (the sign is no digit); "heals 2 HP" is a 2; "deals 1 damage to the active player" a 1;
+// "the player to the active player's left" takes 1 damage; Mom's Knife's
+// "on an attack roll of 6" a roll of 6 (ADR 046 item 11), and "each time
+// you deal combat damage" none.
+func TestMovedBlockNumbers(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		got  []engine.Number
+		want []engine.Number
+	}{
+		{"this gains -1 ATK", NumbersIn(ThisGains(engine.StatMonsterATK, -1)), []engine.Number{{Kind: engine.NumStat, Value: 1, Stat: engine.StatMonsterATK}}},
+		{"heals 2", NumbersIn(HealThis(2)), []engine.Number{{Kind: engine.NumText, Value: 2}}},
+		{"1 to the active player", NumbersIn(DamageActive(1)), []engine.Number{{Kind: engine.NumDamage, Value: 1}}},
+		{"1 to the left", NumbersIn(DamageNeighbour(true)), []engine.Number{{Kind: engine.NumDamage, Value: 1}}},
+		{"attack rolls of 1 or 6", RollNumbers(1, 6), []engine.Number{{Kind: engine.NumRoll, Value: 1}, {Kind: engine.NumRoll, Value: 6}}},
+		{"on an attack roll of 6", WhenYouDealCombatDamageToAMonster(6).Numbers, []engine.Number{{Kind: engine.NumRoll, Value: 6}}},
+		{"to a monster, any roll", WhenYouDealCombatDamageToAMonster(0).Numbers, nil},
+		{"any combat damage", WhenYouDealCombatDamage().Numbers, nil},
+	} {
+		if !slices.Equal(tc.got, tc.want) {
+			t.Errorf("%s: numbers %+v, want %+v", tc.name, tc.got, tc.want)
+		}
 	}
 }

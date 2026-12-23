@@ -47,6 +47,14 @@ var (
 	discardHandLoot = cardkit.DiscardHandThenLoot
 	listing         = cardkit.Listing
 	numbersOf       = cardkit.NumbersIn
+
+	noCombatDamageTakenOn = cardkit.NoCombatDamageTakenOn
+	rollNumbers           = cardkit.RollNumbers
+	damageActive          = cardkit.DamageActive
+	damageNeighbour       = cardkit.DamageNeighbour
+	thisGains             = cardkit.ThisGains
+	killYou               = cardkit.KillYou
+	mustAttackThis        = cardkit.MustAttackThis
 )
 
 // eachOtherThan deals n damage from the controller to each player but
@@ -303,15 +311,6 @@ func changeCounters(items bool, otherwise engine.Effect) engine.Effect {
 	}})
 }
 
-// killYou kills the controller ("You die").
-var killYou = engine.EffectFunc(func(c *engine.Ctx) {
-	if !c.G.Players[c.Controller].Dead {
-		them := *c
-		them.Targets = []engine.Chosen{{Kind: engine.TargetPlayer, Player: c.Controller}}
-		them.Do(engine.Kill(0))
-	}
-})
-
 // level is the name of level counters (R-MECH-41).
 const level = engine.LevelCounter
 
@@ -338,36 +337,6 @@ func whenCounterReaches(n int) engine.Trigger {
 		now, m := g.Object(self).AnyCounters(), g.Num(self, engine.NumText, n)
 		return now-e.Amount < m && m <= now
 	}, Numbers: []engine.Number{{Kind: engine.NumText, Value: n}}}
-}
-
-// noCombatDamageTakenOn: "You take no combat damage on attack rolls of …".
-// The rolls read through markers; the card lists rollNumbers(rolls…).
-func noCombatDamageTakenOn(rolls ...int) func(*engine.Game, engine.ObjectID, int, bool, int) int {
-	return func(g *engine.Game, self engine.ObjectID, roll int, hit bool, n int) int {
-		if !hit && slices.ContainsFunc(rolls, func(r int) bool { return roll == g.Num(self, engine.NumRoll, r) }) {
-			return 0
-		}
-		return n
-	}
-}
-
-// rollNumbers lists printed roll results as numbers: "attack rolls of 1
-// or 6".
-func rollNumbers(rolls ...int) []engine.Number {
-	out := make([]engine.Number, len(rolls))
-	for i, r := range rolls {
-		out[i] = engine.Number{Kind: engine.NumRoll, Value: r}
-	}
-	return out
-}
-
-// combatDamageToAMonster triggers when the controller deals combat damage
-// to a monster; c.EventObject is the monster.
-func combatDamageToAMonster() engine.Trigger {
-	return engine.Trigger{On: engine.EvDamaged, Match: func(g *engine.Game, self engine.ObjectID, e engine.Event) bool {
-		me := g.Object(self).Controller
-		return e.Text == "combat" && e.Player == engine.NoPlayer && e.Object != 0 && e.By == int(me)+1
-	}}
 }
 
 // soulsBehind is how many souls the player with the most souls has more
@@ -498,13 +467,6 @@ func randomPlayerTakes(n int, nonActive bool) engine.Effect {
 	}}), engine.Number{Kind: engine.NumDamage, Value: n})
 }
 
-// damageActive: this deals n damage to the active player.
-func damageActive(n int) engine.Effect {
-	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
-		c.G.DealDamageTo(engine.Target{Player: c.G.Turn.Active, IsPlayer: true}, c.Num(engine.NumDamage, n), engine.NoPlayer, c.Source)
-	}), engine.Number{Kind: engine.NumDamage, Value: n})
-}
-
 // afterRewardsAnotherPlayer is the charmed monsters' "When this dies,
 // after gaining rewards, choose another player. They …": the active
 // player chooses; the effects run as that player's.
@@ -518,9 +480,7 @@ func afterRewardsAnotherPlayer(they string, effects ...engine.Effect) engine.Abi
 			if a[0] < 0 || a[0] >= len(ps) {
 				return
 			}
-			them := *c
-			them.Controller = ps[a[0]]
-			them.Do(effects...)
+			c.As(ps[a[0]]).Do(effects...)
 		}, engine.Question{Text: cardkit.AskChooseAnotherPlayer, Options: func(c *engine.Ctx, _ []int) []engine.Msg {
 			return playerLabels(c.G, othersOfActive(c.G))
 		}}), effects...)},
@@ -541,27 +501,6 @@ var rechargeYourItem = engine.Ask(func(c *engine.Ctx, a []int) {
 // is printed (engine.EqualToRoll).
 func centsEqualToRoll() engine.RollTable {
 	return engine.EqualToRoll(func(r int) []engine.Effect { return []engine.Effect{engine.GainCents(r)} })
-}
-
-// damageNeighbour: this deals 1 damage to the player to the active
-// player's left (next in turn order, R-TURN-01) or right.
-func damageNeighbour(left bool) engine.Effect {
-	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
-		p := c.G.PlayerBefore(c.G.Turn.Active)
-		if left {
-			p = c.G.PlayerAfter(c.G.Turn.Active)
-		}
-		c.G.DealDamageTo(engine.Target{Player: p, IsPlayer: true}, c.Num(engine.NumDamage, 1), engine.NoPlayer, c.Source)
-	}), engine.Number{Kind: engine.NumDamage, Value: 1})
-}
-
-// thisGains gives this monster n of a stat till end of turn; the
-// printed n reads through markers and keeps its sign.
-func thisGains(stat engine.Stat, n int) engine.Effect {
-	num := engine.Number{Kind: engine.NumStat, Value: n, Stat: stat}
-	return engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
-		c.G.Boosts = append(c.G.Boosts, engine.Boost{Source: c.Source, Stat: stat, Player: engine.NoPlayer, Object: c.Source, Amount: c.G.NumberNow(c.Source, num)})
-	}), num)
 }
 
 // killUpTo: the active player kills up to n other players, one at a
@@ -763,14 +702,6 @@ func chosenLabels(g *engine.Game, cs []engine.Chosen) []engine.Msg {
 	}
 	return out
 }
-
-// mustAttackThis is "The active player must attack this once each turn
-// if able".
-var mustAttackThis = engine.EffectFunc(func(c *engine.Ctx) {
-	if c.G.Object(c.Source).Zone.Kind == engine.ZoneInPlay && (!c.G.Attack.Started || c.G.Attack.Target != c.Source) {
-		c.G.OweAttack(c.Source)
-	}
-})
 
 // lowestRollDies: each player rolls; each player who rolls the lowest or
 // tied for the lowest dies (The Beast!). The last result to resolve

@@ -20,7 +20,7 @@ var woodenNickel = engine.CardDef{
 			Text:    "↷: Choose a player, then roll- That player gains ¢ equal to the result.",
 			Costs:   []engine.Cost{engine.Tap()},
 			Targets: []engine.TargetSpec{engine.Choose(engine.TargetPlayer)},
-			Effects: []engine.Effect{engine.Roll(centsEqualToRoll())},
+			Effects: []engine.Effect{engine.Roll(targetGainsCentsEqualToRoll())},
 		},
 	},
 }

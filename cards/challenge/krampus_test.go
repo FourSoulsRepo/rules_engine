@@ -55,7 +55,7 @@ func player(tb *enginetest.Table, p engine.PlayerID) string {
 }
 
 func boost(tb *enginetest.Table, p engine.PlayerID, atk int) {
-	tb.G.Boosts = append(tb.G.Boosts, engine.Boost{Stat: engine.StatPlayerATK, Player: p, Amount: atk})
+	tb.G.AddBoost(engine.Boost{Stat: engine.StatPlayerATK, Player: p, Amount: atk})
 }
 
 // souls is n soul cards for a seat.

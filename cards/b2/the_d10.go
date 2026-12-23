@@ -31,14 +31,3 @@ var theD10 = engine.CardDef{
 		},
 	},
 }
-
-// freeSlots lists monster slots whose monster is not being attacked.
-func freeSlots(g *engine.Game) []int {
-	var out []int
-	for i, s := range g.Monsters {
-		if top, ok := s.TopOf(); !ok || top != g.Attack.Target {
-			out = append(out, i)
-		}
-	}
-	return out
-}
