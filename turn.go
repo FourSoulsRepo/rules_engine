@@ -204,6 +204,7 @@ func (g *Game) windowClosed() {
 func (g *Game) goTo(s Step) {
 	g.Turn.Step = s
 	g.Turn.Entered = false
+	g.newGiftStep() // R-BARTER-12
 }
 
 // inOpenActionPhase is true when the active player may attack, purchase or

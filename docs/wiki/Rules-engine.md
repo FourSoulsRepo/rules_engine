@@ -203,7 +203,7 @@ A 2 vs 2 game (ADR 040; rules R-WIN-05 to R-WIN-09 in `docs/rules/win.md`) is a 
 
 ## Giving ¢
 
-A player gives ¢ to another player (ADR 041; rules R-BARTER-05 to R-BARTER-11 in `docs/rules/win.md`). `gift.go` holds the flow.
+A player gives ¢ to another player (ADR 041; rules R-BARTER-05 to R-BARTER-12 in `docs/rules/win.md`). `gift.go` holds the flow.
 
 * Option: `Setup.GiveCents`, kept as `Game.Giving`; a challenge never has it (R-BARTER-10). Off, every offer is refused. Saves and records from before it read as off.
 * Offer: `IntentGive`, `Choice` the receiver's seat, `Intent.Amount` the ¢. `check` sends it to `checkGift` before the usual priority check, so each refusal cites its R-BARTER rule and has player words (`refuse.give.*`; no priority gives `waitSay`'s words).
@@ -213,6 +213,7 @@ A player gives ¢ to another player (ADR 041; rules R-BARTER-05 to R-BARTER-11 i
 * `Allowed`: one `IntentGive` per other player, `Amount` all the giver's ¢; send any `Amount` from 1 to it. `CanAct` ignores `IntentGive`, so the server still skips a player who could only pass or give (ADR 041, item 4.2).
 * Situations: a `give` action, step or Explore move with `to` and `amount`; `setup.game.give_cents` (wiki [Situation payload](Situation-payload#giving-)).
 * Records: `record.Setup.GiveCents`; `Intent.Amount` is left out of old intents, so old records replay unchanged.
+* Limit: `maxGiftOffers` (3) offers per player in one turn step, accepted or declined (R-BARTER-12, EV-04). `Player.GiftOffers` counts them; `goTo` resets every player's count when a step begins (`newGiftStep`). The 4th is refused with `refuse.give.limit`, so `Allowed` lists no `IntentGive` for that player until the next step.
 * Tests: `testdata/situations/barter/`, `cards/r/testdata/situations/social_goals/`, the Krampus challenge's `giving-cents-is-refused.json`, and `gift_test.go` (`Allowed` and `CanAct`, kept passes, challenge, a replayed record). `FuzzAllCards` gives on even seeds.
 
 ## The run loop must always settle

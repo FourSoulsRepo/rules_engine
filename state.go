@@ -276,6 +276,9 @@ type Player struct {
 	// LastAttack is this turn's last attack roll ("twice in a row on an
 	// attack roll": R-DICE-09).
 	LastAttack int `json:"last_attack,omitempty"`
+	// GiftOffers counts p's offers of ¢ in this turn step, accepted or
+	// declined (R-BARTER-12); a new step resets it.
+	GiftOffers int `json:"gift_offers,omitempty"`
 	// KilledBy is who dealt the damage or effect that killed the player
 	// this turn, plus 1 (0: nobody).
 	KilledBy int `json:"killed_by,omitempty"`

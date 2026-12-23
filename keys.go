@@ -40,6 +40,7 @@ var (
 	refuseGiveOther       = NewKey("refuse.give.other")
 	refuseGiveNoCents     = NewKey("refuse.give.no_cents")
 	refuseGiveAmount      = NewKey("refuse.give.amount") // n: the giver's ¢
+	refuseGiveLimit       = NewKey("refuse.give.limit")  // n: the offers a step allows
 )
 
 // What a wrong click shows: what the target may be (Aim.Reason). The

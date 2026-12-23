@@ -37,3 +37,4 @@ Our way to barter in a digital game; the owner's house rules (Q-05, House).
 18. **R-BARTER-09** Teammates may give each other ¢; dead players may give and receive (Q-05, House).
 19. **R-BARTER-10** The host may turn giving off for a game; in a challenge it is always off (R-COOP-06, Q-05, House).
 20. **R-BARTER-11** An accepted offer is giving, not gaining (R-MECH-35): "give ¢" abilities trigger, "gain ¢" ones do not (Q-05, House).
+21. **R-BARTER-12** A player makes at most 3 offers in one turn step, accepted or declined; the 4th is refused (EV-04, owner 2026-12-23, House).
