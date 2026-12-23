@@ -260,6 +260,7 @@ To write the last clean state without copying the state on every step, the game 
 * [Situation payload](Situation-payload): build a position from JSON, run intents, compare the result.
 * [Fuzzing](Fuzzing): random games with invariant, leak and replay checks.
 * Determinism: replaying the same setup and intents must give the same checksum after every step.
+* Golden checksums: `TestGolden` and `TestRNGKnownAnswer` pin seeded games and the RNG; a change to them needs a `Version` bump, then `GOLDEN=update` ([Fuzzing](Fuzzing), ADR 048).
 
 ## Choice options in views
 

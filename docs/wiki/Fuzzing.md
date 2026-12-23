@@ -78,6 +78,23 @@ The game repo's `mise run sims` then runs `TestMemoryStress` (in its `internal/w
 FOUR_SOULS_MEMORY_STRESS=1 go test -count=1 -timeout 60m -run TestMemoryStress ./internal/world
 ```
 
+## Golden checksums
+
+Records play forever (ADR 048, Decision 6): a replay can only tell an older engine's record apart by its `Version`. So the engine pins its own behavior in two tests, and `mise run check` runs both:
+
+* `TestRNGKnownAnswer` (`rng_test.go`) pins the first `Intn(1_000_000)` values of `NewRNG(42)`, a `Shuffle` of 0..9 and a `D6`. These numbers are the generator's own output, written down once: here the sequence itself is the spec. A change to PCG, `Intn` or `Shuffle` fails it.
+* `TestGolden` (`cards/golden_test.go`) plays eight seeded games with every real set, up to 1200 steps each (`goldenSteps`): 2, 3 and 4 players, two 2 vs 2 games, giving ¢, rooms, bonus souls and deck ratios in some, and one Krampus game. The moves come from `pick`, as in `TestSimulations`, fed by the engine's own `RNG`, so they depend on nothing outside the engine. Each game's last `StepRecord` checksum (the chain) and its full `Checksum()` are compared with `cards/testdata/golden.json`, which also holds the `Version` it was made at. The whole test takes well under a second.
+
+Changed checksums at the file's `Version` fail with "rules behavior changed: bump Version in version.go, then GOLDEN=update". A change that alters any game is a rules change, even a fix: bump `Version`, then rewrite the file:
+
+```sh
+GOLDEN=update go test -count=1 -run TestGolden ./cards/
+```
+
+`GOLDEN=update` writes the file only when `Version` differs from the file's; at the same `Version` it refuses while any game's results differ. Adding or removing a golden game needs no bump: the games both lists hold still match. A file made at another `Version` fails until it is rewritten, so the file always names the `Version` that made it.
+
+`mise run wasm-test` runs both tests on js/wasm under node (`go_js_wasm_exec`), so the browser engine is checked to play the same games (EV-18). `mise run check` and CI run it after the wasm build; `mise install` installs node.
+
 ## Running
 
 CI runs only the seed corpus, as normal tests (`go test ./...`). Real fuzzing runs on your machine. From the repo root:

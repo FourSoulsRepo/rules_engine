@@ -18,6 +18,8 @@ go = "1.27.3"
 # fails with "export data version" errors. Keep equal to the game repo.
 "go:github.com/golangci/golangci-lint/v2/cmd/golangci-lint" = "2.15.0"
 shellcheck = "0.11.0"
+# Runs the js/wasm tests (wasm-test). Keep equal to the game repo.
+node = "26"
 
 [settings]
 # Like make's @: a task prints its output, not its script.
@@ -37,12 +39,12 @@ GOWORK = "off"
 
 # Every check, in order; stops at the first failure with its exit code.
 [tasks.check]
-description = "Run build, vet, test, lint and wasm, stopping at the first failure"
+description = "Run build, vet, test, lint, wasm and wasm-test, stopping at the first failure"
 run = "scripts/timed.sh check mise run _check"
 
 [tasks._check]
 hide = true
-run = "mise run build && mise run vet && mise run test && mise run lint && mise run wasm"
+run = "mise run build && mise run vet && mise run test && mise run lint && mise run wasm && mise run wasm-test"
 
 [tasks.build]
 description = "Build every package"
@@ -81,6 +83,14 @@ shellcheck -x scripts/*.sh
 [tasks.wasm]
 description = "Build the engine for js/wasm"
 run = "GOOS=js GOARCH=wasm go build ./..."
+
+# The RNG and golden tests on js/wasm: the browser plays the same games
+# (ADR 048, Decision 6; EV-18). Go's wasm runner needs node on PATH.
+[tasks.wasm-test]
+description = "Run the RNG and golden tests on js/wasm (node)"
+run = '''
+PATH="$(go env GOROOT)/lib/wasm:$PATH" GOOS=js GOARCH=wasm go test -count=1 -run '^(TestRNGKnownAnswer|TestGolden)$' ./ ./cards/
+'''
 
 # --- Long checks -----------------------------------------------------
 

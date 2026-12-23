@@ -160,7 +160,7 @@ func simulate(t *testing.T, s engine.Setup, loads *loadCheck) (*engine.Game, int
 }
 
 // pick prefers doing something over passing, so games move on.
-func pick(rng *rand.Rand, allowed []engine.Intent) engine.Intent {
+func pick(rng intner, allowed []engine.Intent) engine.Intent {
 	var acts []engine.Intent
 	for _, in := range allowed {
 		if in.Kind != engine.IntentPass && in.Kind != engine.IntentEndTurn {

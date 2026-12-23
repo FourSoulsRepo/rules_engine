@@ -21,7 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/tools
-      # Build, vet, test, lint and the WebAssembly build.
+      # Build, vet, test, lint, the WebAssembly build, and the RNG and
+      # golden tests on js/wasm under node (ADR 048, Decision 6).
       - run: mise run check
 
   # History stays straight: rebase onto main, never merge (ADR 047).

@@ -1,0 +1,53 @@
+{
+  "version": "0.5.16",
+  "games": [
+    {
+      "name": "2p",
+      "steps": 1200,
+      "chain": "783ec4f60d1e16d0",
+      "state": "3997a122c8c22466"
+    },
+    {
+      "name": "2p rooms bonus giving",
+      "steps": 1200,
+      "chain": "95a0d6e32d49a8de",
+      "state": "0c23fb7a05326782"
+    },
+    {
+      "name": "3p rooms bonus",
+      "steps": 1200,
+      "chain": "4f4d4c3c8cb3361e",
+      "state": "7a991ad236774a3a"
+    },
+    {
+      "name": "3p giving ratios",
+      "steps": 1200,
+      "chain": "1820b899d2dbf285",
+      "state": "f8ec5d504db923ab"
+    },
+    {
+      "name": "4p bonus ratios",
+      "steps": 1200,
+      "chain": "203c53053837c2b4",
+      "state": "16eb44768c759974"
+    },
+    {
+      "name": "4p teams",
+      "steps": 1200,
+      "chain": "c65c9bdc66e32646",
+      "state": "2aeef4109a61cc62"
+    },
+    {
+      "name": "4p teams rooms giving",
+      "steps": 1200,
+      "chain": "c7cefca6aa019dd2",
+      "state": "32be84572e5a419b"
+    },
+    {
+      "name": "krampus hard",
+      "steps": 906,
+      "chain": "13376e2b31862764",
+      "state": "37bfef245878113e"
+    }
+  ]
+}

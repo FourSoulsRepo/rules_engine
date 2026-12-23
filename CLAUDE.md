@@ -16,8 +16,8 @@
    7. `scripts/`: `fuzz.sh`, `timed.sh`.
    8. `version.go`: the engine `Version`.
 3. Commands
-   1. `mise install`: Go, golangci-lint, shellcheck.
-   2. `mise run check`: build, vet, test, lint, wasm; stops at the first failure.
+   1. `mise install`: Go, golangci-lint, shellcheck, node.
+   2. `mise run check`: build, vet, test, lint, wasm, wasm-test; stops at the first failure.
    3. `mise run build`, `vet`, `test`, `lint`, `wasm`: one check each.
    4. `mise tasks` lists every task; variables are env vars.
    5. `mise run fuzz`: `fuzz-engine`, `fuzz-sets`, `fuzz-challenge`.
@@ -34,6 +34,10 @@
        3. One file: `-run 'TestSituations/^ibs$/^<case>$'`.
        4. Cross-set: `./cards`; rule topics: `.`; same test name.
        5. Draft from a Go test: `SITUATION_DUMP=.cache/situations go test …`.
+   13. Golden checksums: `TestGolden` in `cards` (ADR 048, Decision 6).
+       1. Changed checksums at the same `Version` fail.
+       2. Bump `Version`, then `GOLDEN=update go test -run TestGolden ./cards/`.
+       3. `mise run wasm-test`: it and the RNG test on js/wasm.
 4. Rules
    1. History is linear.
       1. Work in a branch; then `git rebase main`.
@@ -43,6 +47,7 @@
       1. Gate on its exit code; never pipe it through `grep` or `tail`.
    3. `Version` in `version.go` bumps with every rules behavior change.
       1. CI tags `vX.Y.Z` when a new `Version` reaches `main`.
+      2. `TestGolden` enforces it: see Commands 13.
    4. The engine stays pure: it runs in the browser (A-09).
       1. No `os`, `net`, `time`, `math/rand` outside tests.
       2. No import of the game app or Wails; depguard checks it.
