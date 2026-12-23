@@ -312,7 +312,7 @@ func (h *hasher) player(p *Player) {
 	h.int(p.Rolls)
 	h.int(p.LastRoll)
 	h.int(p.LastAttack)
-	h.int(p.GiftOffers)
+	h.int(p.GiftDeclines)
 	h.int(p.KilledBy)
 	h.int(len(p.Counters))
 	for i := range p.Counters {

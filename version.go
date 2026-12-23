@@ -5,7 +5,7 @@ package rulesengine
 // TestGolden in cards enforces it (ADR 048, Decision 6): changed game
 // checksums at the same Version fail. After the bump,
 // GOLDEN=update go test -run TestGolden ./cards/ rewrites its file.
-const Version = "0.5.19"
+const Version = "0.5.20"
 
 // StateMeaning numbers what the saved state's fields mean (N-20). Raise
 // it when a field keeps its JSON name and type but means something new:

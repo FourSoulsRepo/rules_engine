@@ -10,10 +10,11 @@ const (
 	giftAccept  = 1
 )
 
-// maxGiftOffers is how many offers of ¢ one player may make in one turn
-// step, accepted or declined (R-BARTER-12, owner 2026-12-23): without
+// maxGiftDeclines is how many of one player's offers of ¢ may be declined
+// in one turn; after that, they offer no more until the turn ends
+// (R-BARTER-12, owner 2026-12-23). Accepted offers do not count. Without
 // it, a player could hold the table with offers (EV-04).
-const maxGiftOffers = 3
+const maxGiftDeclines = 3
 
 // checkGift says why in, an IntentGive, is not allowed at prompt w.
 func (g *Game) checkGift(in Intent, w Prompt) error {
@@ -23,8 +24,8 @@ func (g *Game) checkGift(in Intent, w Prompt) error {
 	if w.Kind != PromptPriority || w.Player != in.Player {
 		return deny("R-BARTER-06", g.waitSay(in.Player), "a player offers ¢ only while holding priority")
 	}
-	if g.Players[in.Player].GiftOffers >= maxGiftOffers {
-		return deny("R-BARTER-12", refuseGiveLimit.Msg(N("n", maxGiftOffers)), "at most %d offers of ¢ in one turn step", maxGiftOffers)
+	if g.Players[in.Player].GiftDeclines >= maxGiftDeclines {
+		return deny("R-BARTER-12", refuseGiveDeclined.Msg(N("n", maxGiftDeclines)), "%d offers of ¢ declined this turn", maxGiftDeclines)
 	}
 	if in.Choice < 0 || in.Choice >= len(g.Players) || PlayerID(in.Choice) == in.Player {
 		return deny("R-BARTER-05", refuseGiveOther.Msg(), "offer ¢ to one other player, not seat %d", in.Choice)
@@ -43,7 +44,6 @@ func (g *Game) checkGift(in Intent, w Prompt) error {
 // (R-BARTER-07, R-BARTER-09). Nothing else can happen until they answer,
 // so from's ¢ stay as they are.
 func (g *Game) offerGift(from, to PlayerID, n int) {
-	g.Players[from].GiftOffers++ // R-BARTER-12
 	g.emit(Event{Kind: EvGiftOffered, Player: from, Amount: n, By: int(to) + 1})
 	g.ask(Choice{
 		Purpose: ChooseGift, Player: to, Rule: "R-BARTER-07", Owner: from, To: to, Amount: n,
@@ -67,6 +67,7 @@ func (g *Game) answerGift(c Choice, i int) {
 	if i == giftAccept {
 		g.GiveCents(c.Owner, c.Player, c.Amount)
 	} else {
+		g.Players[c.Owner].GiftDeclines++ // R-BARTER-12
 		g.emit(Event{Kind: EvGiftDeclined, Player: c.Owner, Amount: c.Amount, By: int(c.Player) + 1})
 	}
 	if len(g.PendingTriggers) > 0 || len(g.Queue) > 0 {
@@ -74,12 +75,4 @@ func (g *Game) answerGift(c Choice, i int) {
 		return
 	}
 	g.Waiting = Prompt{Kind: PromptPriority, Player: c.Owner}
-}
-
-// newGiftStep starts a turn step: every player may offer ¢ again
-// (R-BARTER-12).
-func (g *Game) newGiftStep() {
-	for i := range g.Players {
-		g.Players[i].GiftOffers = 0
-	}
 }

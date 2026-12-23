@@ -174,15 +174,16 @@ func canGive(g *engine.Game, p engine.PlayerID) bool {
 	return slices.ContainsFunc(g.Allowed(p), func(in engine.Intent) bool { return in.Kind == engine.IntentGive })
 }
 
-// TestGiftLimitPerStep: a player makes at most 3 offers in one turn
-// step, accepted or declined; the 4th is refused, Allowed stops listing
-// it, and a refusal changes nothing. Another player's offers count
-// apart, and the next turn step starts every count again (R-BARTER-12,
-// owner 2026-12-23).
-func TestGiftLimitPerStep(t *testing.T) {
+// TestGiftDeclineLimit: accepted offers never block; after 3 of a
+// player's offers are declined in a turn, a 4th is refused, Allowed stops
+// listing it, and the refusal changes nothing. The block lasts through
+// the turn's later steps, counts each giver apart, and ends after the end
+// step: the next turn starts every count again (R-BARTER-12, owner answer
+// 7 of 2026-12-23).
+func TestGiftDeclineLimit(t *testing.T) {
 	zero := 0
 	g, err := engine.BuildTable(engine.SituationSetup{
-		Players:  []engine.SituationPlayer{{Character: "hero_a", Cents: 9}, {Character: "hero_b", Cents: 9}},
+		Players:  []engine.SituationPlayer{{Character: "hero_a", Cents: 20}, {Character: "hero_b", Cents: 20}},
 		Priority: &zero, Phase: "start",
 		Game: &engine.SituationGame{Type: engine.GameRegular, GiveCents: true},
 	}, engine.TestSet, engine.AbilitySet)
@@ -192,15 +193,22 @@ func TestGiftLimitPerStep(t *testing.T) {
 	if w := g.Prompt(); w.Kind != engine.PromptPriority || w.Player != 0 || g.Turn.Step != engine.StepStartTriggers {
 		t.Fatalf("prompt %+v, step %d; want player 0's priority in the start step", w, g.Turn.Step)
 	}
-	// Accepted and declined offers both count (R-BARTER-12).
-	for i, answer := range []int{1, 0, 1} {
+	// Accepted offers do not count, however many (owner answer 7).
+	for i := range 5 {
 		if !canGive(g, 0) {
-			t.Fatalf("offer %d: Allowed lists no offer for player 0; 3 are allowed in a step (R-BARTER-12)", i+1)
+			t.Fatalf("accepted offer %d: Allowed lists no offer; accepted offers never block (R-BARTER-12)", i+1)
 		}
-		offerAndAnswer(t, g, 0, 1, answer)
+		offerAndAnswer(t, g, 0, 1, 1)
+	}
+	// 3 declines are allowed; the block comes after the 3rd (R-BARTER-12).
+	for i := range 3 {
+		if !canGive(g, 0) {
+			t.Fatalf("before decline %d: Allowed lists no offer; 3 declines are allowed (R-BARTER-12)", i+1)
+		}
+		offerAndAnswer(t, g, 0, 1, 0)
 	}
 	if canGive(g, 0) {
-		t.Error("after 3 offers Allowed still lists one for player 0; the 4th is refused (R-BARTER-12)")
+		t.Error("after 3 declines Allowed still lists an offer for player 0 (R-BARTER-12)")
 	}
 	before, err := g.Save()
 	if err != nil {
@@ -209,7 +217,7 @@ func TestGiftLimitPerStep(t *testing.T) {
 	_, err = g.Apply(engine.Intent{Player: 0, Kind: engine.IntentGive, Choice: 1, Amount: 1})
 	var re *engine.RuleError
 	if !errors.As(err, &re) || re.Rule != "R-BARTER-12" {
-		t.Fatalf("4th offer: err %v; want a refusal by R-BARTER-12", err)
+		t.Fatalf("offer after 3 declines: err %v; want a refusal by R-BARTER-12", err)
 	}
 	after, err := g.Save()
 	if err != nil {
@@ -218,37 +226,70 @@ func TestGiftLimitPerStep(t *testing.T) {
 	if string(before) != string(after) {
 		t.Error("the refused offer changed the saved state")
 	}
-	// Player 1's offers count apart: they still have all 3 (R-BARTER-12).
+	// Player 1's declines count apart: player 0's do not block them.
 	if _, err := g.Apply(engine.Intent{Player: 0, Kind: engine.IntentPass}); err != nil {
 		t.Fatal(err)
 	}
-	for i := range 3 {
+	for i := range 2 {
 		if !canGive(g, 1) {
-			t.Fatalf("player 1, offer %d: Allowed lists none; player 0's offers do not count for them", i+1)
+			t.Fatalf("player 1, offer %d: Allowed lists none; player 0's declines do not count for them", i+1)
 		}
 		offerAndAnswer(t, g, 1, 0, 0)
 	}
-	if canGive(g, 1) {
-		t.Error("after 3 offers Allowed still lists one for player 1 (R-BARTER-12)")
+	if !canGive(g, 1) {
+		t.Error("player 1 after 2 declines: Allowed lists no offer; 3 are allowed (R-BARTER-12)")
 	}
-	// All passed: the loot step comes, then its window (R-TURN-04), a
-	// new turn step with every count reset (R-BARTER-12).
+	// The block lasts the whole turn: loot step, action phase, end phase.
+	for _, step := range []engine.Step{engine.StepLootWindow, engine.StepAction, engine.StepEndTriggers} {
+		priorityIn(t, g, 0, 0, step)
+		if canGive(g, 0) {
+			t.Errorf("step %d: Allowed lists an offer for player 0; the block lasts the turn (R-BARTER-12)", step)
+		}
+	}
+	// After the end step the next turn starts every count again.
+	priorityIn(t, g, 1, 1, engine.StepStartTriggers)
+	if g.Turn.Active != 1 {
+		t.Fatalf("active player %d; want player 1's turn", g.Turn.Active)
+	}
 	if _, err := g.Apply(engine.Intent{Player: 1, Kind: engine.IntentPass}); err != nil {
 		t.Fatal(err)
 	}
-	if w := g.Prompt(); w.Kind != engine.PromptPriority || w.Player != 0 || g.Turn.Step != engine.StepLootWindow {
-		t.Fatalf("prompt %+v, step %d; want player 0's priority in the loot step", w, g.Turn.Step)
+	if w := g.Prompt(); w.Kind != engine.PromptPriority || w.Player != 0 {
+		t.Fatalf("prompt %+v; want player 0's priority", w)
 	}
 	for i := range 3 {
 		if !canGive(g, 0) {
-			t.Fatalf("loot step, offer %d: Allowed lists none; a new step resets the count (R-BARTER-12)", i+1)
+			t.Fatalf("next turn, offer %d: Allowed lists none; the count resets after the end step (R-BARTER-12)", i+1)
 		}
 		offerAndAnswer(t, g, 0, 1, 0)
 	}
 	if canGive(g, 0) {
-		t.Error("loot step: after 3 offers Allowed still lists one for player 0 (R-BARTER-12)")
+		t.Error("next turn: after 3 declines Allowed still lists an offer for player 0 (R-BARTER-12)")
 	}
 	if err := g.CheckInvariants(); err != nil {
 		t.Error(err)
 	}
+}
+
+// priorityIn passes, or ends the turn in an open action phase, until
+// player p holds priority in step s of active player a's turn.
+func priorityIn(t *testing.T, g *engine.Game, a, p engine.PlayerID, s engine.Step) {
+	t.Helper()
+	for range 50 {
+		w := g.Prompt()
+		if w.Kind != engine.PromptPriority {
+			t.Fatalf("prompt %+v in step %d; want a priority window", w, g.Turn.Step)
+		}
+		if g.Turn.Active == a && g.Turn.Step == s && w.Player == p {
+			return
+		}
+		in := engine.Intent{Player: w.Player, Kind: engine.IntentPass}
+		if g.Turn.Step == engine.StepAction && w.Player == g.Turn.Active && slices.ContainsFunc(g.Allowed(w.Player), func(in engine.Intent) bool { return in.Kind == engine.IntentEndTurn }) {
+			in.Kind = engine.IntentEndTurn
+		}
+		if _, err := g.Apply(in); err != nil {
+			t.Fatalf("step %d, player %d: %v", g.Turn.Step, w.Player, err)
+		}
+	}
+	t.Fatalf("player %d never got priority in step %d of player %d's turn", p, s, a)
 }

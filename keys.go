@@ -39,8 +39,8 @@ var (
 	refuseGiveOff         = NewKey("refuse.give.off")
 	refuseGiveOther       = NewKey("refuse.give.other")
 	refuseGiveNoCents     = NewKey("refuse.give.no_cents")
-	refuseGiveAmount      = NewKey("refuse.give.amount") // n: the giver's ¢
-	refuseGiveLimit       = NewKey("refuse.give.limit")  // n: the offers a step allows
+	refuseGiveAmount      = NewKey("refuse.give.amount")   // n: the giver's ¢
+	refuseGiveDeclined    = NewKey("refuse.give.declined") // n: the declines a turn allows
 )
 
 // What a wrong click shows: what the target may be (Aim.Reason). The

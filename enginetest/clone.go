@@ -40,7 +40,7 @@ var CloneRules = map[string]string{
 	"RNG":        "State Inc",
 	"Player": "ID Character Cents Hand* InPlay* Damage Dead CopyNextLoot CopySource " +
 		"HelpSource SkipTurns SkipSources* Activations LootPlayed TimesDamaged ExtraLootPlays Rolls " +
-		"LastRoll LastAttack GiftOffers KilledBy Counters*",
+		"LastRoll LastAttack GiftDeclines KilledBy Counters*",
 	"Counter": "Name Count",
 	"Object": "ID Card Zone Role Controller Next ObjectExtra* Charged Eternal " +
 		"LostEternal StartingItem Flipped NoAbilities DoubleRewards NoSpoils",

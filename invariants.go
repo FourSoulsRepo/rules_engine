@@ -202,7 +202,7 @@ func (g *Game) checkShape() error {
 			return fmt.Errorf("seat %d holds player %d", i, pl.ID)
 		}
 		if err := checkCounts(pl.Counters,
-			pl.SkipTurns, pl.Activations, pl.LootPlayed, pl.TimesDamaged, pl.ExtraLootPlays, pl.Rolls, pl.GiftOffers); err != nil {
+			pl.SkipTurns, pl.Activations, pl.LootPlayed, pl.TimesDamaged, pl.ExtraLootPlays, pl.Rolls, pl.GiftDeclines); err != nil {
 			return fmt.Errorf("player %d %w", i, err)
 		}
 	}

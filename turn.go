@@ -204,7 +204,6 @@ func (g *Game) windowClosed() {
 func (g *Game) goTo(s Step) {
 	g.Turn.Step = s
 	g.Turn.Entered = false
-	g.newGiftStep() // R-BARTER-12
 }
 
 // inOpenActionPhase is true when the active player may attack, purchase or
@@ -539,6 +538,7 @@ func (g *Game) healAll() {
 		g.Players[i].TimesDamaged = 0
 		g.Players[i].Activations, g.Players[i].LootPlayed = 0, 0
 		g.Players[i].Rolls, g.Players[i].LastRoll, g.Players[i].LastAttack, g.Players[i].KilledBy = 0, 0, 0, 0
+		g.Players[i].GiftDeclines = 0 // the end step is over (R-BARTER-12)
 	}
 	for _, id := range g.inPlay() {
 		if x := g.Object(id).ObjectExtra; x != nil {
