@@ -1,0 +1,124 @@
+# Tool versions and tasks: the one place to change them.
+#
+#   mise install              every tool below
+#   mise tasks                every task, with what it does
+#   mise run check            every check, as CI runs it
+#   FUZZTIME=1m mise run fuzz-engine
+#
+# A task's variables are environment variables. The ones with a default
+# set it in the task's env, through get_env: the shell's value wins.
+#
+# Scripts are templates (Tera): never write "{#" or "{{" in one, so no
+# shell ${#var}.
+
+[tools]
+# Keep equal to the go line of go.mod and to the game repo's mise.toml.
+go = "1.27.3"
+# Built from source with the Go above: a binary built with an older Go
+# fails with "export data version" errors. Keep equal to the game repo.
+"go:github.com/golangci/golangci-lint/v2/cmd/golangci-lint" = "2.15.0"
+shellcheck = "0.11.0"
+
+[settings]
+# Like make's @: a task prints its output, not its script.
+task.quiet = true
+# mise install installs the tools; a task never installs them by itself.
+task.run_auto_install = false
+
+[env]
+# Inside the game repo this folder is a submodule under its go.work; the
+# engine's checks build the engine on its own.
+GOWORK = "off"
+
+# --- Checks ----------------------------------------------------------
+
+# The test, check and long tasks log their wall time into
+# .cache/timings/runs.tsv: task X times its body, the hidden task _X.
+
+# Every check, in order; stops at the first failure with its exit code.
+[tasks.check]
+description = "Run build, vet, test, lint and wasm, stopping at the first failure"
+run = "scripts/timed.sh check mise run _check"
+
+[tasks._check]
+hide = true
+run = "mise run build && mise run vet && mise run test && mise run lint && mise run wasm"
+
+[tasks.build]
+description = "Build every package"
+run = "go build ./..."
+
+[tasks.vet]
+description = "Run go vet on every package"
+run = "scripts/timed.sh vet mise run _vet"
+
+[tasks._vet]
+hide = true
+run = "go vet ./..."
+
+[tasks.test]
+description = "Run every test"
+run = "scripts/timed.sh test mise run _test"
+
+[tasks._test]
+hide = true
+run = "go test ./..."
+
+# Strict linters with security rules (PR-03), then the shell scripts.
+# No engine file uses the embed build tag, so one pass covers them all.
+[tasks.lint]
+description = "Run golangci-lint and shellcheck"
+run = "scripts/timed.sh lint mise run _lint"
+
+[tasks._lint]
+hide = true
+run = '''
+golangci-lint run --config .golangci.yml ./...
+shellcheck -x scripts/*.sh
+'''
+
+# The engine must always build for the browser (A-09).
+[tasks.wasm]
+description = "Build the engine for js/wasm"
+run = "GOOS=js GOARCH=wasm go build ./..."
+
+# --- Long checks -----------------------------------------------------
+
+# Go fuzzes one target at a time, so fuzz runs them one after another.
+# FUZZTIME and MINIMIZE: scripts/fuzz.sh; docs/wiki/Fuzzing.md.
+[tasks.fuzz]
+description = "Run fuzz-engine, fuzz-sets, then fuzz-challenge (FUZZTIME each)"
+run = [{ task = "fuzz-engine" }, { task = "fuzz-sets" }, { task = "fuzz-challenge" }]
+
+[tasks.fuzz-engine]
+description = "Fuzz the engine with its test cards (FuzzAllCards)"
+run = "scripts/fuzz.sh FuzzAllCards ."
+
+# FOCUS: the cards kept in play, comma-separated; empty: the test's own list.
+[tasks.fuzz-focused]
+description = "Fuzz with FOCUS cards in every play area (FuzzFocused)"
+run = 'FOUR_SOULS_FOCUS="$FOCUS" scripts/fuzz.sh FuzzFocused .'
+
+[tasks.fuzz-sets]
+description = "Fuzz with every real card set (FuzzSets)"
+run = "scripts/fuzz.sh FuzzSets ./cards/"
+
+# SETS: the set codes, comma-separated; empty: all.
+[tasks.fuzz-new]
+description = "Fuzz with only the SETS card sets, rooms mostly on (FuzzFocusedSets)"
+run = 'FOUR_SOULS_SETS="$SETS" scripts/fuzz.sh FuzzFocusedSets ./cards/'
+
+[tasks.fuzz-challenge]
+description = "Fuzz a test challenge with a final boss and minions, Krampus and Trick or Treat (FuzzChallengeSets)"
+run = "scripts/fuzz.sh FuzzChallengeSets ./cards/"
+
+[tasks.sims]
+description = "Play SIMS whole random games with the real sets, then the challenges"
+env = { SIMS = "{{ get_env(name='SIMS', default='3000') }}" }
+run = "scripts/timed.sh sims mise run _sims"
+
+[tasks._sims]
+hide = true
+run = '''
+FOUR_SOULS_SIMS="$SIMS" go test -count=1 -timeout 60m -run '^TestSimulations$' -v ./cards/
+'''

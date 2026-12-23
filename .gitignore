@@ -1,0 +1,5 @@
+.cache/
+*.test
+coverage.out
+.DS_Store
+.idea/

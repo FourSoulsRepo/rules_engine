@@ -1,0 +1,17 @@
+THIRD-PARTY NOTICES
+
+The LICENSE file of this repository (MIT) covers only the material authored
+by the copyright holder. The engine has no third-party code and no
+third-party Go modules.
+
+This file is updated in the same change that adds, removes or upgrades any
+third-party item.
+
+--------------------------------------------------------------------------
+The Binding of Isaac: Four Souls — game rules, card names and texts
+--------------------------------------------------------------------------
+The Binding of Isaac: Four Souls is designed by Edmund McMillen and
+published by Maestro Media (first edition: Studio71).
+Card names, card texts and rules belong to their owners. docs/rules
+quotes and sums up the rules; docs/sources.md names where they come from.
+No card artwork is in this repository.
