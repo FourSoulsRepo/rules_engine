@@ -47,3 +47,23 @@ func TestPlaceFromDeck(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// TestPlaceFromDeckMaxHP: an item that raises max HP, placed quietly,
+// keeps the state sound; Breakfast reads "+1{HP}" (card text, R-MECH-21).
+func TestPlaceFromDeckMaxHP(t *testing.T) {
+	g, _, err := engine.NewGame(engine.Setup{Seed: 3, Players: 2, Sets: []engine.CardSet{b2.Set}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	i := slices.IndexFunc(g.Decks[engine.TreasureDeck], func(id engine.ObjectID) bool { return g.Object(id).Card == "breakfast" })
+	if i < 0 {
+		t.Fatal("no Breakfast in the treasure deck")
+	}
+	hp := g.PlayerHP(0)
+	if _, err := PlaceFromDeck(g, g.Decks[engine.TreasureDeck][i], 0, true); err != nil {
+		t.Fatal(err)
+	}
+	if got := g.PlayerHP(0); got != hp+1 {
+		t.Errorf("HP %d, want %d (Breakfast: +1{HP})", got, hp+1)
+	}
+}

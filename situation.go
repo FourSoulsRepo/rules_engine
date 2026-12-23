@@ -841,6 +841,15 @@ func (g *Game) Run() []Event {
 	return g.takeEvents()
 }
 
+// SettleMaxHP brings the last max HP up to date after direct calls that
+// put cards in play, as Apply does at its start and end (R-MECH-21,
+// EV-16). A drop in max HP lowers damage and returns its events. Only
+// for tests and tools (enginetest).
+func (g *Game) SettleMaxHP() []Event {
+	g.checkMaxHP()
+	return g.takeEvents()
+}
+
 // ForceRolls makes the next dice rolls come out as given, the
 // first-player roll's too. Only for tests, the sandbox and tutorials
 // (Setup.Rolls, ADR 043); a regular game never calls it. A save, a

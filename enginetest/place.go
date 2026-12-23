@@ -55,6 +55,9 @@ func PlaceFromDeck(g *engine.Game, id engine.ObjectID, p engine.PlayerID, toPlay
 		pl.Hand = append(slices.Clone(pl.Hand), nid)
 	}
 	g.Objects = append(g.Objects, n)
+	// The last max HP follows the new item (R-MECH-21, EV-16); that is a
+	// rule of the state, not a trigger, so a quiet move keeps it too.
+	g.SettleMaxHP()
 	if err := g.CheckInvariants(); err != nil {
 		return 0, fmt.Errorf("enginetest: after placing %s: %w", card, err)
 	}
