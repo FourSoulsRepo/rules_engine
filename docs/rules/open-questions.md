@@ -1490,6 +1490,23 @@ On 2026-12-22 the owner said of Q-80 to Q-99: "I don't know; research from what 
 5. Status: **Parked** (2026-12-22, step 32): no source searched yet.
 6. Owner (2026-12-22): (a) for now; kept for later.
 
+### Q-104 "You deal combat damage" on a helper's roll
+
+1. Question: does a helper's combat damage fire the helper's "each time you deal combat damage"?
+2. Sources: card texts (Abel, Soy Milk, Mom's Knife, The Wiz, Brimstone); R-ATK-21.
+   1. No ruling found; S-OFF says a helper is not "the attacking player" (Q-87), a different phrase.
+3. The engine now: the player who dealt it (19.308, step 34.16).
+4. Status: **Resolved** (owner, 2026-12-23): the dealer; "to a monster" means only a monster.
+5. Basis: **House**.
+
+### Q-105 How many ¢ offers a player may make
+
+1. Question: may a player keep offering ¢ after the others decline?
+2. Sources: R-BARTER-05 to R-BARTER-11; no ruling (giving is a house feature, Q-05).
+3. The engine now: after 3 declined offers in a turn, no more that turn (R-BARTER-12).
+4. Status: **Resolved** (owner, 2026-12-23), against stalling the table (EV-04).
+5. Basis: **House**.
+
 ## Old rulings re-checked (R-07)
 
 | # | Ruling (Ed's Notes, 2018–2019) | Check against current rules and V2 text | Status |
@@ -1869,3 +1886,5 @@ Every row of "Card rulings from Discord (S-DIS)" is Community too.
 | Q-03 | 2 vs 2 games | The teammate wins too; card text unchanged; nothing shared | House |
 | Q-05 | Social Goals, any giving | Offer only with priority; the receiver must accept | House |
 | Q-67 | VIII. Justice, any "equal to the number of …" | Values are read as the ability goes on the stack (from 3.11) | Community (Yuggy said it for counters only) |
+| Q-104 | Abel, Soy Milk, Mom's Knife, The Wiz, Brimstone | A helper's combat damage is the helper's (19.308) | House |
+| Q-105 | Any giving | 3 declined ¢ offers end a player's offers for the turn (R-BARTER-12) | House |
