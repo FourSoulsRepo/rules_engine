@@ -316,7 +316,17 @@ func (v Viewer) sees(p PlayerID) bool {
 // every hand to a seat of a co-op challenge: partners see each other's
 // hands (R-COOP-07, Q-42). ViewFor and Imagine both ask it (A-07).
 func (g *Game) showsHand(v Viewer, q PlayerID) bool {
-	return v.sees(q) || g.bonus(StatRevealHand, q, 0) > 0 || (g.Challenge != nil && v.Kind == ViewPlayer)
+	return g.handShown(v, q, g.revealsHand(q))
+}
+
+// revealsHand reports whether player q's hand is revealed to everyone
+// (Guppy's Eye).
+func (g *Game) revealsHand(q PlayerID) bool { return g.bonus(StatRevealHand, q, 0) > 0 }
+
+// handShown is showsHand with revealsHand(q) read already: ViewBase
+// reads it once per player, not once per viewer (34.11).
+func (g *Game) handShown(v Viewer, q PlayerID, revealed bool) bool {
+	return v.sees(q) || revealed || (g.Challenge != nil && v.Kind == ViewPlayer)
 }
 
 // questionFor is the open question seat p answers or watches: p's own
@@ -341,18 +351,21 @@ func (g *Game) View(v Viewer) GameView {
 // builds it once per step and adds each viewer's part with ViewFor, so
 // the shared part is not built once per seat (18.17).
 type ViewBase struct {
-	view GameView
+	view     GameView
+	revealed []bool // revealsHand, by player
 }
 
 // ViewBase builds the part of the view that does not depend on the viewer.
 func (g *Game) ViewBase() ViewBase {
+	vs := g.viewStats()
+	var revealed []bool
 	out := GameView{Turn: g.Turn, Over: g.Over, Winners: g.Winners, Teams: slices.Clone(g.Teams), WinSouls: g.WinSouls, Stack: append([]StackItem(nil), g.Stack...)}
 	for i := range out.Stack {
 		out.Stack[i] = g.shown(out.Stack[i])
 	}
 	for _, pl := range g.Players {
 		pv := PlayerView{
-			ID: pl.ID, Character: g.playedView(pl.Character), HP: g.PlayerHP(pl.ID), ATK: g.atkGame().PlayerATK(pl.ID),
+			ID: pl.ID, Character: g.playedView(vs, pl.Character), HP: g.PlayerHP(pl.ID), ATK: vs.atkGame().PlayerATK(pl.ID),
 			Cents: pl.Cents, Souls: g.SoulValue(pl.ID), Dead: pl.Dead, HandSize: len(pl.Hand),
 			LootPlays: g.lootPlaysFor(pl.ID),
 		}
@@ -360,41 +373,42 @@ func (g *Game) ViewBase() ViewBase {
 			pv.Attacks, pv.Purchases = g.attacksLeft(), g.purchasesLeft()
 		}
 		d := g.def(pl.Character)
-		pv.PrintedHP, pv.PrintedATK, pv.Sources = d.HP, d.ATK, g.playerSources(pl.ID)
+		pv.PrintedHP, pv.PrintedATK, pv.Sources = d.HP, d.ATK, g.playerSources(vs, pl.ID)
 		pv.Character.Souls = g.characterSouls(pl.Character)
 		pv.Counters = slices.Clone(pl.Counters)
 		for _, id := range pl.InPlay {
-			cv := g.playedView(id)
+			cv := g.playedView(vs, id)
 			cv.Souls = g.soulsOf(id)
 			cv.ZeroSouls = cv.Souls == 0 && g.Object(id).Role == RoleSoul
 			pv.InPlay = append(pv.InPlay, cv)
 		}
 		out.Players = append(out.Players, pv)
+		revealed = append(revealed, g.revealsHand(pl.ID))
 	}
-	out.Shop = g.slotViews(g.Shop)
-	out.Monsters = g.slotViews(g.Monsters)
+	out.Shop = g.slotViews(vs, g.Shop)
+	out.Monsters = g.slotViews(vs, g.Monsters)
 	if len(g.Rooms) > 0 {
-		out.Rooms = g.slotViews(g.Rooms)
+		out.Rooms = g.slotViews(vs, g.Rooms)
 	}
 	if len(g.Bosses) > 0 {
-		out.Bosses = g.slotViews(g.Bosses)
+		out.Bosses = g.slotViews(vs, g.Bosses)
 	}
 	if len(g.Minions) > 0 {
-		out.Minions = g.slotViews(g.Minions)
+		out.Minions = g.slotViews(vs, g.Minions)
 	}
 	for d := range deckCount {
 		out.DeckSizes[d] = len(g.Decks[d])
 		out.DiscardSizes[d] = len(g.Discards[d])
 		if n := len(g.Discards[d]); n > 0 {
-			top := g.cardView(g.Discards[d][n-1]) // the last card is on top
+			top := g.cardView(vs, g.Discards[d][n-1]) // the last card is on top
 			out.Discards[d] = &top
 		}
 	}
 	for _, id := range g.BonusSouls {
-		out.BonusSouls = append(out.BonusSouls, g.cardView(id))
+		out.BonusSouls = append(out.BonusSouls, g.cardView(vs, id))
 	}
 	if g.Attack.Revealed != 0 {
-		cv := g.cardView(g.Attack.Revealed)
+		cv := g.cardView(vs, g.Attack.Revealed)
 		out.Revealed = &cv
 	}
 	out.Waiting = g.Waiting
@@ -402,7 +416,7 @@ func (g *Game) ViewBase() ViewBase {
 	out.Passed, out.Responding = g.responders()
 	if g.Attack.On {
 		out.Attack = &AttackView{
-			Target: g.Attack.Target, Deck: g.Attack.Deck, Odds: g.attackOdds(),
+			Target: g.Attack.Target, Deck: g.Attack.Deck, Odds: g.attackOdds(vs),
 			Helpers: slices.Clone(g.Attack.Helpers), Share: slices.Clone(g.Attack.Share),
 		}
 	}
@@ -414,7 +428,7 @@ func (g *Game) ViewBase() ViewBase {
 		out.FirstRoll = &FirstRoll{Round: fr.Round, Players: slices.Clone(fr.Players), Rolls: slices.Clone(fr.Rolls)}
 	}
 	if c := g.Challenge; c != nil {
-		cv := &ChallengeView{ID: c.ID, Difficulty: c.Difficulty, Timer: c.Timer, Card: g.cardView(c.Card), Lost: c.Lost, Reason: c.Reason}
+		cv := &ChallengeView{ID: c.ID, Difficulty: c.Difficulty, Timer: c.Timer, Card: g.cardView(vs, c.Card), Lost: c.Lost, Reason: c.Reason}
 		for _, pr := range c.Presents {
 			pv := PresentView{Kind: pr.Kind, Destroyed: pr.Destroyed, Flipped: pr.Flipped, Player: NoPlayer}
 			o := g.Object(pr.Object)
@@ -432,7 +446,7 @@ func (g *Game) ViewBase() ViewBase {
 		}
 		out.Challenge = cv
 	}
-	return ViewBase{view: out}
+	return ViewBase{view: out, revealed: revealed}
 }
 
 // promptRoller is whose dice roll the open choice's dice options are
@@ -484,14 +498,20 @@ func (g *Game) ViewFor(b ViewBase, v Viewer) GameView {
 	}
 	out.Players = slices.Clone(b.view.Players)
 	for i, pl := range g.Players {
-		if g.showsHand(v, pl.ID) {
+		var revealed bool
+		if len(b.revealed) == len(g.Players) {
+			revealed = b.revealed[i]
+		} else {
+			revealed = g.revealsHand(pl.ID) // a base not from ViewBase
+		}
+		if g.handShown(v, pl.ID, revealed) {
 			for _, id := range pl.Hand {
-				out.Players[i].Hand = append(out.Players[i].Hand, g.cardView(id))
+				out.Players[i].Hand = append(out.Players[i].Hand, g.cardView(nil, id))
 			}
 		}
 		if v.sees(pl.ID) {
 			if top := g.DeckTop(TreasureDeck, 1); len(top) > 0 && g.peeksTreasure(pl.ID) {
-				cv := g.cardView(top[0])
+				cv := g.cardView(nil, top[0])
 				out.Players[i].TreasureTop = &cv
 			}
 		}
@@ -505,13 +525,13 @@ func (g *Game) ViewFor(b ViewBase, v Viewer) GameView {
 		out.Activating = g.activatingSource()
 		out.Modes = g.modeViews()
 		if choice != nil && choice.Subject != 0 {
-			cv := g.cardView(choice.Subject)
+			cv := g.cardView(nil, choice.Subject)
 			out.Subject = &cv
 		}
 	}
 	if g.Waiting.Kind == PromptOrder && v.sees(g.Waiting.Player) && g.Choice != nil {
 		for _, id := range g.Choice.Objects {
-			out.Ordering = append(out.Ordering, g.cardView(id))
+			out.Ordering = append(out.Ordering, g.cardView(nil, id))
 		}
 	}
 	return out
@@ -681,7 +701,9 @@ func targetView(t Chosen) OptionView {
 	return o
 }
 
-func (g *Game) cardView(id ObjectID) CardView {
+// cardView is the public view of object id. vs is the stats of the
+// ViewBase that asks, or nil: then a monster's are listed for it.
+func (g *Game) cardView(vs *viewStats, id ObjectID) CardView {
 	o := g.Object(id)
 	cv := CardView{
 		ID: id, Card: g.faceUp(id), Role: o.Role, Charged: o.Charged, Damage: o.Damage,
@@ -707,7 +729,7 @@ func (g *Game) cardView(id ObjectID) CardView {
 			// The printed dice clamp as Evasion does, so only a bonus
 			// marks it as changed.
 			PrintedHP: d.HP, PrintedDC: min(max(d.DC, 1), 6), PrintedATK: d.ATK,
-			Sources: g.monsterSources(id),
+			Sources: g.monsterSources(vs, id),
 		}
 		if g.RewardsChanged(id) {
 			cv.Stats.Rewards = g.rewardViews(id)
@@ -719,8 +741,8 @@ func (g *Game) cardView(id ObjectID) CardView {
 // playedView is the view of a character or an item in play: a card
 // view with the words of its abilities, when it has two or more to
 // pick from (C-05).
-func (g *Game) playedView(id ObjectID) CardView {
-	cv := g.cardView(id)
+func (g *Game) playedView(vs *viewStats, id ObjectID) CardView {
+	cv := g.cardView(vs, id)
 	refs := g.AbilitiesOf(id)
 	texts := make([]string, len(refs))
 	activated := 0
@@ -740,11 +762,11 @@ func (g *Game) playedView(id ObjectID) CardView {
 	return cv
 }
 
-func (g *Game) slotViews(slots []Slot) []SlotView {
+func (g *Game) slotViews(vs *viewStats, slots []Slot) []SlotView {
 	out := make([]SlotView, len(slots))
 	for i, s := range slots {
 		for j, id := range s.Cards {
-			cv := g.cardView(id)
+			cv := g.cardView(vs, id)
 			if j == len(s.Cards)-1 {
 				out[i].Top = &cv
 			} else {
@@ -928,7 +950,7 @@ func digit(s string) int {
 
 // statKeys name the stats a client shows sources for (V-41, ADR 037):
 // every player stat but StatUsed, and the monster stats.
-var statKeys = map[Stat]string{
+var statKeys = [numStats]string{
 	StatPlayerHP: "hp", StatPlayerATK: "atk", StatMonsterHP: "hp", StatMonsterDC: "dc", StatMonsterATK: "atk",
 	StatRoll: "roll", StatAttackRoll: "attack_roll", StatNextAttackRoll: "attack_roll", StatAttackedDC: "attacked_dc",
 	StatDamageTaken: "damage_taken",
@@ -954,21 +976,18 @@ const (
 // (rewards doubled and a roll of 2 or 3 becomes 1 go out by
 // hiddenViews; two dice lies on the table), and the stats it reads its
 // own way (HP, ATK, the next attack roll, the DC when attacked).
-var notPlayerStats = map[Stat]bool{
-	StatMonsterHP: true, StatMonsterDC: true, StatMonsterATK: true, StatUsed: true, StatEternal: true,
-	StatDoubleRewards: true, StatRollToOne: true, StatTwoDiceLeftChooses: true,
-	StatPlayerHP: true, StatPlayerATK: true, StatNextAttackRoll: true, StatPlayerAttackDC: true,
-}
+var notPlayerStats = statSet(
+	StatMonsterHP, StatMonsterDC, StatMonsterATK, StatUsed, StatEternal,
+	StatDoubleRewards, StatRollToOne, StatTwoDiceLeftChooses,
+	StatPlayerHP, StatPlayerATK, StatNextAttackRoll, StatPlayerAttackDC,
+)
 
 // flagStats are on or off: a source sends amount 1 (ADR 037 item 1.4).
-var flagStats = map[Stat]bool{
-	StatLockOthers: true, StatLootDouble: true, StatDeathWard: true, StatRechargeLimit: true, StatLockTurn: true,
-	StatNoCharRecharge: true, StatRevealHand: true, StatChooseAttack: true, StatNoForcedLoss: true,
-	StatNoSouls: true, StatPenaltyItemTo: true, StatOneAbility: true, StatOneLoot: true,
-}
-
-// numStats is the number of stats.
-var numStats = Stat(len(statNames))
+var flagStats = statSet(
+	StatLockOthers, StatLootDouble, StatDeathWard, StatRechargeLimit, StatLockTurn,
+	StatNoCharRecharge, StatRevealHand, StatChooseAttack, StatNoForcedLoss,
+	StatNoSouls, StatPenaltyItemTo, StatOneAbility, StatOneLoot,
+)
 
 var lastsKeys = [...]string{
 	LastsInPlay: "in_play", LastsTurn: "turn", LastsNextRoll: "next_roll",
@@ -978,14 +997,14 @@ var lastsKeys = [...]string{
 // playerSources lists every effect on a player now (ADR 037 item 1):
 // each player stat's parts, the DC others attack them at, the next
 // attack roll's boosts, then the shields on them.
-func (g *Game) playerSources(p PlayerID) []StatSourceView {
-	parts := g.Parts(StatPlayerHP, p, 0)
-	parts = append(parts, g.atkGame().Parts(StatPlayerATK, p, 0)...)
+func (g *Game) playerSources(vs *viewStats, p PlayerID) []StatSourceView {
+	parts := g.partsOf(vs.statics, StatPlayerHP, p, 0)
+	parts = append(parts, vs.atkGame().partsOf(vs.statics, StatPlayerATK, p, 0)...)
 	for s := range numStats {
 		if notPlayerStats[s] {
 			continue
 		}
-		for _, pt := range g.Parts(s, p, 0) {
+		for _, pt := range g.partsOf(vs.statics, s, p, 0) {
 			if flagStats[s] && pt.Amount > 0 {
 				pt.Amount = 1
 			}
@@ -1019,32 +1038,61 @@ func (g *Game) shieldViews(p PlayerID) []StatSourceView {
 	return out
 }
 
+// viewStats is what one ViewBase reads stats from (34.11). The statics
+// in play are listed once (EV-40); the game with the next attack roll
+// made is copied once, when first needed (EV-42). Both stay right only
+// while the game does not change: a view never changes it.
+type viewStats struct {
+	g       *Game
+	statics []hpStatic // staticsInPlay
+	next    *Game      // nextRollGame, once made
+}
+
+// viewStats lists the statics in play for one view.
+func (g *Game) viewStats() *viewStats {
+	return &viewStats{g: g, statics: g.staticsInPlay(nil)}
+}
+
+// nextRollGame is a shallow copy of the game with the active player's
+// next attack roll made. The copy has the same cards in play, so the
+// statics listed stay its statics.
+func (vs *viewStats) nextRollGame() *Game {
+	if vs.next == nil {
+		next := *vs.g
+		next.Turn.AttackRolls++
+		next.Attack.On = true
+		vs.next = &next
+	}
+	return vs.next
+}
+
 // atkGame is the game the shown ATK reads (19.67). While the active
 // player's combat damage is on the stack it is the game itself: the ATK
-// of that roll. Otherwise it is a shallow copy with the next attack roll
-// made, so "first attack roll" ATK shows ahead of that roll and goes
-// once its damage is dealt or it missed.
-func (g *Game) atkGame() *Game {
+// of that roll. Otherwise it is nextRollGame, so "first attack roll"
+// ATK shows ahead of that roll and goes once its damage is dealt or it
+// missed.
+func (vs *viewStats) atkGame() *Game {
+	g := vs.g
 	for _, it := range g.Stack {
 		if it.Kind == StackDamage && it.Attack && it.Controller == g.Turn.Active {
 			return g
 		}
 	}
-	next := *g
-	next.Turn.AttackRolls++
-	next.Attack.On = true
-	return &next
+	return vs.nextRollGame()
 }
 
 // monsterSources lists what changes a monster's stats now: its DC also
 // counts the attacker's "monsters you attack" changes, as Evasion does.
-func (g *Game) monsterSources(id ObjectID) []StatSourceView {
+func (g *Game) monsterSources(vs *viewStats, id ObjectID) []StatSourceView {
+	if vs == nil {
+		vs = g.viewStats()
+	}
 	var parts []Part
-	for _, s := range []Stat{StatMonsterHP, StatMonsterDC, StatMonsterATK} {
-		parts = append(parts, g.Parts(s, NoPlayer, id)...)
+	for _, s := range [...]Stat{StatMonsterHP, StatMonsterDC, StatMonsterATK} {
+		parts = append(parts, g.partsOf(vs.statics, s, NoPlayer, id)...)
 	}
 	if g.Attack.On && g.Attack.Target == id {
-		for _, pt := range g.Parts(StatAttackedDC, g.Turn.Active, 0) {
+		for _, pt := range g.partsOf(vs.statics, StatAttackedDC, g.Turn.Active, 0) {
 			pt.Stat = StatMonsterDC
 			parts = append(parts, pt)
 		}
@@ -1073,7 +1121,7 @@ func (g *Game) sourceViews(parts []Part) []StatSourceView {
 
 // attackOdds are the active player's next attack roll against the
 // attack's target, once aimed at a card in play (15.94).
-func (g *Game) attackOdds() *OddsView {
+func (g *Game) attackOdds(vs *viewStats) *OddsView {
 	target := g.Attack.Target
 	if target <= 0 || int(target) >= len(g.Objects) || g.Object(target).Zone.Kind != ZoneInPlay {
 		return nil
@@ -1089,10 +1137,10 @@ func (g *Game) attackOdds() *OddsView {
 		}
 	}
 	// The ATK if this roll hits: the roll counts as made, so "your first
-	// attack roll" changes apply (Champion Belt, 15.54).
-	next := *g
-	next.Turn.AttackRolls++
-	parts = append(parts, next.Parts(StatPlayerATK, p, 0)...)
+	// attack roll" changes apply (Champion Belt, 15.54). The attack is
+	// on, so nextRollGame differs from the game in the roll alone.
+	next := vs.nextRollGame()
+	parts = append(parts, next.partsOf(vs.statics, StatPlayerATK, p, 0)...)
 	return &OddsView{DC: dc, Hits: hits, ATK: next.PlayerATK(p), Sources: g.sourceViews(parts)}
 }
 

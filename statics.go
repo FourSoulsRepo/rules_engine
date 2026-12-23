@@ -44,9 +44,21 @@ const (
 	StatDamageTaken                    // each instance of damage the player would take is increased by this much (Daddy Haunt, Ghostly Trickery)
 )
 
-var statNames = []string{"ATK", "HP", "DC", "ATK", "HP", "price", "roll", "attack roll", "loot plays", "attacks", "purchases", "loot step", "lock", "double loot", "death ward", "DC of attacked monsters", "recharge limit", "max hand size", "next attack roll", "lock this turn", "no character recharge", "revealed hand", "choose attacks", "used", "double rewards", "eternal", "no forced loss", "2 or 3 becomes 1", "cheaper $ abilities", "no souls", "two dice, left chooses", "penalty item given", "DC when attacked", "one ability", "one loot", "attack tax", "damage taken"}
+var statNames = [...]string{"ATK", "HP", "DC", "ATK", "HP", "price", "roll", "attack roll", "loot plays", "attacks", "purchases", "loot step", "lock", "double loot", "death ward", "DC of attacked monsters", "recharge limit", "max hand size", "next attack roll", "lock this turn", "no character recharge", "revealed hand", "choose attacks", "used", "double rewards", "eternal", "no forced loss", "2 or 3 becomes 1", "cheaper $ abilities", "no souls", "two dice, left chooses", "penalty item given", "DC when attacked", "one ability", "one loot", "attack tax", "damage taken"}
 
 func (s Stat) String() string { return statNames[s] }
+
+// numStats is the number of stats.
+const numStats = Stat(len(statNames))
+
+// statSet is a table of the stats ss, by stat: the 37-stat loop of a
+// view reads it without a map lookup (EV-50).
+func statSet(ss ...Stat) (out [numStats]bool) {
+	for _, s := range ss {
+		out[s] = true
+	}
+	return out
+}
 
 // Static is a static ability that changes a stat while its object is in
 // play (R-ABIL-12, R-ABIL-28). Applies says whom it affects: for player
@@ -125,9 +137,7 @@ func printedStat(s Stat) bool { return !flagStats[s] && !notNumberStats[s] }
 
 // notNumberStats are the stats besides flagStats whose amount is no
 // number: engine bookkeeping and game-wide switches.
-var notNumberStats = map[Stat]bool{
-	StatUsed: true, StatEternal: true, StatDoubleRewards: true, StatRollToOne: true, StatTwoDiceLeftChooses: true,
-}
+var notNumberStats = statSet(StatUsed, StatEternal, StatDoubleRewards, StatRollToOne, StatTwoDiceLeftChooses)
 
 // abs is n without its sign.
 func abs(n int) int {
@@ -178,24 +188,70 @@ func (g *Game) bonus(stat Stat, p PlayerID, subject ObjectID) int {
 // eachPart calls f for every boost and static in play that changes stat
 // for the subject: bonus and Parts share it, so they never drift.
 func (g *Game) eachPart(stat Stat, p PlayerID, subject ObjectID, f func(Part)) {
-	for _, b := range g.Boosts {
-		if b.Stat == stat && ((b.Object != 0 && b.Object == subject) || (b.Object == 0 && subject == 0 && b.Player == p)) {
-			f(Part{Stat: stat, Source: b.Source, Amount: b.Amount, Lasts: b.lasts()})
-		}
-	}
+	g.eachBoostPart(stat, p, subject, f)
 	g.eachInPlay(func(id ObjectID) {
 		g.eachFace(id, func(face CardRef) {
 			d, ok := g.cards.find(face)
 			if !ok {
 				return
 			}
-			for _, s := range d.Statics {
-				if s.Stat == stat && s.Applies(g, id, p, subject) {
-					f(Part{Stat: stat, Source: id, Amount: s.amount(g, id), When: s.When})
+			for i := range d.Statics {
+				if d.Statics[i].Stat == stat { // checked here too: no call per other static
+					g.staticPart(id, &d.Statics[i], stat, p, subject, f)
 				}
 			}
 		})
 	})
+}
+
+// eachBoostPart calls f for every boost that changes stat for the
+// subject: eachPart's first half.
+func (g *Game) eachBoostPart(stat Stat, p PlayerID, subject ObjectID, f func(Part)) {
+	for _, b := range g.Boosts {
+		if b.Stat == stat && ((b.Object != 0 && b.Object == subject) || (b.Object == 0 && subject == 0 && b.Player == p)) {
+			f(Part{Stat: stat, Source: b.Source, Amount: b.Amount, Lasts: b.lasts()})
+		}
+	}
+}
+
+// staticPart calls f with the part of static s of object id, if it
+// changes stat for the subject.
+func (g *Game) staticPart(id ObjectID, s *Static, stat Stat, p PlayerID, subject ObjectID, f func(Part)) {
+	if s.Stat == stat && s.Applies(g, id, p, subject) {
+		f(Part{Stat: stat, Source: id, Amount: s.amount(g, id), When: s.When})
+	}
+}
+
+// staticsInPlay appends to buf every static of the cards in play, in
+// the order eachPart visits them. A view lists them once and reads
+// each stat from the list (EV-40), as checkMaxHP does with hpStatics.
+func (g *Game) staticsInPlay(buf []hpStatic) []hpStatic {
+	g.eachInPlay(func(id ObjectID) {
+		g.eachFace(id, func(face CardRef) {
+			d, ok := g.cards.find(face)
+			if !ok {
+				return
+			}
+			for i := range d.Statics {
+				buf = append(buf, hpStatic{src: id, s: &d.Statics[i]})
+			}
+		})
+	})
+	return buf
+}
+
+// partsOf is Parts from hs, the statics staticsInPlay listed for this
+// state: the same parts in the same order, without a scan of play.
+func (g *Game) partsOf(hs []hpStatic, stat Stat, p PlayerID, subject ObjectID) []Part {
+	var out []Part
+	add := func(pt Part) { out = append(out, pt) }
+	g.eachBoostPart(stat, p, subject, add)
+	for _, h := range hs {
+		if h.s.Stat == stat {
+			g.staticPart(h.src, h.s, stat, p, subject, add)
+		}
+	}
+	return out
 }
 
 // lasts is how long the boost lasts.

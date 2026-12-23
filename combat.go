@@ -384,7 +384,8 @@ func (g *Game) staleMaxHP() error {
 	return nil
 }
 
-// hpStatic is a static in play that changes a max HP, and its card.
+// hpStatic is a static in play and its object: checkMaxHP lists the
+// ones that change a max HP (hpStatics), a view all (staticsInPlay).
 type hpStatic struct {
 	src ObjectID
 	s   *Static
