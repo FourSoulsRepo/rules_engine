@@ -7,7 +7,7 @@ The rules engine has two Go fuzz targets in `fuzz_test.go`, and three more with 
 An input is a seed, a player count and a list of bytes. The game is set up from the seed. At each step the engine lists what the waiting player may do (`Allowed`), and the next byte picks one of those intents. After every step the harness checks:
 
 * the intent the engine offered is accepted (`Step` does not refuse it);
-* `CheckInvariants()` passes: every object is in exactly one place matching its zone, no negative cents or damage, slot tops are in play, every object, seat, card and ability the state names exists, and the game is waiting on someone ([Rules engine](Rules-engine), Load validation);
+* `CheckInvariants()` passes: every object is in exactly one place matching its zone, no negative cents or damage, slot tops are in play, every object, seat, card and ability the state names exists, the game is waiting on someone, and the last max HP cache is the current max HP (EV-16) ([Rules engine](Rules-engine), Load validation);
 * nothing any viewer receives, view or events, names a card hidden from them (A-07, `enginetest.LeakWatch`; see below);
 * every object whose zone, damage or charge changed, and every player whose cents, damage or soul value changed, is named by one of the step's events (`CheckEvents`, 22.2 and 22.10; see below);
 * the engine does not panic, and the run loop settles (the `maxRunSteps` guard turns an endless loop into a panic). `Apply` recovers a panic as an `*InternalError` (ADR 048), so it shows as a refused intent whose text holds the panic and its stack.
@@ -69,7 +69,7 @@ What a viewer may still be told, each with its rule, is listed on `LeakWatch`: t
 
 ## Saves at a nested question
 
-`playSets` (so `FuzzSets`, `FuzzFocusedSets`, `FuzzChallengeSets`) and `TestSimulations` also save and load the game whenever a nested question waits (`Game.NestedAsk`, 19.177): one asked inside another effect, such as Gimpy's "Loot 1, then discard" or Plan C's `DestroyThis`. The loaded twin must have the same whole-state checksum, then step with the same intents and stay the same until no nested question waits (`loadCheck`, `cards/load_check_test.go`). `TestSimulations` logs how many such saves it made and for how many cards; 100 games reach about 30 cards. The input that found 19.143 and 19.177 is in the `FuzzSets` corpus (`55bb281b0c9ed398`).
+`playSets` (so `FuzzSets`, `FuzzFocusedSets`, `FuzzChallengeSets`) and `TestSimulations` also save and load the game whenever a nested question waits (`Game.NestedAsk`, 19.177): one asked inside another effect, such as Gimpy's "Loot 1, then discard" or Plan C's `DestroyThis`. `Load` itself checks the replay ends in the saved game's checksum (`sum`, EV-14). The loaded twin must have the same whole-state checksum, then step with the same intents and stay the same until no nested question waits (`loadCheck`, `cards/load_check_test.go`). `TestSimulations` logs how many such saves it made and for how many cards; 100 games reach about 30 cards. The input that found 19.143 and 19.177 is in the `FuzzSets` corpus (`55bb281b0c9ed398`).
 
 ## Targets
 

@@ -380,5 +380,6 @@ func TestMinionSlotsRemoved(t *testing.T) {
 	if nid := tb.G.MinionFromDeck(); !tb.G.IsMinion(nid) || tb.G.Object(nid).Zone.Index != 2 {
 		t.Errorf("a new minion gets a new slot: %+v", tb.G.Object(nid))
 	}
+	tb.G.Run() // a direct placement: the last max HP catches up as after Apply (EV-16)
 	checkInvariants(t, tb.G)
 }

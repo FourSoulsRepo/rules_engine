@@ -25,12 +25,24 @@ type ReplayStep struct {
 	Apply bool `json:"apply,omitempty"`
 }
 
-// saveForm is the saved form: the clean state, and the steps to
-// replay after it when a nested ask waits. Replay comes last, so a save
-// without it is the state's JSON alone.
+// saveForm is the saved form: the clean state, the forced dice and
+// picks left, and the steps to replay after it when a nested ask waits.
+// The extra fields come last and are omitted when empty, so a regular
+// game's save is the state's JSON alone.
 type saveForm struct {
 	*Game
+	// Rolls and Picks are the forced dice and picks still to come
+	// (Setup.Rolls in tutorials and tests, a situation's setup.random).
+	// They are not part of the state, so not of its Checksum or a
+	// Clone; a save keeps them so a loaded game rolls as the played one
+	// would (EV-13). At a nested ask they are the origin's.
+	Rolls  []int        `json:"forced_rolls,omitempty"`
+	Picks  []string     `json:"forced_picks,omitempty"`
 	Replay []ReplayStep `json:"replay,omitempty"`
+	// Sum is the game's whole Checksum at a nested-ask save; Load checks
+	// that the replay ends there (EV-14). A save from before it has none
+	// and is not checked.
+	Sum uint64 `json:"sum,omitempty"`
 }
 
 // tracking is what a game keeps in memory to save at a nested ask: a
@@ -91,7 +103,7 @@ func (g *Game) afterApply(in Intent) {
 // replays them (19.177).
 func (g *Game) Save() ([]byte, error) {
 	if g.clean() {
-		data, err := json.Marshal(g)
+		data, err := json.Marshal(saveForm{Game: g, Rolls: g.forcedRolls, Picks: g.forcedPicks})
 		if err != nil {
 			return nil, fmt.Errorf("save: %w", err)
 		}
@@ -101,7 +113,12 @@ func (g *Game) Save() ([]byte, error) {
 	if err := g.moveOrigin(); err != nil {
 		return nil, err
 	}
-	data, err := json.Marshal(saveForm{Game: g.originGame(), Replay: g.saved.since})
+	sum, err := g.Checksum()
+	if err != nil {
+		return nil, fmt.Errorf("save: %w", err)
+	}
+	side := g.saved.side
+	data, err := json.Marshal(saveForm{Game: g.originGame(), Rolls: side.rolls, Picks: side.picks, Replay: g.saved.since, Sum: sum})
 	if err != nil {
 		return nil, fmt.Errorf("save: %w", err)
 	}
@@ -189,6 +206,8 @@ func (g *Game) loadState(data []byte) (*Game, error) {
 // definitions are not part of the saved state. A save made while a
 // nested ask waits replays its steps after the clean state (19.177).
 // A state that breaks an invariant is refused with ErrInvalidState.
+// A replay that does not end in the saved game's Checksum is refused
+// with ErrIncompatible: the steps ran differently here (EV-14).
 func Load(data []byte, sets ...CardSet) (*Game, error) {
 	var g Game
 	s := saveForm{Game: &g}
@@ -207,25 +226,35 @@ func Load(data []byte, sets ...CardSet) (*Game, error) {
 		return nil, fmt.Errorf("load: %w", err)
 	}
 	g.cards = idx
+	g.forcedRolls, g.forcedPicks = s.Rolls, s.Picks
 	// The clean state is checked before its replay runs on it, and the
 	// game after it (ADR 048, Decision 5).
 	if err = g.CheckInvariants(); err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrInvalidState, err)
 	}
 	if len(s.Replay) == 0 {
-		g.saved = tracking{origin: slices.Clone(data)}
+		g.saved = tracking{origin: slices.Clone(data), side: g.side()}
 		return &g, nil
 	}
 	origin, err := json.Marshal(&g)
 	if err != nil {
 		return nil, fmt.Errorf("load: %w", err)
 	}
-	g.saved = tracking{origin: origin}
+	g.saved = tracking{origin: origin, side: g.side()}
 	if err := g.replaySteps(s.Replay); err != nil {
 		return nil, fmt.Errorf("load: %w", err)
 	}
 	if err := g.CheckInvariants(); err != nil {
 		return nil, fmt.Errorf("%w: after the replay: %w", ErrInvalidState, err)
+	}
+	if s.Sum != 0 {
+		sum, err := g.Checksum()
+		if err != nil {
+			return nil, fmt.Errorf("load: %w", err)
+		}
+		if sum != s.Sum {
+			return nil, fmt.Errorf("%w: its replay ends in another state than the saved game's", ErrIncompatible)
+		}
 	}
 	return &g, nil
 }

@@ -409,17 +409,20 @@ type Game struct {
 	// saved keeps the last clean state for a save at a nested ask
 	// (19.177; not saved).
 	saved tracking
-	// maxHP is the max HP at the last checkMaxHP (R-MECH-21; not saved).
+	// maxHP is the max HP at the last checkMaxHP (R-MECH-21; not saved:
+	// between Apply calls it is the current max HP, EV-16).
 	maxHP map[hpKey]int
 
 	cards  cardIndex
 	events []Event
 	// forcedRolls lets tests and tutorials decide dice results (Setup.Rolls);
-	// never set in regular games.
+	// never set in regular games. Not in the state's JSON, so not in
+	// Checksum or a Clone; Save keeps what is left beside it (EV-13).
 	forcedRolls []int
 	// forcedPicks name the next random picks by option label (24.30):
 	// only a situation's setup.random sets them, never a game. pickErr
 	// is the first forced pick that was no option; the runner reports it.
+	// Save keeps the picks left, as the rolls; not the count or error.
 	forcedPicks []string
 	pickCount   int
 	pickErr     error

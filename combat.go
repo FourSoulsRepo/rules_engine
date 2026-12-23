@@ -1,6 +1,7 @@
 package rulesengine
 
 import (
+	"fmt"
 	"slices"
 )
 
@@ -338,6 +339,49 @@ func (g *Game) checkMaxHP() {
 			}
 		}
 	}
+}
+
+// staleMaxHP reports a last max HP that is not the current one. Between
+// Apply calls the last max HP is always current (run brings it up to
+// date), so a save, which leaves it out, loses nothing (EV-16). A game
+// that never checked yet (just loaded) or is over has nothing to compare.
+func (g *Game) staleMaxHP() error {
+	if g.maxHP == nil || g.Over {
+		return nil
+	}
+	in := g.inPlay()
+	var buf [8]hpStatic
+	hs := g.hpStatics(in, buf[:0])
+	n := 0
+	same := func(k hpKey, m int) error {
+		n++
+		if was, ok := g.maxHP[k]; !ok || was != m {
+			return fmt.Errorf("the last max HP of %+v is %d (kept %v), the current %d (EV-16)", k, was, ok, m)
+		}
+		return nil
+	}
+	for i := range g.Players {
+		p := PlayerID(i)
+		if err := same(hpKey{p: p}, g.def(g.Players[i].Character).HP+g.hpBonus(hs, StatPlayerHP, p, 0)); err != nil {
+			return err
+		}
+	}
+	for _, id := range in {
+		if _, ok := g.characterOf(id); ok || g.def(id).HP == 0 {
+			continue
+		}
+		m := g.def(id).HP
+		if g.Object(id).Role == RoleMonster {
+			m += g.hpBonus(hs, StatMonsterHP, NoPlayer, id)
+		}
+		if err := same(hpKey{id: id}, m); err != nil {
+			return err
+		}
+	}
+	if len(g.maxHP) != n {
+		return fmt.Errorf("the last max HP keeps %d entries, %d have HP now (EV-16)", len(g.maxHP), n)
+	}
+	return nil
 }
 
 // hpStatic is a static in play that changes a max HP, and its card.

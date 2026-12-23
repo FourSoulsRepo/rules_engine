@@ -219,7 +219,10 @@ func (g *Game) inOpenActionPhase() bool {
 // times that (ADR 048, Decision 3). Apply recovers the panic.
 const maxRunSteps = 10000
 
-// run does automatic work until the engine needs input.
+// run does automatic work until the engine needs input. When it stops
+// on a prompt, the last max HP is brought up to date (R-MECH-21): a save
+// leaves it out, so between Apply calls it must be the current max HP,
+// or a loaded game would miss a drop the played one sees (EV-16).
 func (g *Game) run() {
 	for steps := 0; !g.Over && g.Waiting.Kind == PromptNone; steps++ {
 		if steps > maxRunSteps {
@@ -257,6 +260,9 @@ func (g *Game) run() {
 		}
 		g.Turn.Entered = true
 		g.enterStep()
+	}
+	if !g.Over {
+		g.checkMaxHP()
 	}
 }
 

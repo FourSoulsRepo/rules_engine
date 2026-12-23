@@ -17,6 +17,10 @@ type StepRecord struct {
 	Intent   Intent  `json:"intent"`
 	Events   []Event `json:"events"`
 	Checksum uint64  `json:"checksum"`
+	// Full is the whole state's Checksum after the step, when the caller
+	// keeps it; a replay then checks it too (EV-15). Step leaves it 0: a
+	// full sum costs an encode of the whole state.
+	Full uint64 `json:"full,omitempty"`
 }
 
 // anchorEvery is how many steps pass between full-state checks: the
@@ -153,6 +157,11 @@ func Replay(s Setup, steps []StepRecord) (*Game, error) {
 // steps before k (ADR 020, item 7). The base keeps the RNG, so the
 // rebuilt game rolls and shuffles as it did then (N-12, item 7). The
 // same card sets as for Load must be given.
+//
+// A step's Checksum covers the whole state only every anchorEvery
+// steps; a step with Full set is checked against the whole state too.
+// A rollback that sets Full on its last step knows the rebuilt game is
+// the one played then (EV-15).
 func ReplayFrom(state []byte, steps []StepRecord, sets ...CardSet) (*Game, error) {
 	g, err := Load(state, sets...)
 	if err != nil {
@@ -171,6 +180,16 @@ func (g *Game) replay(steps []StepRecord) error {
 		}
 		if got.Checksum != st.Checksum {
 			return fmt.Errorf("step %d: %w", i, ErrMismatch)
+		}
+		if st.Full == 0 {
+			continue
+		}
+		full, err := g.Checksum()
+		if err != nil {
+			return fmt.Errorf("replay step %d: %w", i, err)
+		}
+		if full != st.Full {
+			return fmt.Errorf("step %d: the whole state: %w", i, ErrMismatch)
 		}
 	}
 	return nil

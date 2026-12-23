@@ -88,6 +88,7 @@ func TestApplyRecoversPanic(t *testing.T) {
 	if len(g.asks) != len(before.asks) || len(g.events) != 0 {
 		t.Errorf("asks %d (before %d), events %d", len(g.asks), len(before.asks), len(g.events))
 	}
+	before.forcedRolls = []int{4, 5} // a Clone leaves them out; a save keeps them (EV-13)
 	want, err := before.Save()
 	if err != nil {
 		t.Fatal(err)

@@ -31,7 +31,10 @@ func (g *Game) CheckInvariants() (err error) {
 	if err := g.checkAsks(); err != nil {
 		return err
 	}
-	return g.checkZones()
+	if err := g.checkZones(); err != nil {
+		return err
+	}
+	return g.staleMaxHP()
 }
 
 // checkZones: every object sits in the one list its zone names, and the
