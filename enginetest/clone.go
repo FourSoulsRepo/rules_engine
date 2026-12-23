@@ -127,10 +127,21 @@ var cloneMarks = func() map[string]map[string]string {
 // pointer of the copy may be the game's, and a nil one stays nil.
 // Fields marked "!" in CloneRules are skipped.
 func NoSharing(g, c *engine.Game) error {
-	return noSharing(reflect.ValueOf(g).Elem(), reflect.ValueOf(c).Elem(), "Game")
+	return noSharing(reflect.ValueOf(g).Elem(), reflect.ValueOf(c).Elem(), "Game", "")
 }
 
-func noSharing(a, b reflect.Value, path string) error {
+// NoSharingSnapshot is NoSharing for a copy made by Snapshot or
+// SnapshotInto: it has no save log on purpose (EV-53), so Game.saved
+// is left out.
+func NoSharingSnapshot(g, c *engine.Game) error {
+	return noSharing(reflect.ValueOf(g).Elem(), reflect.ValueOf(c).Elem(), "Game", "Game.saved")
+}
+
+// noSharing is NoSharing at path; the field at path skip is left out.
+func noSharing(a, b reflect.Value, path, skip string) error {
+	if path == skip {
+		return nil
+	}
 	switch a.Kind() {
 	case reflect.Slice, reflect.Map, reflect.Pointer, reflect.Interface:
 		if a.IsNil() != b.IsNil() {
@@ -139,10 +150,10 @@ func noSharing(a, b reflect.Value, path string) error {
 		if a.IsNil() {
 			return nil
 		}
-		return sameShape(a, b, path)
+		return sameShape(a, b, path, skip)
 	case reflect.Array:
 		for i := range a.Len() {
-			if err := noSharing(a.Index(i), b.Index(i), fmt.Sprintf("%s[%d]", path, i)); err != nil {
+			if err := noSharing(a.Index(i), b.Index(i), fmt.Sprintf("%s[%d]", path, i), skip); err != nil {
 				return err
 			}
 		}
@@ -156,7 +167,7 @@ func noSharing(a, b reflect.Value, path string) error {
 			if mark == "!" {
 				continue
 			}
-			if err := noSharing(a.Field(i), b.Field(i), path+"."+name); err != nil {
+			if err := noSharing(a.Field(i), b.Field(i), path+"."+name, skip); err != nil {
 				return err
 			}
 		}
@@ -167,19 +178,19 @@ func noSharing(a, b reflect.Value, path string) error {
 
 // sameShape checks a non-nil slice, map, pointer or interface value
 // and what it holds.
-func sameShape(a, b reflect.Value, path string) error {
+func sameShape(a, b reflect.Value, path, skip string) error {
 	if a.Kind() != reflect.Interface && (a.Kind() != reflect.Slice || a.Cap() > 0) && a.Pointer() == b.Pointer() {
 		return fmt.Errorf("%s: the copy shares it", path)
 	}
 	switch a.Kind() {
 	case reflect.Pointer, reflect.Interface:
-		return noSharing(a.Elem(), b.Elem(), path)
+		return noSharing(a.Elem(), b.Elem(), path, skip)
 	case reflect.Slice:
 		if a.Len() != b.Len() {
 			return fmt.Errorf("%s: %d elements, copy %d", path, a.Len(), b.Len())
 		}
 		for i := range a.Len() {
-			if err := noSharing(a.Index(i), b.Index(i), fmt.Sprintf("%s[%d]", path, i)); err != nil {
+			if err := noSharing(a.Index(i), b.Index(i), fmt.Sprintf("%s[%d]", path, i), skip); err != nil {
 				return err
 			}
 		}
@@ -190,7 +201,7 @@ func sameShape(a, b reflect.Value, path string) error {
 			if !bv.IsValid() {
 				return fmt.Errorf("%s: the copy lacks key %v", path, iter.Key())
 			}
-			if err := noSharing(iter.Value(), bv, fmt.Sprintf("%s[%v]", path, iter.Key())); err != nil {
+			if err := noSharing(iter.Value(), bv, fmt.Sprintf("%s[%v]", path, iter.Key()), skip); err != nil {
 				return err
 			}
 		}

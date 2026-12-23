@@ -39,12 +39,40 @@ func (g *Game) Snapshot() *Game {
 	return g.clone(false)
 }
 
+// SnapshotInto is Snapshot written over dst, a game no one uses any
+// more: dst's object list is reused when it has room, so a bot that
+// copies a world for every playout makes most of its copies without
+// garbage (GR-40, GR-41). The result is the same game Snapshot gives:
+// the same save bytes and checksum, sharing nothing with g.
+//
+// dst must be a copy made by Snapshot, Clone or SnapshotInto, or nil,
+// which makes a new one. Whatever dst was is lost, and so is anything
+// read from it that points into it (a *Object). It returns dst.
+func (g *Game) SnapshotInto(dst *Game) *Game {
+	if dst == nil {
+		return g.Snapshot()
+	}
+	if dst == g {
+		panic("rulesengine: SnapshotInto of a game into itself")
+	}
+	g.cloneTo(dst, false, dst.Objects)
+	return dst
+}
+
 // clone is Clone; with keepSaved false it is Snapshot: the copy keeps
 // no save tracking (saved) and logs none (19.213, EV-53).
 func (g *Game) clone(keepSaved bool) *Game {
-	c := *g
+	c := new(Game)
+	g.cloneTo(c, keepSaved, nil)
+	return c
+}
+
+// cloneTo writes the copy of clone into c. objs is an object list c may
+// reuse (SnapshotInto); nil makes a new one.
+func (g *Game) cloneTo(c *Game, keepSaved bool, objs []Object) {
+	*c = *g
 	c.Players = clonePlayers(g.Players)
-	c.Objects = cloneObjects(g.Objects)
+	c.Objects = cloneObjectsInto(objs, g.Objects)
 	for i := range g.Decks {
 		c.Decks[i] = slices.Clone(g.Decks[i])
 		c.Discards[i] = slices.Clone(g.Discards[i])
@@ -98,7 +126,6 @@ func (g *Game) clone(keepSaved bool) *Game {
 	c.forcedRolls = nil
 	c.forcedPicks, c.pickCount, c.pickErr = nil, 0, nil
 	c.changes = nil // the event check's log (TakeSnapshot) stays with the game
-	return &c
 }
 
 // cloneEach copies a slice, each element by one; nil stays nil and
@@ -139,13 +166,22 @@ func clonePlayers(ps []Player) []Player {
 // the whole list again (EV-52). 32 objects are about 11 KB.
 const objectsRoom = 32
 
-// cloneObjects copies the objects in one go, with spare room for new
-// ones; each rare part gets its own (ADR 050). nil stays nil.
-func cloneObjects(objs []Object) []Object {
+// cloneObjectsInto copies the objects in one go, with spare room for
+// new ones; each rare part gets its own (ADR 050). nil stays nil. The
+// copy goes into buf when it has that room and is not objs' own list;
+// buf's old objects past the copy are cleared, so a later move sees an
+// empty slot, as in a new list.
+func cloneObjectsInto(buf, objs []Object) []Object {
 	if objs == nil {
 		return nil
 	}
-	out := make([]Object, len(objs), len(objs)+objectsRoom)
+	var out []Object
+	if cap(buf) >= len(objs)+objectsRoom && (cap(objs) == 0 || &buf[:1][0] != &objs[:1][0]) {
+		out = buf[:len(objs)]
+		clear(out[len(objs):cap(out)])
+	} else {
+		out = make([]Object, len(objs), len(objs)+objectsRoom)
+	}
 	copy(out, objs)
 	for i := range out {
 		o := &out[i]

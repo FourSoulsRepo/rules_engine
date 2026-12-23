@@ -39,6 +39,7 @@ Each op is one pass over all the games or all the states. Besides Go's own per-o
 | `BenchmarkReplayFrom` | step | A rollback: the longest game (2,000 steps) replayed from the state after its setup. |
 | `BenchmarkGrowth` | call | `Clone`, `Save`, `ViewBase` and `Checksum` of one 4-player game at step 0, 1,000 and 4,000. `Save` also reports the save's size, `save-B`. |
 | `BenchmarkClone` | op | `Clone` of one 4-player game after 300 steps (`clone_test.go`). |
+| `BenchmarkSnapshot`, `BenchmarkSnapshotInto` | op | The same game by `Snapshot`, and by `SnapshotInto` into one used copy, as a bot's playouts copy (`snapshot_into_test.go`, GR-40). On an idle M4: 12.5 µs, 91 KB, 41 allocs; and 6.7 µs, 9.3 KB, 40 allocs. |
 | `BenchmarkImagine` | op | One seat's imagined world after 300 and 3,000 steps (`imagine_test.go`). |
 
 `BenchmarkServerEngine` builds `ViewBase` once per action. The server built it twice until review finding EV-41 (step 34.11), so before that fix its real cost was about one `ViewBase` higher.
