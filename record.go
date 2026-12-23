@@ -27,7 +27,11 @@ const anchorEvery = 100
 // checksum extends the history chain; on an anchor step it also covers
 // the whole state, so a state that differs without showing in the
 // history is caught there.
+//
+// The record and the chain hold the clean intent, as Apply sees it
+// (ADR 048, Decision 1).
 func (g *Game) Step(in Intent) (StepRecord, error) {
+	in = in.canonical()
 	ev, err := g.Apply(in)
 	if err != nil {
 		return StepRecord{}, err

@@ -21,6 +21,8 @@ events, err = g.Apply(intent)                // validate, then run until input i
 
 `Apply` either refuses the intent with a `RuleError` (rule ID plus reason, state unchanged) or applies it and runs automatic work until the game waits on a player again. The engine never picks for a player, even when only one option exists.
 
+`Apply` first makes the intent canonical (`Intent.canonical`, `intentUses` in `prompt.go`, ADR 048, Decision 1): it keeps `Player`, `Kind` and only the fields the kind uses, and clears the rest. `Discard`, `PlayLoot` and `Order` keep `Objects`; `Choose` keeps `Choice`; `Activate` keeps `Objects` and `Choice`; `Give` keeps `Choice` and `Amount`; `Pass`, `EndTurn`, `Attack`, `Purchase` and `Throw` keep none. The check, the save log and `Step`'s chain and `StepRecord` all see the clean intent, so junk a client sends (thousands of object ids, huge numbers) is never stored and every honest intent hashes the same (EV-01). The caller's value is not changed. Tests: `TestCanonicalIntents` (`cards/intent_canonical_test.go`), one per kind, and `TestCanonicalApplyLog`.
+
 ## State
 
 `Game` (`state.go`) is plain data that encodes to JSON:

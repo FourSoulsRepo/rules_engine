@@ -2,6 +2,7 @@ package rulesengine
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -95,6 +96,38 @@ type Intent struct {
 	Amount int `json:"amount,omitempty"`
 }
 
+// intentFields are the fields each kind uses besides Player and Kind,
+// from check and apply (ADR 048, Decision 1).
+type intentFields struct{ objects, choice, amount bool }
+
+var intentUses = map[IntentKind]intentFields{
+	IntentDiscard:  {objects: true},
+	IntentPlayLoot: {objects: true},
+	IntentChoose:   {choice: true},
+	IntentActivate: {objects: true, choice: true},
+	IntentOrder:    {objects: true},
+	IntentGive:     {choice: true, amount: true},
+	// Pass, EndTurn, Attack, Purchase and Throw use none.
+}
+
+// canonical returns the intent with only the fields its kind uses:
+// Player and Kind always, the rest zero (ADR 048, Decision 1). Objects
+// is a copy, so the intent shares nothing with in.
+func (in Intent) canonical() Intent {
+	use := intentUses[in.Kind]
+	out := Intent{Player: in.Player, Kind: in.Kind}
+	if use.objects {
+		out.Objects = slices.Clone(in.Objects)
+	}
+	if use.choice {
+		out.Choice = in.Choice
+	}
+	if use.amount {
+		out.Amount = in.Amount
+	}
+	return out
+}
+
 // RuleError explains why an intent is not allowed, citing a rule ID.
 // Reason is for developers and logs, in English; Say, if set, is the
 // same in a few words for the player (15.29, ADR 021).
@@ -139,7 +172,13 @@ func (g *Game) PromptFor(p PlayerID) Prompt {
 // Apply checks an intent and, if allowed, runs the game until it needs
 // input again. It returns what happened, in order. On error the state is
 // unchanged.
+//
+// It first clears the fields the intent's kind does not use (see
+// canonical); the check, the save log and Step's record and chain all
+// see only the clean intent (ADR 048, Decision 1). The caller's value is
+// not changed.
 func (g *Game) Apply(in Intent) ([]Event, error) {
+	in = in.canonical()
 	if err := g.check(in); err != nil {
 		return nil, err
 	}
