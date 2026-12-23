@@ -1,0 +1,17 @@
+{
+  "title": "Shell Game: Isaac pays 3¢ and rolls a 6; he gains a treasure, the room goes to discard and White Champions refills the slot",
+  "source": ["card shell_game", "R-ABIL-24", "R-CARD-36", "R-SHOP-06"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "cents": 3}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rooms": ["shell_game"],
+    "rolls": [6],
+    "decks": {"treasure": ["book_of_sin"], "room": ["white_champions"]}
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "shell_game"}
+  ],
+  "expect": {"allowed": true, "resolved_rolls": [6], "after": [{"player": 0, "cents": 0, "items": ["book_of_sin"]}], "discards": {"room": ["shell_game"]}, "monsters": [{"card": "white_champions"}]}
+}

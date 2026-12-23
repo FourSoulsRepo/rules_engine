@@ -1,0 +1,15 @@
+{
+  "title": "Isaac's Spindown Dice is spent; at the end of his turn it rolls 2, so it stays spent",
+  "source": ["card spindown_dice", "R-ABIL-24", "R-TURN-10"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["spindown_dice"], "deactivated": ["spindown_dice"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rolls": [2]
+  },
+  "steps": [
+    {"player": 0, "kind": "end_turn"}
+  ],
+  "expect": {"allowed": true, "active": 1, "resolved_rolls": [2], "after": [{"player": 0, "deactivated": ["spindown_dice"]}]}
+}

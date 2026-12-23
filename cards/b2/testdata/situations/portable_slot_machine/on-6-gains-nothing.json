@@ -1,0 +1,13 @@
+{
+  "title": "Isaac pays 3¢ for Portable Slot Machine and rolls a 6: the card lists no 5-6, so does he gain nothing?",
+  "source": ["card portable_slot_machine", "R-ABIL-07"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["portable_slot_machine"], "cents": 3}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rolls": [6]
+  },
+  "action": {"player": 0, "kind": "activate", "card": "portable_slot_machine"},
+  "expect": {"allowed": true, "resolved_rolls": [6], "after": [{"player": 0, "cents": 0, "hand": 0}]}
+}

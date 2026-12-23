@@ -1,0 +1,14 @@
+{
+  "title": "Isaac destroys Pandora's Box and rolls a 3: does he kill the Leech he picks and gain its reward, loot 1?",
+  "source": ["card pandoras_box", "card leech", "R-MECH-03", "R-DEATH-06"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["pandoras_box"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "decks": {"monster": ["pooter"]},
+    "rolls": [3]
+  },
+  "action": {"player": 0, "kind": "activate", "card": "pandoras_box", "choices": ["leech"]},
+  "expect": {"allowed": true, "resolved_rolls": [3], "discards": {"treasure": ["pandoras_box"], "monster": ["leech"]}, "monsters": [{"card": "leech", "dead": true}, {"card": "fly"}, {"card": "pooter"}], "after": [{"player": 0, "cents": 0, "hand": 1, "items": [], "souls": 0}]}
+}

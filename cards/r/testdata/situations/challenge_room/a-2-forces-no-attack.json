@@ -1,0 +1,18 @@
+{
+  "title": "Challenge Room: Isaac kills the Fly and the room rolls 2, so he owes no attack and may end the turn (he keeps the room)",
+  "source": ["card challenge_room", "card fly", "R-ABIL-24", "R-CARD-36", "R-TURN-12"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rooms": ["challenge_room"],
+    "decks": {"monster": ["clotty"]},
+    "rolls": [6, 2]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["fly"], "expect": {"allowed": true, "resolved_rolls": [6, 2], "attacks": 0, "monsters": [{"card": "fly", "dead": true}]}},
+    {"player": 0, "kind": "end_turn", "expect": {"allowed": true, "active": 1}, "choices": ["ask.keep"]}
+  ],
+  "expect": {"allowed": true}
+}

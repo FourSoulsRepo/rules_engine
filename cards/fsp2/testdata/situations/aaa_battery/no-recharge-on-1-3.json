@@ -1,0 +1,14 @@
+{
+  "title": "Isaac's Mystery Sack is spent; at the end of his turn AAA Battery rolls a 2: does the Sack stay spent?",
+  "source": ["card aaa_battery", "R-TURN-10"],
+  "sets": ["b2", "fsp2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["aaa_battery", "mystery_sack"], "deactivated": ["mystery_sack"]}, {"character": "cain"}],
+    "active": 0,
+    "rolls": [2]
+  },
+  "steps": [
+    {"player": 0, "kind": "end_turn"}
+  ],
+  "expect": {"allowed": true, "resolved_rolls": [2], "active": 1, "after": [{"player": 0, "deactivated": ["mystery_sack"]}]}
+}

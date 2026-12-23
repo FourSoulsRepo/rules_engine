@@ -1,0 +1,17 @@
+{
+  "title": "Beggar: Isaac pays 3¢ and rolls a 5; he loots 2 and the Beggar stays",
+  "source": ["card beggar", "R-ABIL-24", "R-CARD-36"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "cents": 3}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rooms": ["beggar"],
+    "rolls": [5],
+    "decks": {"loot": ["a_penny", "a_dime"]}
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "beggar"}
+  ],
+  "expect": {"allowed": true, "resolved_rolls": [5], "after": [{"player": 0, "cents": 0, "hand_cards": ["a_penny", "a_dime"], "items": []}], "discards": {"room": []}, "monsters": [{"card": "beggar"}]}
+}

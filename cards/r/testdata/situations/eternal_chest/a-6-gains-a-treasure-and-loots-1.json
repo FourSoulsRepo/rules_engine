@@ -1,0 +1,17 @@
+{
+  "title": "Eternal Chest: Isaac discards A Penny! and rolls a 6; he gains a treasure and loots 1",
+  "source": ["card eternal_chest", "R-ABIL-07", "R-MECH-25", "R-ABIL-24", "R-CARD-36"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "hand": ["a_penny"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rooms": ["eternal_chest"],
+    "rolls": [6],
+    "decks": {"treasure": ["book_of_sin"], "loot": ["a_dime"]}
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "eternal_chest", "choices": ["a_penny"]}
+  ],
+  "expect": {"allowed": true, "resolved_rolls": [6], "after": [{"player": 0, "cents": 0, "hand_cards": ["a_dime"], "items": ["book_of_sin"]}], "discards": {"loot": ["a_penny"], "room": []}}
+}

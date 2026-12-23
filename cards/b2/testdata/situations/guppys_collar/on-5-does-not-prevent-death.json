@@ -1,0 +1,15 @@
+{
+  "title": "Isaac has Guppy's Collar and kills himself with XIII. Death on his turn; the Collar rolls 5: does he die, lose the Collar to the death penalty, and his turn end?",
+  "source": ["card guppys_collar", "card xiii_death", "R-DEATH-14", "R-DEATH-16"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["guppys_collar"], "hand": ["xiii_death"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rolls": [5]
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "xiii_death", "choices": ["player 1 (isaac)", "guppys_collar"]}
+  ],
+  "expect": {"allowed": true, "resolved_rolls": [5], "active": 1, "events": [{"kind": "died", "player": 0}], "discards": {"treasure": ["guppys_collar"]}, "after": [{"player": 0, "items": []}]}
+}

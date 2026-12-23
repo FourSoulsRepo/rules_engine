@@ -1,0 +1,17 @@
+{
+  "title": "Key Master: Isaac discards A Penny! and rolls a 4; the card pays only on 5-6, so he gains nothing",
+  "source": ["card key_master", "R-ABIL-07", "R-ABIL-24", "R-CARD-36"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "hand": ["a_penny"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rooms": ["key_master"],
+    "decks": {"treasure": ["book_of_sin"]},
+    "rolls": [4]
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "key_master", "choices": ["a_penny"]}
+  ],
+  "expect": {"allowed": true, "resolved_rolls": [4], "after": [{"player": 0, "items": [], "hand": 0, "cents": 0}], "discards": {"loot": ["a_penny"]}, "decks": {"treasure": ["book_of_sin"]}}
+}

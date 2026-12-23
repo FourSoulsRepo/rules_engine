@@ -1,0 +1,15 @@
+{
+  "title": "Cain's Blood Puppy is level 10; at the start of his turn it deals 1 damage to Big Spider, then rolls 2, so Cain dies, his death penalty destroys the Puppy and his turn ends, healing Big Spider",
+  "source": ["card blood_puppy", "R-ABIL-24", "R-TURN-03", "R-DEATH-14", "R-DEATH-16", "R-TURN-13"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain", "items": ["blood_puppy"], "counters": [{"card": "blood_puppy", "name": "level", "count": 10}]}],
+    "active": 0,
+    "monsters": ["big_spider", "leech"],
+    "rolls": [2]
+  },
+  "steps": [
+    {"player": 0, "kind": "end_turn", "choices": ["blood_puppy: LV10: At the start of your turn roll- 1-3: You die.", "big_spider", "blood_puppy"]}
+  ],
+  "expect": {"allowed": true, "active": 0, "resolved_rolls": [2], "events": [{"kind": "died", "player": 1}, {"kind": "damaged"}], "monsters": [{"card": "big_spider", "damage": 0}], "after": [{"player": 1, "items": []}], "discards": {"treasure": ["blood_puppy"]}}
+}

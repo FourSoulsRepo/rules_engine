@@ -1,0 +1,17 @@
+{
+  "title": "I Am Error (room): at the start of Cain's turn he rolls a 3 and rerolls his Spoon Bender: it is destroyed and he gains Book of Sin",
+  "source": ["card i_am_error_r", "R-TURN-03", "R-TURN-04", "R-ABIL-24", "R-CARD-36", "R-MECH-48"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain", "items": ["spoon_bender"], "hand": ["bomb"]}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rooms": ["i_am_error_r"],
+    "decks": {"treasure": ["book_of_sin"], "loot": ["a_dime"]},
+    "rolls": [3]
+  },
+  "steps": [
+    {"player": 0, "kind": "end_turn", "choices": ["spoon_bender"]}
+  ],
+  "expect": {"allowed": true, "active": 1, "resolved_rolls": [3], "monsters": [{"slot": 1, "card": "fly"}, {"slot": 2, "card": "leech"}], "discards": {"monster": [], "treasure": ["spoon_bender"]}, "after": [{"player": 1, "items": ["book_of_sin"], "hand_cards": ["bomb", "a_dime"]}]}
+}

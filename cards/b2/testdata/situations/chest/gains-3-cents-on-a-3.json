@@ -1,0 +1,13 @@
+{
+  "title": "Isaac reveals Chest and rolls a 3: does he gain 3¢?",
+  "source": ["card chest", "R-ATK-09"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly"],
+    "rolls": [3]
+  },
+  "action": {"player": 0, "kind": "reveal", "card": "chest"},
+  "expect": {"allowed": true, "resolved_rolls": [3], "discards": {"monster": ["chest"]}, "after": [{"player": 0, "cents": 3, "hand": 0}, {"player": 1, "cents": 0, "hand": 0, "damage": 0}]}
+}

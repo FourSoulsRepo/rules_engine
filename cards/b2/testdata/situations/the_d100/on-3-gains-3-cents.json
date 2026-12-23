@@ -1,0 +1,13 @@
+{
+  "title": "Isaac uses The D100 and rolls a 3: does he gain 3¢?",
+  "source": ["card the_d100", "card isaac"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["the_d100"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rolls": [3]
+  },
+  "action": {"player": 0, "kind": "activate", "card": "the_d100"},
+  "expect": {"allowed": true, "resolved_rolls": [3], "after": [{"player": 0, "deactivated": ["the_d100"], "hand": 0, "cents": 3}]}
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Isaac destroys Experimental Treatment and rolls a 5: he gains 2 treasure",
+  "source": ["card experimental_treatment", "R-ABIL-07", "R-ABIL-24"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["experimental_treatment"]}, {"character": "cain"}],
+    "active": 0,
+    "decks": {"treasure": ["spoon_bender", "book_of_sin"]},
+    "rolls": [5]
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "experimental_treatment"}
+  ],
+  "expect": {"allowed": true, "resolved_rolls": [5], "after": [{"player": 0, "items": ["spoon_bender", "book_of_sin"], "hand": 0, "cents": 0, "souls": 0}], "discards": {"treasure": ["experimental_treatment"]}}
+}

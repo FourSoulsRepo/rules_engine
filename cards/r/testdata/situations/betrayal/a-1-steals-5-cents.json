@@ -1,0 +1,25 @@
+{
+  "title": "Betrayal! refills the Fly's slot: Isaac chooses Cain and rolls 1, so he steals 5¢ of Cain's 7¢",
+  "source": ["card betrayal", "card fly", "card clotty", "R-ABIL-24", "R-MECH-38"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain", "cents": 7, "souls": ["monstro"]}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "decks": {"monster": ["betrayal", "clotty"]},
+    "rolls": [6, 1]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["fly", "player 2 (cain)"]}
+  ],
+  "expect": {
+    "allowed": true,
+    "resolved_rolls": [6, 1],
+    "after": [
+      {"player": 0, "cents": 6, "souls": 0},
+      {"player": 1, "cents": 2, "souls": 1, "soul_cards": ["monstro"]}
+    ],
+    "monsters": [{"card": "fly", "dead": true}, {"slot": 1, "card": "clotty"}],
+    "discards": {"monster": ["fly", "betrayal"]}
+  }
+}

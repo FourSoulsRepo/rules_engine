@@ -1,0 +1,16 @@
+{
+  "title": "Shell Game: Isaac pays 3¢ and rolls a 1; the card lists no 1, so nothing happens and the room stays",
+  "source": ["card shell_game", "R-ABIL-24", "R-CARD-36"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "cents": 3}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rooms": ["shell_game"],
+    "rolls": [1]
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "shell_game"}
+  ],
+  "expect": {"allowed": true, "resolved_rolls": [1], "after": [{"player": 0, "cents": 0, "hand": 0, "items": []}], "discards": {"room": []}, "monsters": [{"card": "shell_game"}]}
+}

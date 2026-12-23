@@ -521,8 +521,8 @@ An error (an unknown card, no open question) names the step too: `situation: ste
 
 ## What the runner does
 
-1. Builds the table; decks hold every card of the sets, shuffled with `seed`.
-2. Tries the action, or each step in turn. A refusal answers `allowed: false` with a rule ID, an English `reason` for developers, and `say`: the player's words as a message key with values (ADR 021), which each client shows in its language.
+1. Builds the table; decks hold every card of the sets, shuffled with `seed`. A table the engine could not play on is an error (EV-35): ¢ or damage below 0, a player's damage above their HP (R-MECH-16), or any other break `CheckInvariants` finds. `BuildTable` refuses the same.
+2. Tries the action, or each step in turn. After each step it runs `CheckInvariants`; a broken state is an error that names the step (`situation: step 2 (activate minus_purse): player 0 has -5 cents`), so a card bug can't hide behind checks that still match. A refusal answers `allowed: false` with a rule ID, an English `reason` for developers, and `say`: the player's words as a message key with values (ADR 021), which each client shows in its language.
 3. If allowed, answers the choices and lets every player pass until the stack is empty; for steps, see [When a step settles](#when-a-step-settles).
 4. With `expect` (top level or on a step), compares and lists any mismatch.
 

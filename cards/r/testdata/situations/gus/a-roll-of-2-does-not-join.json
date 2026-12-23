@@ -1,0 +1,18 @@
+{
+  "title": "Gus at 2 HP: Isaac attacks it and Cain rolls 2, so Cain makes no attack rolls; Isaac needs two hits to kill it",
+  "source": ["card gus", "R-MECH-04", "R-ATK-21", "R-ABIL-24", "R-CARD-36"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rooms": ["gus"],
+    "monster_damage": {"gus": 7},
+    "decks": {"room": ["white_champions"]},
+    "rolls": [2, 6, 6]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["gus"]}
+  ],
+  "expect": {"allowed": true, "resolved_rolls": [2, 6, 6], "after": [{"player": 0, "souls": 1, "soul_cards": ["gus"]}, {"player": 1, "souls": 0, "damage": 0}], "monsters": [{"card": "white_champions"}]}
+}

@@ -4,7 +4,7 @@ import engine "github.com/FourSoulsRepo/rules_engine"
 
 // Dinner (Passive Treasure Card)
 //
-//	{HP}
+//	+1{HP}
 var dinner = engine.CardDef{
 	Ref:     "dinner",
 	Kind:    engine.TreasureCard,

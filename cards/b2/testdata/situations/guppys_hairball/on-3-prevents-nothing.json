@@ -1,0 +1,15 @@
+{
+  "title": "Isaac has Guppy's Hairball and misses the Fly; the Hairball rolls 3: does he take the Fly's 1 damage, then kill it with a 6?",
+  "source": ["card guppys_hairball", "card fly", "R-ATK-11", "R-ATK-12", "R-ATK-13"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["guppys_hairball"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly"],
+    "rolls": [1, 3, 6]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["fly"]}
+  ],
+  "expect": {"allowed": true, "resolved_rolls": [1, 3, 6], "monsters": [{"card": "fly", "dead": true}], "after": [{"player": 0, "damage": 1, "cents": 1}]}
+}

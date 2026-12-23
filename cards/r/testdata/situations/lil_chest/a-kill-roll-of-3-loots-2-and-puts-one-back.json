@@ -1,0 +1,16 @@
+{
+  "title": "Isaac kills the Fly; Lil Chest rolls 3: he loots 2, then puts A Penny! from his hand on top of the loot deck",
+  "source": ["card lil_chest", "card fly", "R-ABIL-24"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["lil_chest"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly"],
+    "decks": {"loot": ["a_dime", "a_penny", "bomb"]},
+    "rolls": [6, 3]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["fly", "a_penny"]}
+  ],
+  "expect": {"allowed": true, "resolved_rolls": [6, 3], "monsters": [{"card": "fly", "dead": true}], "decks": {"loot": ["a_penny", "bomb"]}, "after": [{"player": 0, "cents": 1, "hand_cards": ["a_dime"]}]}
+}

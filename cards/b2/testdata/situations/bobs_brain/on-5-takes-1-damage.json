@@ -1,0 +1,13 @@
+{
+  "title": "Isaac has Bob's Brain and declares an attack; the brain rolls 5: does he take 1 damage, then kill the Fly?",
+  "source": ["card bobs_brain", "card fly", "R-ATK-02", "R-ATK-04", "R-ATK-12"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["bobs_brain"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rolls": [5, 6]
+  },
+  "action": {"player": 0, "kind": "attack", "choices": ["fly"]},
+  "expect": {"allowed": true, "resolved_rolls": [5, 6], "monsters": [{"card": "fly", "dead": true}, {"card": "leech", "damage": 0}], "after": [{"player": 0, "damage": 1, "cents": 1}, {"player": 1, "damage": 0}]}
+}

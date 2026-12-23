@@ -1,0 +1,13 @@
+{
+  "title": "Isaac destroys Pandora's Box and rolls a 4: does he loot 3?",
+  "source": ["card pandoras_box", "R-MECH-03"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["pandoras_box"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rolls": [4]
+  },
+  "action": {"player": 0, "kind": "activate", "card": "pandoras_box"},
+  "expect": {"allowed": true, "resolved_rolls": [4], "discards": {"treasure": ["pandoras_box"]}, "after": [{"player": 0, "cents": 0, "hand": 3, "items": [], "souls": 0}]}
+}

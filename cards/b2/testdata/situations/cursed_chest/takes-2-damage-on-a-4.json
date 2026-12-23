@@ -1,0 +1,13 @@
+{
+  "title": "Isaac with Breakfast (3 HP) reveals Cursed Chest and rolls a 4: does he take 2 damage?",
+  "source": ["card cursed_chest", "R-ATK-09", "card breakfast"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["breakfast"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly"],
+    "rolls": [4]
+  },
+  "action": {"player": 0, "kind": "reveal", "card": "cursed_chest"},
+  "expect": {"allowed": true, "resolved_rolls": [4], "discards": {"monster": ["cursed_chest"]}, "after": [{"player": 0, "items": ["breakfast"], "damage": 2, "hp": 1, "dead": false}, {"player": 1, "cents": 0, "hand": 0, "damage": 0}]}
+}

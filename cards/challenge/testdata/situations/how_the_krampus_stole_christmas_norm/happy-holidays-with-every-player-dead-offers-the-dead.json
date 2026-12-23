@@ -1,0 +1,19 @@
+{
+  "title": "Krampus challenge, Normal: the players hold 4 souls; Isaac kills Wrath, whose roll of 4 kills both players, then gains its soul: with no living player, may each present go to a dead one?",
+  "source": ["card how_the_krampus_stole_christmas_norm", "card wrath", "R-KRAMPUS-10", "R-ABIL-35", "R-DEATH-05", "R-DEATH-08"],
+  "sets": ["b2", "challenge"],
+  "setup": {
+    "game": {"type": "challenge", "id": "krampus", "difficulty": "normal"},
+    "players": [{"character": "isaac", "souls": ["monstro", "monstro", "monstro"]}, {"character": "cain", "souls": ["monstro"]}],
+    "active": 0,
+    "monsters": ["wrath", "fly"],
+    "monster_damage": {"wrath": 2},
+    "decks": {"treasure": ["boomerang", "breakfast", "box", "blank_card"], "monster": ["pooter"]},
+    "rolls": [6, 4]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["wrath", "card.how_the_krampus_stole_christmas.keep_cents 6", "card.how_the_krampus_stole_christmas.keep_soul wrath"], "expect": {"allowed": true, "prompt": {"player": 0, "options": ["player 1 (isaac)", "player 2 (cain)"]}, "resolved_rolls": [6, 4], "events": [{"kind": "died", "player": 0}, {"kind": "died", "player": 1}, {"kind": "presents_flipped"}]}},
+    {"kind": "choose", "choices": ["player 2 (cain)", "player 1 (isaac)", "player 2 (cain)", "player 1 (isaac)"]}
+  ],
+  "expect": {"allowed": true, "events": [{"kind": "present_given"}], "presents": [{"kind": "cents", "to": 1}, {"kind": "loot", "to": 0}, {"kind": "treasure", "to": 1}, {"kind": "soul", "to": 0}]}
+}

@@ -1,0 +1,25 @@
+{
+  "title": "Betrayal! refills the Fly's slot: Isaac chooses Cain and rolls 5, so he steals Cain's Spoon Bender, not his eternal Sleight of Hand",
+  "source": ["card betrayal", "card fly", "card clotty", "R-ABIL-24", "R-MECH-38", "R-ABIL-18"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain", "items": ["sleight_of_hand", "spoon_bender"], "eternal": ["sleight_of_hand"]}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "decks": {"monster": ["betrayal", "clotty"]},
+    "rolls": [6, 5]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["fly", "player 2 (cain)"], "expect": {"allowed": true, "prompt": {"player": 0, "options": ["spoon_bender"]}}},
+    {"kind": "choose", "choices": ["spoon_bender"]}
+  ],
+  "expect": {
+    "allowed": true,
+    "resolved_rolls": [6, 5],
+    "after": [
+      {"player": 0, "cents": 1, "items": ["spoon_bender"]},
+      {"player": 1, "items": ["sleight_of_hand"]}
+    ],
+    "monsters": [{"card": "fly", "dead": true}, {"slot": 1, "card": "clotty"}]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Isaac has Curse of the Tower; the Fly hits him on a miss and the curse rolls 4: does he deal 1 damage to Big Spider and Cain take none?",
+  "source": ["card curse_of_the_tower", "card fly", "card big_spider", "R-ATK-13"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["curse_of_the_tower"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "big_spider"],
+    "rolls": [1, 4, 6]
+  },
+  "action": {"player": 0, "kind": "attack", "choices": ["fly", "big_spider"]},
+  "expect": {"allowed": true, "resolved_rolls": [1, 4, 6], "monsters": [{"card": "fly", "dead": true}, {"card": "big_spider", "damage": 1}], "after": [{"player": 0, "damage": 1}, {"player": 1, "damage": 0}]}
+}

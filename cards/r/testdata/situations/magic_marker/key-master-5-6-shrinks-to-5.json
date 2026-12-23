@@ -1,0 +1,18 @@
+{
+  "title": "Isaac plays Magic Marker on Key Master and makes the 6 of its \"5-6: Gain +1 treasure\" a 5; he discards A Penny! and rolls a 6: is 6 out of the range now, so he gains nothing?",
+  "source": ["card magic_marker", "card key_master", "R-ABIL-39", "Q-14", "R-ABIL-07", "R-CARD-36"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "hand": ["magic_marker", "a_penny"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rooms": ["key_master"],
+    "decks": {"treasure": ["book_of_sin"]},
+    "rolls": [6]
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["key_master", "ask.number.roll 6", "ask.minus_one"]},
+    {"player": 0, "kind": "activate", "card": "key_master", "choices": ["a_penny"]}
+  ],
+  "expect": {"allowed": true, "resolved_rolls": [6], "discards": {"loot": ["magic_marker", "a_penny"]}, "after": [{"player": 0, "items": [], "hand": 0}]}
+}

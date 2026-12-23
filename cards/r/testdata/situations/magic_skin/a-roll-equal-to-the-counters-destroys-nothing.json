@@ -1,0 +1,14 @@
+{
+  "title": "Isaac's Magic Skin has 3 counters and he rolls a 3 as his turn starts: 3 is not less than 3, so do the Skin and his Spoon Bender stay?",
+  "source": ["card magic_skin", "R-TURN-03"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "cain"}, {"character": "isaac", "items": ["magic_skin", "spoon_bender"], "counters": [{"card": "magic_skin", "count": 3}]}],
+    "active": 0,
+    "rolls": [3]
+  },
+  "steps": [
+    {"player": 0, "kind": "end_turn"}
+  ],
+  "expect": {"allowed": true, "active": 1, "resolved_rolls": [3], "discards": {"treasure": []}, "after": [{"player": 1, "items": ["magic_skin", "spoon_bender"], "counters": [{"card": "magic_skin", "count": 3}]}]}
+}

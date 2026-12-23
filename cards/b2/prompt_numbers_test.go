@@ -92,7 +92,8 @@ func TestMarkedSleightOfHandAsksTop4(t *testing.T) {
 }
 
 // TestGreedlingAsksWhoLoses7: Greedling's 7 (card greedling) is above 6,
-// so Magic Marker can't change it (19.285); the question names the 7.
+// so Magic Marker can't change it (R-ABIL-39, 19.285); the question
+// names the 7.
 // Isaac (1 ATK) hits it twice (HP 2, DC 5: card greedling).
 func TestGreedlingAsksWhoLoses7(t *testing.T) {
 	tb := monsterTable(t, []engine.CardRef{"greedling", "fly"}, seat("isaac"), seat("cain"))

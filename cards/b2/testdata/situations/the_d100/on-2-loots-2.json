@@ -1,0 +1,13 @@
+{
+  "title": "Isaac uses The D100 and rolls a 2: does he loot 2?",
+  "source": ["card the_d100", "card isaac"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["the_d100"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rolls": [2]
+  },
+  "action": {"player": 0, "kind": "activate", "card": "the_d100"},
+  "expect": {"allowed": true, "resolved_rolls": [2], "after": [{"player": 0, "deactivated": ["the_d100"], "hand": 2, "cents": 0}]}
+}

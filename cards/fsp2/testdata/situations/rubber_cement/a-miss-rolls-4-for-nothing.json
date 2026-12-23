@@ -1,0 +1,16 @@
+{
+  "title": "Isaac has Rubber Cement and misses the Fly with a 1; the Cement rolls a 4, so it deals no damage; then he kills the Fly",
+  "source": ["card rubber_cement", "card fly", "R-ATK-13", "R-CARD-13"],
+  "sets": ["b2", "fsp2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["rubber_cement"]}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "decks": {"monster": ["dip"]},
+    "rolls": [1, 4, 6]
+  },
+  "steps": [
+    {"player": 0, "kind": "attack", "choices": ["fly"]}
+  ],
+  "expect": {"allowed": true, "resolved_rolls": [1, 4, 6], "monsters": [{"card": "fly", "dead": true}, {"card": "leech", "damage": 0}], "after": [{"player": 0, "damage": 1, "cents": 1}, {"player": 1, "damage": 0}]}
+}

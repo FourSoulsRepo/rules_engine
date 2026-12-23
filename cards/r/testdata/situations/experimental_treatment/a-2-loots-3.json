@@ -1,0 +1,15 @@
+{
+  "title": "Isaac destroys Experimental Treatment and rolls a 2: he loots 3",
+  "source": ["card experimental_treatment", "R-ABIL-07", "R-ABIL-24"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["experimental_treatment"]}, {"character": "cain"}],
+    "active": 0,
+    "decks": {"loot": ["a_penny", "a_dime", "bomb"]},
+    "rolls": [2]
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "experimental_treatment"}
+  ],
+  "expect": {"allowed": true, "resolved_rolls": [2], "after": [{"player": 0, "items": [], "hand_cards": ["a_penny", "a_dime", "bomb"], "souls": 0}], "discards": {"treasure": ["experimental_treatment"]}}
+}

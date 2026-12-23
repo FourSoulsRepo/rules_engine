@@ -1,0 +1,13 @@
+{
+  "title": "Isaac pays 3¢ for Portable Slot Machine and rolls a 3: does he gain 4¢?",
+  "source": ["card portable_slot_machine", "R-ABIL-07"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac", "items": ["portable_slot_machine"], "cents": 3}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rolls": [3]
+  },
+  "action": {"player": 0, "kind": "activate", "card": "portable_slot_machine"},
+  "expect": {"allowed": true, "resolved_rolls": [3], "after": [{"player": 0, "cents": 4, "hand": 0}]}
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Slot Machine: Isaac pays 3¢ and rolls a 1; the card lists no 1, so he gains nothing and the room stays",
+  "source": ["card slot_machine", "R-ABIL-24", "R-CARD-36"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "cents": 3}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rooms": ["slot_machine"],
+    "rolls": [1]
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "slot_machine"}
+  ],
+  "expect": {"allowed": true, "resolved_rolls": [1], "after": [{"player": 0, "cents": 0}], "discards": {"room": []}, "monsters": [{"card": "slot_machine"}]}
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Slot Machine: Isaac pays 3¢ and rolls a 5; he gains 7¢ and the room stays",
+  "source": ["card slot_machine", "R-ABIL-24", "R-CARD-36"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "cents": 3}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rooms": ["slot_machine"],
+    "rolls": [5]
+  },
+  "steps": [
+    {"player": 0, "kind": "activate", "card": "slot_machine"}
+  ],
+  "expect": {"allowed": true, "resolved_rolls": [5], "after": [{"player": 0, "cents": 7}], "discards": {"room": []}, "monsters": [{"card": "slot_machine"}]}
+}

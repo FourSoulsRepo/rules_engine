@@ -285,6 +285,10 @@ func RunSituation(data []byte, sets ...CardSet) (Answer, error) {
 			}
 			return Answer{}, err
 		}
+		if err := g.CheckInvariants(); err != nil {
+			// A step must leave a game the engine can go on with (EV-35).
+			return Answer{}, fmt.Errorf("situation: %s: %w", label, err)
+		}
 		ans.Events = append(ans.Events, res.events...)
 		if !res.allowed {
 			label += fmt.Sprintf(", refused by %s: %s", res.rule, res.reason)
@@ -506,6 +510,10 @@ func (s Situation) build(sets []CardSet) (*Game, error) {
 		if err := need(sp.Character); err != nil {
 			return nil, err
 		}
+		if sp.Cents < 0 || sp.Damage < 0 {
+			// Neither can be below 0, as CheckInvariants says (EV-35).
+			return nil, fmt.Errorf("situation: player %d cents %d and damage %d must be 0 or more", i, sp.Cents, sp.Damage)
+		}
 		ch := g.newObject(sp.Character, Zone{Kind: ZoneInPlay}, p)
 		g.Object(ch).Role, g.Object(ch).Charged = RoleCharacter, !containsRef(sp.Deactivated, "character")
 		pl := Player{ID: p, Character: ch, Cents: sp.Cents, Damage: sp.Damage, Dead: sp.Dead}
@@ -621,7 +629,20 @@ func (s Situation) build(sets []CardSet) (*Game, error) {
 	if err := g.openSetupWindow(s.Setup.Priority, holder); err != nil {
 		return g, err
 	}
-	return g, g.takePickErr()
+	if err := g.takePickErr(); err != nil {
+		return g, err
+	}
+	for i := range g.Players {
+		if p := PlayerID(i); g.Players[p].Damage > g.playerMaxHP(p) {
+			// HP never goes below 0 (R-MECH-16).
+			return nil, fmt.Errorf("situation: player %d damage %d is more than their %d HP", i, g.Players[p].Damage, g.playerMaxHP(p))
+		}
+	}
+	if err := g.CheckInvariants(); err != nil {
+		// A table the engine could not play on is refused (EV-35).
+		return nil, fmt.Errorf("situation: setup: %w", err)
+	}
+	return g, nil
 }
 
 // intent turns an action into an engine intent.

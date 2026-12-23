@@ -1,0 +1,16 @@
+{
+  "title": "Isaac plays Magic Marker on Portable Slot Machine and makes the 3 of its \"3-4: Gain 4¢\" a 4; he pays 3¢ and rolls a 3: is 3 out of the range now, so he gains nothing?",
+  "source": ["card magic_marker", "card portable_slot_machine", "R-ABIL-39", "Q-14", "R-ABIL-07"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac", "hand": ["magic_marker"], "items": ["portable_slot_machine"], "cents": 3}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rolls": [3]
+  },
+  "steps": [
+    {"player": 0, "kind": "play", "card": "magic_marker", "choices": ["portable_slot_machine", "ask.number.roll 3", "ask.plus_one"]},
+    {"player": 0, "kind": "activate", "card": "portable_slot_machine"}
+  ],
+  "expect": {"allowed": true, "resolved_rolls": [3], "discards": {"loot": ["magic_marker"]}, "after": [{"player": 0, "cents": 0, "hand": 0}]}
+}

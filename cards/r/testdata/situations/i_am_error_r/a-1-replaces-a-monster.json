@@ -1,0 +1,17 @@
+{
+  "title": "I Am Error (room): at the start of Cain's turn he rolls a 1, puts the Fly into discard and Clotty from the monster deck replaces it",
+  "source": ["card i_am_error_r", "R-TURN-03", "R-TURN-04", "R-ABIL-24", "R-CARD-36"],
+  "sets": ["b2", "r"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain", "items": ["spoon_bender"], "hand": ["bomb"]}],
+    "active": 0,
+    "monsters": ["fly", "leech"],
+    "rooms": ["i_am_error_r"],
+    "decks": {"monster": ["clotty"], "loot": ["a_dime"]},
+    "rolls": [1]
+  },
+  "steps": [
+    {"player": 0, "kind": "end_turn", "choices": ["fly"]}
+  ],
+  "expect": {"allowed": true, "active": 1, "resolved_rolls": [1], "monsters": [{"card": "fly", "dead": true}, {"slot": 1, "card": "clotty"}, {"slot": 2, "card": "leech"}], "discards": {"monster": ["fly"], "treasure": []}, "after": [{"player": 1, "items": ["spoon_bender"], "hand_cards": ["bomb", "a_dime"]}]}
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Isaac reveals the second Gold Chest and rolls a 3: does he loot 1?",
+  "source": ["card gold_chest_2", "R-ATK-09"],
+  "sets": ["b2"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fly"],
+    "rolls": [3]
+  },
+  "action": {"player": 0, "kind": "reveal", "card": "gold_chest_2"},
+  "expect": {"allowed": true, "resolved_rolls": [3], "discards": {"monster": ["gold_chest_2"]}, "after": [{"player": 0, "hand": 1, "items": []}, {"player": 1, "cents": 0, "hand": 0, "damage": 0}]}
+}

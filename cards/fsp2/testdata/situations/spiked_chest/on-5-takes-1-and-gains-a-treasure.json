@@ -1,0 +1,16 @@
+{
+  "title": "Isaac reveals Spiked Chest and rolls a 5: does he take 1 damage and gain 1 treasure?",
+  "source": ["card spiked_chest", "R-MECH-18"],
+  "sets": ["b2", "fsp2"],
+  "setup": {
+    "players": [{"character": "isaac"}, {"character": "cain"}],
+    "active": 0,
+    "monsters": ["fatty", "monstro"],
+    "decks": {"treasure": ["breakfast"]},
+    "rolls": [5]
+  },
+  "steps": [
+    {"player": 0, "kind": "reveal", "card": "spiked_chest"}
+  ],
+  "expect": {"allowed": true, "resolved_rolls": [5], "discards": {"monster": ["spiked_chest"]}, "after": [{"player": 0, "damage": 1, "hand": 0, "items": ["breakfast"]}]}
+}
