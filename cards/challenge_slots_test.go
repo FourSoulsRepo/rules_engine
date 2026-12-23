@@ -77,21 +77,24 @@ func FuzzChallengeSets(f *testing.F) {
 	f.Add(uint64(1), uint8(9), bytes.Repeat([]byte{1, 0, 3, 2}, 300))
 	f.Add(uint64(6), uint8(14), bytes.Repeat([]byte{2, 1}, 400))
 	f.Add(uint64(8), uint8(11), bytes.Repeat([]byte{0, 3, 1}, 400))
+	for i, flags := range []uint8{0, 2 + 4, 8 + 1} { // test challenge, Krampus, Trick or Treat
+		f.Add(uint64(4*i), flags, longSeed(uint64(10+i), 3000)) // deepCheck seeds
+	}
 	f.Fuzz(func(t *testing.T, seed uint64, flags uint8, choices []byte) {
 		rooms := flags&4 != 0
 		if flags&8 != 0 {
 			s := trickSetup(seed, krampusLevels[max(flags&3, 1)-1])
 			s.Rooms = rooms
-			playSets(t, s, choices)
+			playSets(t, s, 0, choices)
 			return
 		}
 		if level := flags & 3; level > 0 {
 			s := krampusSetup(seed, krampusLevels[level-1])
 			s.Rooms = rooms
-			playSets(t, s, choices)
+			playSets(t, s, 0, choices)
 			return
 		}
-		playSets(t, slotsSetup(seed, rooms), choices)
+		playSets(t, slotsSetup(seed, rooms), 0, choices)
 	})
 }
 

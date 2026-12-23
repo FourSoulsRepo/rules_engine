@@ -1,10 +1,16 @@
 # Fuzzing
 
-The rules engine has two Go fuzz targets in `fuzz_test.go`, and three more with the real card sets in `cards`. They play random games and check after every step that the state is still valid. They catch bugs nobody wrote a test for.
+The rules engine has three Go fuzz targets in the root package (`FuzzAllCards`, `FuzzFocused`, `FuzzSituation`), and six more with the real card sets in `cards` (`FuzzSets`, `FuzzFocusedSets`, `FuzzChallengeSets`, `FuzzHostile`, `FuzzLoadState`, `FuzzSituationSets`). Most play random games and check after every step that the state is still valid; the others send bad intents, load changed saves or run changed situation payloads. They catch bugs nobody wrote a test for.
 
 ## What one fuzz input does
 
-An input is a seed, a player count and a list of bytes. The game is set up from the seed. At each step the engine lists what the waiting player may do (`Allowed`), and the next byte picks one of those intents. After every step the harness checks:
+An input is a seed, a flags byte and a list of bytes. The game is set up from the seed and the flags (the player count, 2 + flags % 3, and the options of each target, below). At each step the engine lists what the waiting player may do (`Allowed`), and the next byte picks one of those intents:
+
+* when several players may answer at once (start-of-game choices, 20.22), a byte of its own first picks who answers (EV-31);
+* three bytes in four pick among the moves that do something: not a pass, an end of turn or an offer of ¢ (`pickIntent`, `fuzzPick`); the fourth picks among them all. So the game moves on, as the sims prefer acting (EV-28);
+* an offer of ¢ takes one more byte for its amount, 1 to all the player's ¢ (ADR 041, item 4.1).
+
+The harness of 34.8 reads the bytes this way; an input found before it plays a different game now. After every step the harness checks:
 
 * the intent the engine offered is accepted (`Step` does not refuse it);
 * `CheckInvariants()` passes: every object is in exactly one place matching its zone, no negative cents or damage, slot tops are in play, every object, seat, card and ability the state names exists, the game is waiting on someone, and the last max HP cache is the current max HP (EV-16) ([Rules engine](Rules-engine), Load validation);
@@ -12,11 +18,18 @@ An input is a seed, a player count and a list of bytes. The game is set up from 
 * every object whose zone, damage or charge changed, and every player whose cents, damage or soul value changed, is named by one of the step's events (`CheckEvents`, 22.2 and 22.10; see below);
 * the engine does not panic, and the run loop settles (the `maxRunSteps` guard turns an endless loop into a panic). `Apply` recovers a panic as an `*InternalError` (ADR 048), so it shows as a refused intent whose text holds the panic and its stack.
 
-At the end the recorded steps are replayed from the same setup and every checksum must match (A-08).
+Every few steps a `Clone` must save to the same bytes and checksum as the game, and a `Save` must `Resume` to the same game (N-20, EV-30): every 16 to 128 steps with the test sets, every 64 to 512 with the real sets, by the seed (`alongEvery`). The real sets' check also asks `enginetest.NoSharing` that the clone shares no list, map or pointer. `Resume` is checked at a clean state only; a nested-ask save is the load check's (below).
 
-Then the game is rolled back to before one step (picked from the seed) and the undone steps are played again, both with `ReplayFrom` from the state after setup. The redo must end in the same bytes as the game (ADR 020, item 7). `FuzzSets` does the same.
+One input in four, by seed (`seed % 4 == 0`, `deepCheck`), also checks the whole game at the end (EV-29):
 
-A game is capped at `maxFuzzSteps` (2000) steps. Every step hashes the whole state, so longer inputs only slow the fuzzer down.
+* the recorded steps are replayed from the same setup and every checksum must match (A-08);
+* the game is rolled back to before one step (picked by the input's last byte) and the undone steps are played again, both with `ReplayFrom` from the state after setup. The redo must end in the same bytes as the game (ADR 020, item 7).
+
+Those two checks cost two more games, so the other inputs skip them and the fuzzer runs more of them.
+
+A game is capped at `maxFuzzSteps` (2000) steps. Every step hashes the whole state, so longer inputs only slow the fuzzer down. A random game to 4 souls takes about 1,000 to 7,500 steps, so few would end in 2000: of 60 random inputs of 3000 bytes with the real sets, 10 ended with the old harness and 11 with the bias against passing. So a flag makes a short game: the soul target is 2 instead of 4 (R-WIN-01; `shortSouls`), and 48 of the same 60 ended. The end of the game is the same code at any target. A short game's replay starts from its save after setup, not from the `Setup`, which knows no soul target.
+
+Each game target has long seeds (3000 bytes, `longSeed`) among its seeds, most with the replay and the undo, so the seed corpus that CI runs plays whole games. `FuzzLoadState` reads at most eight changes, and the situation targets take whole payloads, so their seeds are short.
 
 ## Every change has an event
 
@@ -69,15 +82,19 @@ What a viewer may still be told, each with its rule, is listed on `LeakWatch`: t
 
 ## Saves at a nested question
 
-`playSets` (so `FuzzSets`, `FuzzFocusedSets`, `FuzzChallengeSets`) and `TestSimulations` also save and load the game whenever a nested question waits (`Game.NestedAsk`, 19.177): one asked inside another effect, such as Gimpy's "Loot 1, then discard" or Plan C's `DestroyThis`. `Load` itself checks the replay ends in the saved game's checksum (`sum`, EV-14). The loaded twin must have the same whole-state checksum, then step with the same intents and stay the same until no nested question waits (`loadCheck`, `cards/load_check_test.go`). `TestSimulations` logs how many such saves it made and for how many cards; 100 games reach about 30 cards. The input that found 19.143 and 19.177 is in the `FuzzSets` corpus (`55bb281b0c9ed398`).
+`playSets` (so `FuzzSets`, `FuzzFocusedSets`, `FuzzChallengeSets`) and `TestSimulations` also save and load the game whenever a nested question waits (`Game.NestedAsk`, 19.177): one asked inside another effect, such as Gimpy's "Loot 1, then discard" or Plan C's `DestroyThis`. `Load` itself checks the replay ends in the saved game's checksum (`sum`, EV-14). The loaded twin must have the same whole-state checksum, then step with the same intents and stay the same until no nested question waits (`loadCheck`, `cards/load_check_test.go`). `TestSimulations` logs how many such saves it made and for how many cards; 100 games reach about 30 cards. The input that found 19.143 and 19.177 is in the `FuzzSets` corpus (`55bb281b0c9ed398`); since 34.8 it plays another game, and the card tests of Gimpy and Plan C keep both bugs fixed.
 
 ## Targets
 
-* `FuzzAllCards` — every card in the fuzz sets can show up.
+* `FuzzAllCards` — every card in the fuzz sets can show up. The flags: bit 2 giving ¢, bit 3 a short game.
 * `FuzzFocused` — the given cards are put into every player's play area at the start, so their abilities come up often. Use it for a new card. The focused game is not replayed, because a replay starts without those items.
-* `FuzzSets` (in `cards`) — the same checks with the real card sets, all of them together. The room deck and the deck ratios are on in some games.
+* `FuzzSets` (in `cards`) — the same checks with the real card sets, all of them together. The flags (`setsSetup`): bit 2 rooms, bit 3 deck ratios, bit 6 giving ¢ (ADR 041), bit 7 a short game. With 4 players bit 4 plays 2 vs 2 (ADR 040), bit 5 picking the teams: seats 0 and 2 against 1 and 3, or 0 and 1 against 2 and 3. A 2 vs 2 game that ends must have whole teams as winners (R-WIN-07).
 * `FuzzFocusedSets` (same package) — `FuzzSets` with only the sets named in `FOUR_SOULS_SETS`, the room deck on in most games. Use it for a new set: `SETS=b2,r` puts the Base Game with Requiem, so the new cards come up often. It keeps its own corpus, so a run fuzzes new inputs at once instead of replaying the big `FuzzSets` corpus first.
 * `FuzzChallengeSets` (same package) — `FuzzSets` as a 2-player challenge (14.21): a test challenge puts a final boss into its slot and two monsters into minion slots, and the top monster card into a new minion slot at the end of each turn, so events in minion slots and removed slots come up often. The invariants also check that every slot card's zone names its row and slot number. The room deck is on in some games. Flags 1 to 3 play How the Krampus Stole Christmas instead, at Normal, Hard or Ultra Hard (14.22): presents, the start-of-turn rolls, minions, the forced attack and the forgo questions. Flag bit 3 (8 to 11) plays Trick or Treat instead (14.32), the difficulty from bits 0 and 1 as for Krampus, 0 as Normal: fear, trick counters, the flip and the attack-start rolls.
+
+* `FuzzHostile` (in `cards`) — `FuzzSets` games, with one step in four an intent a bad client may send (EV-23): any kind, unknown ones too; ids that are negative, past the end or twice; huge or negative `Choice` and `Amount`; another seat's name, or none; an allowed intent changed a little. The engine must not panic or return an `*InternalError` (ADR 048); a refused intent must leave the `Save` bytes as they were; an accepted one must be in `Allowed` as its comment reads it (a discard of `Count` different cards of the template, an order of the template's cards, an offer of 1 to all the ¢), and its `StepRecord` must hold only the fields its kind uses (ADR 048, Decision 1). One step in eight also asks `Blocked`, `BlockedCard` with any id, `BlockedTurn`, `Aims` and two views, which must not change the state. One input in four replays its clean records.
+* `FuzzLoadState` (in `cards`) — changes saves of real-set games at the JSON level and loads them (EV-24). The saves are made when the target starts (`loadBases`): early and late games of 2 to 4 players, 2 vs 2 with giving ¢, a Krampus game and one saved at a nested question. Up to eight changes, each read from the input: an edge value anywhere (0, -1, the largest numbers, a string, null, an empty list), a number moved by one, a value copied from another place (an id, a zone, a seat), a field or list element removed or doubled. `Load` either refuses the save (`ErrInvalidState` and the rest), or the game passes `CheckInvariants` and 50 `Allowed` and `Step` calls, the views and a save, with no panic and no `*InternalError`. About one changed save in sixteen loads.
+* `FuzzSituation` (root, test sets) and `FuzzSituationSets` (in `cards`, every real set and the challenges) — run changed situation payloads (EV-25): the website and the sandbox run any JSON a user writes (ADR 034). `RunSituation` may refuse a payload, but never panics, and no step ends in an `*InternalError`. The seeds are the root's rule files; for the real sets, every cross-set file and every eighth file of each set's tree, so a plain `go test` stays short.
 
 ## Simulations
 
@@ -117,7 +134,10 @@ GOLDEN=update go test -count=1 -run TestGolden ./cards/
 CI runs only the seed corpus, as normal tests (`go test ./...`). Real fuzzing runs on your machine. From the repo root:
 
 ```sh
-mise run fuzz                          # fuzz-engine, fuzz-sets, then fuzz-challenge, 10 minutes each
+mise run fuzz                          # fuzz-engine, -sets, -challenge, -hostile, -load, -situation; 10 minutes each
+FUZZTIME=2m mise run fuzz-hostile      # bad intents (FuzzHostile)
+FUZZTIME=2m mise run fuzz-load         # changed saves (FuzzLoadState)
+FUZZTIME=2m mise run fuzz-situation    # changed payloads: test sets, then real sets
 FUZZTIME=2m mise run fuzz-sets
 FUZZTIME=2m mise run fuzz-challenge    # a final boss and minions; Krampus; Trick or Treat
 FOCUS=razor,d6 mise run fuzz-focused   # cards of the engine's test sets
@@ -132,7 +152,17 @@ go test -run '^$' -fuzz=FuzzAllCards -fuzztime=10m -fuzzminimizetime=5s .
 FOUR_SOULS_FOCUS=razor,d6 go test -run '^$' -fuzz=FuzzFocused -fuzztime=5m -fuzzminimizetime=5s .
 ```
 
-`FOUR_SOULS_FOCUS` takes card refs separated by commas.
+`FOUR_SOULS_FOCUS` takes card refs separated by commas. `mise run fuzz` takes about an hour at the default `FUZZTIME`: seven runs, as `fuzz-situation` runs two targets.
+
+### The fuzz cache
+
+Go keeps every input a run found interesting in its fuzz cache (`$(go env GOCACHE)/fuzz`, one folder per package and target), apart from the corpus in `testdata/fuzz`, which is in git. Each run first replays the whole cached corpus as its baseline, so a big cache spends the start of every run there: with 5,244 cached `FuzzSets` inputs (31 MB) a 45 s run never left its baseline (EV-29). After a harness change that reads the bytes differently (34.8 did) the old inputs no longer play the games they were kept for. Delete the cache then, or when a run's baseline takes minutes:
+
+```sh
+mise run fuzz-clean                    # go clean -fuzzcache: every package's and target's cache
+```
+
+It never touches `testdata/fuzz`. A failing input is always written there, so nothing that failed is lost. To try a run without the shared cache, give the test binary its own: `go test ./cards/ -run '^$' -fuzz='^FuzzSets$' -test.fuzzcachedir=$PWD/.cache/fuzz` (`.cache/` is not in git).
 
 The log sometimes shows `0/sec` for a while, right after `new interesting` grows. That is the fuzzer shrinking the new input; those runs are not counted. `-fuzzminimizetime=5s` keeps those pauses short (the default is a minute).
 

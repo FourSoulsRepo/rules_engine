@@ -97,8 +97,15 @@ PATH="$(go env GOROOT)/lib/wasm:$PATH" GOOS=js GOARCH=wasm go test -count=1 -run
 # Go fuzzes one target at a time, so fuzz runs them one after another.
 # FUZZTIME and MINIMIZE: scripts/fuzz.sh; docs/wiki/Fuzzing.md.
 [tasks.fuzz]
-description = "Run fuzz-engine, fuzz-sets, then fuzz-challenge (FUZZTIME each)"
-run = [{ task = "fuzz-engine" }, { task = "fuzz-sets" }, { task = "fuzz-challenge" }]
+description = "Run every fuzz task but fuzz-focused and fuzz-new, one after another (FUZZTIME each)"
+run = [
+  { task = "fuzz-engine" },
+  { task = "fuzz-sets" },
+  { task = "fuzz-challenge" },
+  { task = "fuzz-hostile" },
+  { task = "fuzz-load" },
+  { task = "fuzz-situation" },
+]
 
 [tasks.fuzz-engine]
 description = "Fuzz the engine with its test cards (FuzzAllCards)"
@@ -121,6 +128,23 @@ run = 'FOUR_SOULS_SETS="$SETS" scripts/fuzz.sh FuzzFocusedSets ./cards/'
 [tasks.fuzz-challenge]
 description = "Fuzz a test challenge with a final boss and minions, Krampus and Trick or Treat (FuzzChallengeSets)"
 run = "scripts/fuzz.sh FuzzChallengeSets ./cards/"
+
+[tasks.fuzz-hostile]
+description = "Fuzz with bad intents mixed into real-set games (FuzzHostile)"
+run = "scripts/fuzz.sh FuzzHostile ./cards/"
+
+[tasks.fuzz-load]
+description = "Fuzz Load with changed saves of real-set games (FuzzLoadState)"
+run = "scripts/fuzz.sh FuzzLoadState ./cards/"
+
+[tasks.fuzz-situation]
+description = "Fuzz situation payloads: test sets, then real sets (FuzzSituation, FuzzSituationSets)"
+run = ["scripts/fuzz.sh FuzzSituation .", "scripts/fuzz.sh FuzzSituationSets ./cards/"]
+
+# Every run first replays the whole cached corpus; Fuzzing.md, Running.
+[tasks.fuzz-clean]
+description = "Delete the fuzz cache: the inputs the fuzzer found, not testdata/fuzz"
+run = "go clean -fuzzcache"
 
 [tasks.sims]
 description = "Play SIMS whole random games with the real sets, then the challenges"

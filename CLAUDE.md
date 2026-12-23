@@ -22,6 +22,8 @@
    4. `mise tasks` lists every task; variables are env vars.
    5. `mise run fuzz`: `fuzz-engine`, `fuzz-sets`, `fuzz-challenge`.
       1. `FUZZTIME` (default 10m), `MINIMIZE` (default 5s).
+      2. Then `fuzz-hostile`, `fuzz-load`, `fuzz-situation`.
+      3. `mise run fuzz-clean`: deletes the fuzz cache (`go clean -fuzzcache`).
    6. `mise run fuzz-focused`: `FOCUS` cards in every play area.
    7. `mise run fuzz-new`: only the `SETS` card sets.
    8. `mise run sims`: `SIMS` whole random games (default 3000; slow).

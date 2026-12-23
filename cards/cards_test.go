@@ -67,14 +67,20 @@ func TestFind(t *testing.T) {
 
 // FuzzSets plays random games with the real sets: every step is an
 // allowed intent, the state stays valid and the game replays exactly.
+// The flags byte sets the game up (setsSetup): players, rooms, deck
+// ratios, 2 vs 2 teams and giving ¢; bit 7 makes it a short game
+// (shortSouls).
 //
 //	go test -run '^$' -fuzz=FuzzSets -fuzztime=5m -fuzzminimizetime=5s ./cards/
 func FuzzSets(f *testing.F) {
 	f.Add(uint64(1), uint8(0), []byte{0, 1, 2, 3, 4, 5, 6, 7, 8, 9})
 	f.Add(uint64(5), uint8(2), bytes.Repeat([]byte{1, 0, 3, 2}, 100))
 	f.Add(uint64(9), uint8(1), bytes.Repeat([]byte{0}, 300))
-	f.Fuzz(func(t *testing.T, seed uint64, players uint8, choices []byte) {
-		playSets(t, engine.Setup{Seed: seed, Players: 2 + int(players%3), Sets: Sets(), BonusSouls: true, Rooms: players&4 != 0, DeckRatios: players&8 != 0}, choices)
+	for i, flags := range []uint8{0, 128 + 64 + 4, 128 + 16 + 2, 128 + 64 + 32 + 16 + 8 + 2} {
+		f.Add(uint64(4*i), flags, longSeed(uint64(i), 3000)) // deepCheck seeds
+	}
+	f.Fuzz(func(t *testing.T, seed uint64, flags uint8, choices []byte) {
+		playSets(t, setsSetup(seed, flags), shortSouls(flags), choices)
 	})
 }
 
@@ -98,38 +104,40 @@ func FuzzFocusedSets(f *testing.F) {
 	}
 	f.Add(uint64(2), uint8(4), bytes.Repeat([]byte{2, 1, 0, 3}, 100))
 	f.Add(uint64(7), uint8(5), bytes.Repeat([]byte{1}, 300))
+	f.Add(uint64(4), uint8(6), longSeed(50, 3000)) // a deepCheck seed
 	f.Fuzz(func(t *testing.T, seed uint64, players uint8, choices []byte) {
-		playSets(t, engine.Setup{Seed: seed, Players: 2 + int(players%3), Sets: sets, BonusSouls: true, Rooms: players&12 != 0}, choices)
+		playSets(t, engine.Setup{Seed: seed, Players: 2 + int(players%3), Sets: sets, BonusSouls: true, Rooms: players&12 != 0}, 0, choices)
 	})
 }
 
 // playSets plays one fuzz game: every step is an allowed intent, the
 // state stays valid and the game replays exactly. A save while a nested
-// ask waits loads to the same game (loadCheck, 19.177).
-func playSets(t *testing.T, s engine.Setup, choices []byte) {
+// ask waits loads to the same game (loadCheck, 19.177). Every few steps
+// a Clone and a Resume must be the same game (checkAlong); the replay and
+// the undo run for some inputs only (deepCheck). souls, above 0, is the
+// soul target in place of the rules' (shortSouls).
+func playSets(t *testing.T, s engine.Setup, souls int, choices []byte) {
 	t.Helper()
 	g, _, err := engine.NewGame(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if souls > 0 {
+		g.WinSouls = souls
+	}
+	base, err := g.Save()
 	if err != nil {
 		t.Fatal(err)
 	}
 	var steps []engine.StepRecord
 	loads := newLoadCheck(s.Sets)
 	leaks := enginetest.NewLeakWatch(g)
-	for i, c := range choices[:min(len(choices), 2000)] {
-		if g.Over {
-			break
-		}
-		// Of several players who may answer at once (start-of-game
-		// choices, 20.22), the input picks who answers first.
-		who := g.Prompt().Who()
-		p := g.PromptFor(who[int(c)%len(who)])
-		allowed := g.Allowed(p.Player)
-		if len(allowed) == 0 {
+	every := alongEvery(s.Seed)
+	r := &fuzzBytes{b: choices}
+	for i := 0; i < maxFuzzSteps && !r.done() && !g.Over; i++ {
+		p, _, in, ok := nextMove(g, r)
+		if !ok {
 			t.Fatalf("step %d: nothing allowed, prompt %+v", i, p)
-		}
-		in := allowed[int(c)%len(allowed)]
-		if in.Kind == engine.IntentDiscard {
-			in.Objects = in.Objects[:p.Count]
 		}
 		snap := g.TakeSnapshot()
 		st, err := g.Step(in)
@@ -147,31 +155,53 @@ func playSets(t *testing.T, s engine.Setup, choices []byte) {
 			t.Fatalf("step %d after %+v: %v (A-07)", i, in, err)
 		}
 		loads.after(t, g, in, true)
+		if (i+1)%every == 0 {
+			checkAlong(t, g, i, s.Sets)
+		}
 	}
-	if _, err := engine.Replay(s, steps); err != nil {
-		t.Fatalf("replay: %v", err)
+	checkTeamWin(t, g)
+	if !deepCheck(s.Seed) {
+		return
 	}
-	k := 0
-	if len(choices) > 0 {
-		k = int(choices[len(choices)-1]) * len(steps) / 255
+	if souls == 0 { // a short game's setup is not its start
+		if _, err := engine.Replay(s, steps); err != nil {
+			t.Fatalf("replay: %v (A-08)", err)
+		}
+	} else if _, err := engine.ReplayFrom(base, steps, s.Sets...); err != nil {
+		t.Fatalf("replay: %v (A-08)", err)
 	}
-	checkUndoRedo(t, g, s, steps, k)
+	checkUndoRedo(t, g, base, s.Sets, steps, int(r.last())*len(steps)/255)
 }
 
-// checkUndoRedo rolls the game back to before step k from the start and
-// plays the undone steps again: the game must end in the same bytes
-// (ADR 020, item 7). The checksums cover the RNG, so the undo is exact.
-func checkUndoRedo(t *testing.T, g *engine.Game, s engine.Setup, steps []engine.StepRecord, k int) {
+// shortSouls is the soul target of a short game, flag bit 7: 2, not 4
+// (R-WIN-01). A fuzz game is capped at maxFuzzSteps, and a random game
+// to 4 souls takes about 1,000 to 7,500 steps, so few would end; at 2
+// about four in five end (EV-28). The end of the game is the same code.
+func shortSouls(flags uint8) int {
+	if flags&128 != 0 {
+		return 2
+	}
+	return 0
+}
+
+// longSeed is n bytes of a fixed random stream: a long seed input, so the
+// seed corpus plays whole games (EV-28).
+func longSeed(seed uint64, n int) []byte {
+	rng := engine.NewRNG(seed)
+	out := make([]byte, n)
+	for i := range out {
+		out[i] = byte(rng.Intn(256)) //nolint:gosec // 0 to 255
+	}
+	return out
+}
+
+// checkUndoRedo rolls the game back to before step k from base, its
+// start, and plays the undone steps again: the game must end in the same
+// bytes (ADR 020, item 7). The checksums cover the RNG, so the undo is
+// exact.
+func checkUndoRedo(t *testing.T, g *engine.Game, base []byte, sets []engine.CardSet, steps []engine.StepRecord, k int) {
 	t.Helper()
-	start, _, err := engine.NewGame(s)
-	if err != nil {
-		t.Fatal(err)
-	}
-	base, err := start.Save()
-	if err != nil {
-		t.Fatal(err)
-	}
-	r, err := engine.ReplayFrom(base, steps[:k], s.Sets...)
+	r, err := engine.ReplayFrom(base, steps[:k], sets...)
 	if err != nil {
 		t.Fatalf("undo to before step %d: %v", k, err)
 	}
@@ -179,7 +209,7 @@ func checkUndoRedo(t *testing.T, g *engine.Game, s engine.Setup, steps []engine.
 	if err != nil {
 		t.Fatal(err)
 	}
-	if r, err = engine.ReplayFrom(undone, steps[k:], s.Sets...); err != nil {
+	if r, err = engine.ReplayFrom(undone, steps[k:], sets...); err != nil {
 		t.Fatalf("redo from step %d: %v", k, err)
 	}
 	a, errA := r.Save()
