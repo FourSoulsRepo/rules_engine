@@ -8,32 +8,36 @@ import (
 	"testing"
 )
 
-// ids collects every object ID mentioned in a view.
+// viewIDs collects the ID of every card the view shows, wherever it
+// is: hands, slots, rooms, bosses, minions, bonus souls, Revealed,
+// Subject, Ordering, a treasure peek (EV-20). The full leak check, of
+// bare IDs and card names too, is enginetest.LeakWatch.
 func viewIDs(v GameView) map[ObjectID]bool {
 	ids := map[ObjectID]bool{}
-	add := func(c CardView) { ids[c.ID] = true }
-	for _, p := range v.Players {
-		add(p.Character)
-		for _, c := range p.InPlay {
-			add(c)
-		}
-		for _, c := range p.Hand {
-			add(c)
+	var walk func(reflect.Value)
+	walk = func(r reflect.Value) {
+		switch r.Kind() {
+		case reflect.Pointer, reflect.Interface:
+			if !r.IsNil() {
+				walk(r.Elem())
+			}
+		case reflect.Slice, reflect.Array:
+			for i := range r.Len() {
+				walk(r.Index(i))
+			}
+		case reflect.Struct:
+			if cv, ok := r.Interface().(CardView); ok {
+				ids[cv.ID] = true
+			}
+			for i := range r.NumField() {
+				if r.Type().Field(i).IsExported() {
+					walk(r.Field(i))
+				}
+			}
+		default: // no card view
 		}
 	}
-	for _, s := range append(v.Shop, v.Monsters...) {
-		if s.Top != nil {
-			add(*s.Top)
-		}
-		for _, c := range s.Covered {
-			add(c)
-		}
-	}
-	for _, d := range v.Discards {
-		if d != nil {
-			add(*d)
-		}
-	}
+	walk(reflect.ValueOf(v))
 	return ids
 }
 

@@ -10,6 +10,7 @@ import (
 
 	engine "github.com/FourSoulsRepo/rules_engine"
 	"github.com/FourSoulsRepo/rules_engine/cards/b2"
+	"github.com/FourSoulsRepo/rules_engine/enginetest"
 )
 
 // TestSetsStartGames starts games with all sets together: a fan set or an
@@ -113,6 +114,7 @@ func playSets(t *testing.T, s engine.Setup, choices []byte) {
 	}
 	var steps []engine.StepRecord
 	loads := newLoadCheck(s.Sets)
+	leaks := enginetest.NewLeakWatch(g)
 	for i, c := range choices[:min(len(choices), 2000)] {
 		if g.Over {
 			break
@@ -140,6 +142,9 @@ func playSets(t *testing.T, s engine.Setup, choices []byte) {
 		}
 		if err := g.CheckEvents(snap, st.Events); err != nil {
 			t.Fatalf("step %d after %+v: %v", i, in, err)
+		}
+		if err := leaks.Check(g, st.Events); err != nil {
+			t.Fatalf("step %d after %+v: %v (A-07)", i, in, err)
 		}
 		loads.after(t, g, in, true)
 	}

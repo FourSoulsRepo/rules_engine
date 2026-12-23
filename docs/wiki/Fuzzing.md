@@ -8,7 +8,7 @@ An input is a seed, a player count and a list of bytes. The game is set up from 
 
 * the intent the engine offered is accepted (`Step` does not refuse it);
 * `CheckInvariants()` passes: every object is in exactly one place matching its zone, no negative cents or damage, slot tops are in play, every object, seat, card and ability the state names exists, and the game is waiting on someone ([Rules engine](Rules-engine), Load validation);
-* no player's view contains another player's hand cards (A-07);
+* nothing any viewer receives, view or events, names a card hidden from them (A-07, `enginetest.LeakWatch`; see below);
 * every object whose zone, damage or charge changed, and every player whose cents, damage or soul value changed, is named by one of the step's events (`CheckEvents`, 22.2 and 22.10; see below);
 * the engine does not panic, and the run loop settles (the `maxRunSteps` guard turns an endless loop into a panic). `Apply` recovers a panic as an `*InternalError` (ADR 048), so it shows as a refused intent whose text holds the panic and its stack.
 
@@ -49,6 +49,23 @@ Changes that need no event are on the `silentChanges` list, each with its reason
 * damage removed by a lower max HP: not healing, and the HP left stays the same (R-MECH-21). The snapshot keeps each object's and each player's max HP, so only a drop no larger than the max HP's fall passes (22.3). A max HP can fall and rise again in one step (six items rerolled at once): `checkMaxHP` logs the damage each fall removes while a snapshot is on, and that counts too (22.10).
 
 When the check fails, the message lists each change no event names, then the step's event kinds. Find the code that made the change; give it an event (log a 19.N item first, as for any bug), or, if it is silent on purpose, add it to the list with its reason.
+
+## Nothing hidden leaks
+
+Every fuzz target (`FuzzAllCards`, `FuzzFocused`, `FuzzSets`, `FuzzFocusedSets`, `FuzzChallengeSets`) and `TestSimulations` make an `enginetest.LeakWatch` at the start and call its `Check` with each step's events (EV-19, 34.7). The code is in `enginetest/leaks.go`; the root package's fuzz targets get it through `leak_watch_test.go`, as an in-package test cannot import `enginetest`.
+
+For each viewer (a spectator, the judge, each seat) it walks, by reflection, the whole `ViewFor` result and every event after `FilterEvents`: every field that holds an object ID or a card ref, message args and stack items included (EV-20). A leak is:
+
+* a struct that pairs a hidden object's ID with a card (a `CardView`, an event's `Object` and `Card`, a stack item's `Source` and `Card`);
+* a bare ID of a hidden deck card: setup makes the deck objects in card order, so the ID names the card (EV-22). A hand card's or a present's ID is new and names nothing;
+* a card ref (a message's card arg too) whose every live copy is hidden from the viewer and that they never saw; for an event, also hidden before the step, as a card discarded and then shuffled back in one step was public;
+* in an event `FilterEvents` hid from the viewer: any object ID or card it still holds (EV-22: `Prev`, `Source`).
+
+Hidden is: deck cards (R-ZONE-04), face-down presents (R-KRAMPUS-05) and the hands the viewer may not see. A seat sees its own hand (R-ZONE-08), every hand in a co-op challenge (R-COOP-07) and a hand Guppy's Eye reveals; never a teammate's (R-WIN-09). A spectator sees no hand (SP-01); the judge sees every hand (SP-02) and what each seat looks at now, never the rest of a deck.
+
+What a viewer may still be told, each with its rule, is listed on `LeakWatch`: the cards of their own open question (its objects, subject, order, deck look, and the question's own words and options: the card says what they look at or reveal, R-ABIL-05), the There's Options peek, a private event's audience, the public `card_revealed`, `moved_to_deck` and loot "from the discard", and what they were shown before, while it stays the same object. A card every seat looks at in one step is a reveal: the spectator knows it too.
+
+`enginetest/leaks_test.go` plants leaks (a fake event, a filtered event with `Prev`, a state that shows a deck card) and checks each is found. The check makes `TestSimulations` about 2.5 times slower (100 games: 12 s before, 31 s after, on an Apple M4); about two thirds of that is building the views (`ViewBase`, EV-40).
 
 ## Saves at a nested question
 

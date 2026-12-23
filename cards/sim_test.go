@@ -9,6 +9,7 @@ import (
 
 	engine "github.com/FourSoulsRepo/rules_engine"
 	"github.com/FourSoulsRepo/rules_engine/cards/challenge"
+	"github.com/FourSoulsRepo/rules_engine/enginetest"
 )
 
 // maxSimSteps caps one simulated game.
@@ -129,6 +130,7 @@ func simulate(t *testing.T, s engine.Setup, loads *loadCheck) (*engine.Game, int
 		t.Fatal(err)
 	}
 	rng := rand.New(rand.NewPCG(seed, 99)) //nolint:gosec // test moves, not security
+	leaks := enginetest.NewLeakWatch(g)
 	step := 0
 	for ; step < maxSimSteps; step++ {
 		if g.Over {
@@ -153,6 +155,9 @@ func simulate(t *testing.T, s engine.Setup, loads *loadCheck) (*engine.Game, int
 		}
 		if err := g.CheckEvents(snap, events); err != nil {
 			t.Fatalf("seed %d step %d after %+v: %v", seed, step, in, err)
+		}
+		if err := leaks.Check(g, events); err != nil {
+			t.Fatalf("seed %d step %d after %+v: %v (A-07)", seed, step, in, err)
 		}
 		loads.after(t, g, in, false)
 	}

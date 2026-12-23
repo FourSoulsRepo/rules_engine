@@ -84,7 +84,7 @@ func (g *Game) hiddenFrom(p PlayerID) []hiddenSlot {
 		}
 	}
 	for _, pl := range g.Players {
-		if g.seesHand(p, pl.ID) {
+		if g.showsHand(Viewer{Kind: ViewPlayer, Player: p}, pl.ID) {
 			continue
 		}
 		for _, id := range pl.Hand {
@@ -104,12 +104,6 @@ func (g *Game) hiddenFrom(p PlayerID) []hiddenSlot {
 	return out
 }
 
-// seesHand: p's view shows q's hand (ViewFor): p's own, a revealed
-// hand, or any hand of a co-op challenge (R-COOP-07).
-func (g *Game) seesHand(p, q PlayerID) bool {
-	return p == q || g.bonus(StatRevealHand, q, 0) > 0 || g.Challenge != nil
-}
-
 // seenBy lists the deck and hand cards p looks at now, as ViewFor shows
 // them: the treasure peek, and the cards of p's open question: its
 // options, subject, deck look and order.
@@ -120,10 +114,7 @@ func (g *Game) seenBy(p PlayerID) map[ObjectID]bool {
 			seen[id] = true
 		}
 	}
-	w, ch := g.Waiting, g.Choice
-	if i := g.startIndex(p); i >= 0 {
-		w, ch = g.startPrompt(i), &g.StartChoices[i]
-	}
+	w, ch, _ := g.questionFor(p)
 	if ch == nil || w.Player != p || (w.Kind != PromptChoose && w.Kind != PromptOrder) {
 		return seen
 	}
@@ -250,7 +241,7 @@ func (g *Game) relabelHidden(p PlayerID, hidden map[int][]CardRef, rng *RNG) {
 	// A loot card stays in hand while its player picks mode and targets;
 	// only that player's view shows it. Its ability names the card dealt
 	// there, not the real one (19.221).
-	if a := g.Activating; a != nil && g.Objects[a.Source].Zone.Kind == ZoneHand && !g.seesHand(p, a.Player) {
+	if a := g.Activating; a != nil && g.Objects[a.Source].Zone.Kind == ZoneHand && !g.showsHand(Viewer{Kind: ViewPlayer, Player: p}, a.Player) {
 		g.dealActivatedLoot(p, a)
 	}
 	if g.Waiting.Kind == PromptChoose && g.Waiting.Player != p {

@@ -311,6 +311,25 @@ func (v Viewer) sees(p PlayerID) bool {
 	return v.Kind == ViewJudge || (v.Kind == ViewPlayer && v.Player == p)
 }
 
+// showsHand reports whether v's view shows player q's hand: q's own
+// and the judge's (sees), a hand revealed to everyone (Guppy's Eye), and
+// every hand to a seat of a co-op challenge: partners see each other's
+// hands (R-COOP-07, Q-42). ViewFor and Imagine both ask it (A-07).
+func (g *Game) showsHand(v Viewer, q PlayerID) bool {
+	return v.sees(q) || g.bonus(StatRevealHand, q, 0) > 0 || (g.Challenge != nil && v.Kind == ViewPlayer)
+}
+
+// questionFor is the open question seat p answers or watches: p's own
+// start-of-game choice while several are open (20.22), with own true,
+// else the game's. ViewFor and Imagine both ask it.
+func (g *Game) questionFor(p PlayerID) (w Prompt, ch *Choice, own bool) {
+	if i := g.startIndex(p); i >= 0 {
+		c := g.StartChoices[i]
+		return g.startPrompt(i), &c, true
+	}
+	return g.Waiting, g.Choice, false
+}
+
 // View builds what a viewer sees. It is the only way state reaches
 // clients (A-07): hidden hands, deck contents and order, and the RNG
 // never leave the engine.
@@ -457,15 +476,15 @@ func (g *Game) ViewFor(b ViewBase, v Viewer) GameView {
 	// Of several start-of-game choices open at once, a player sees their
 	// own (20.22).
 	w, choice := g.Waiting, g.Choice
-	if i := g.startIndex(v.Player); v.Kind == ViewPlayer && i >= 0 {
-		c := g.StartChoices[i]
-		w, choice = g.startPrompt(i), &c
-		out.Waiting = w
+	if v.Kind == ViewPlayer {
+		var own bool
+		if w, choice, own = g.questionFor(v.Player); own {
+			out.Waiting = w
+		}
 	}
 	out.Players = slices.Clone(b.view.Players)
 	for i, pl := range g.Players {
-		// Co-op partners see each other's hands (R-COOP-07, Q-42).
-		if v.sees(pl.ID) || g.bonus(StatRevealHand, pl.ID, 0) > 0 || (g.Challenge != nil && v.Kind == ViewPlayer) {
+		if g.showsHand(v, pl.ID) {
 			for _, id := range pl.Hand {
 				out.Players[i].Hand = append(out.Players[i].Hand, g.cardView(id))
 			}

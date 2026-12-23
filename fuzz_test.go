@@ -38,6 +38,7 @@ func playFuzz(t *testing.T, seed uint64, players uint8, choices []byte, focus []
 		t.Fatal(err)
 	}
 	var steps []StepRecord
+	leaks := NewLeakWatch(g) // the whole view and the events (A-07, EV-19)
 	choices = choices[:min(len(choices), maxFuzzSteps)]
 	for i, c := range choices {
 		if g.Over {
@@ -71,7 +72,9 @@ func playFuzz(t *testing.T, seed uint64, players uint8, choices []byte, focus []
 		if err := g.CheckEvents(snap, st.Events); err != nil {
 			t.Fatalf("step %d after %+v: %v", i, in, err)
 		}
-		checkNoLeaks(t, g)
+		if err := leaks.Check(g, st.Events); err != nil {
+			t.Fatalf("step %d after %+v: %v (A-07)", i, in, err)
+		}
 	}
 	if len(focus) == 0 { // a replay starts without the focus items
 		if _, err := Replay(s, steps); err != nil {
@@ -113,48 +116,6 @@ func checkUndoRedoFuzz(t *testing.T, g *Game, base []byte, steps []StepRecord, k
 	}
 	if !bytes.Equal(a, b) {
 		t.Fatalf("undo to before step %d, then redo, ends in a different state", k)
-	}
-}
-
-func checkNoLeaks(t *testing.T, g *Game) {
-	t.Helper()
-	// No view names a card hidden in a deck (A-16). The top treasure for
-	// a peeking player is allowed; viewIDs leaves it out.
-	inDeck := map[ObjectID]bool{}
-	for d := range deckCount {
-		for _, id := range g.Decks[d] {
-			inDeck[id] = true
-		}
-	}
-	viewers := []Viewer{{Kind: ViewSpectator}}
-	for _, pl := range g.Players {
-		viewers = append(viewers, Viewer{Kind: ViewPlayer, Player: pl.ID})
-	}
-	for _, v := range viewers {
-		gv := g.View(v)
-		for id := range viewIDs(gv) {
-			if inDeck[id] {
-				t.Fatalf("viewer %+v sees %s, hidden in a deck (A-16)", v, g.Object(id).Card)
-			}
-		}
-		for _, it := range gv.Stack {
-			if it.Card != "" && inDeck[it.Source] {
-				t.Fatalf("viewer %+v sees stack item %s from a deck (A-16)", v, it.Card)
-			}
-		}
-	}
-	for _, pl := range g.Players {
-		ids := viewIDs(g.View(Viewer{Kind: ViewPlayer, Player: pl.ID}))
-		for _, other := range g.Players {
-			if other.ID == pl.ID {
-				continue
-			}
-			for _, h := range other.Hand {
-				if ids[h] {
-					t.Fatalf("player %d sees a hand card of player %d (A-07)", pl.ID, other.ID)
-				}
-			}
-		}
 	}
 }
 
