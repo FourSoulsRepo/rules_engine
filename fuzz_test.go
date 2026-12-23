@@ -214,6 +214,9 @@ func FuzzAllCards(f *testing.F) {
 	f.Add(uint64(42), uint8(2), []byte(strings.Repeat("\x01\x00\x03\x02", 60)))
 	f.Add(uint64(7), uint8(1), []byte(strings.Repeat("\x00", 200)))
 	// Long games, with the replay and the undo (seed%4 == 0).
+	// A visible trinket's purchase beside object 0, a trinket in its deck:
+	// the leak check once read the unset Prev as object 0 (34.8).
+	f.Add(uint64(0), uint8(0), longFuzzSeed(0, 3000))
 	f.Add(uint64(12), uint8(4+2), longFuzzSeed(3, 3000))
 	f.Add(uint64(40), uint8(8+2), longFuzzSeed(10, 3000))
 	f.Add(uint64(52), uint8(8+4+1), longFuzzSeed(13, 3000))

@@ -519,8 +519,13 @@ func (sc *leakScan) walkStruct(v reflect.Value, lt *leakType) {
 	// The card must be the hidden object's own: a challenge's ability
 	// from a face-down present names the challenge card, not the
 	// present's. An unset ID is 0 too, so object 0 pairs the same way.
+	// A card a shown ID of the same struct has is that object's, not a
+	// hidden one's: an event naming a visible trinket leaves its unset
+	// Prev and Source at 0, and object 0 may be a copy of the trinket
+	// still in its deck (34.8).
 	shown := false
 	var hiddenIDs []engine.ObjectID
+	var shownCards []engine.CardRef
 	for _, i := range lt.ids {
 		id := engine.ObjectID(v.Field(i).Int())
 		sc.id(id)
@@ -529,6 +534,7 @@ func (sc *leakScan) walkStruct(v reflect.Value, lt *leakType) {
 			hiddenIDs = append(hiddenIDs, id)
 		case id != 0:
 			shown = true
+			shownCards = append(shownCards, sc.t.cards[id])
 		}
 	}
 	var cards []engine.CardRef
@@ -544,7 +550,7 @@ func (sc *leakScan) walkStruct(v reflect.Value, lt *leakType) {
 		case sc.strict:
 			sc.fail("keeps card %s", c)
 		// An unset ID is 0 too: it pairs only with object 0's card.
-		case slices.ContainsFunc(hiddenIDs, func(id engine.ObjectID) bool { return sc.t.cards[id] == c }):
+		case !slices.Contains(shownCards, c) && slices.ContainsFunc(hiddenIDs, func(id engine.ObjectID) bool { return sc.t.cards[id] == c }):
 			sc.fail("shows hidden object %d as its card %s", hiddenIDs[slices.IndexFunc(hiddenIDs, func(id engine.ObjectID) bool { return sc.t.cards[id] == c })], c)
 		case shown:
 			sc.m.learnRef(c)
