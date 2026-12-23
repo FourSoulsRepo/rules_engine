@@ -93,7 +93,7 @@ var CloneRules = map[string]string{
 		"FreeShopItem EndDeclared DeathEnd NextHelpers* NextShare* " +
 		"MonsterDied RoomReplaced LateRooms* Entered",
 	"Priority": "Open Holder Passes Deferred",
-	"Prompt":   "Kind Player Count Options* Purpose Text* Look* Players*",
+	"Prompt":   "Kind Player Count Options* Purpose Text* Look* Players* Roller*",
 	"ChallengeState": "ID Difficulty Timer Card Presents* Holidays Lost Reason* Starter " +
 		"TurnFrom* RoundFrom* RoomTurn",
 	"Present": "Kind Object Destroyed Flipped",

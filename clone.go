@@ -244,6 +244,7 @@ func (p Prompt) clone() Prompt {
 	p.Text = p.Text.clone()
 	p.Look = clonePtr(p.Look, func(l *DeckLook) DeckLook { return *l })
 	p.Players = slices.Clone(p.Players)
+	p.Roller = clonePtr(p.Roller, func(r *PlayerID) PlayerID { return *r })
 	return p
 }
 

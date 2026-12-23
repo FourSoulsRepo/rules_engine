@@ -379,6 +379,7 @@ func (g *Game) ViewBase() ViewBase {
 		out.Revealed = &cv
 	}
 	out.Waiting = g.Waiting
+	out.Waiting.Roller = g.promptRoller()
 	out.Passed, out.Responding = g.responders()
 	if g.Attack.On {
 		out.Attack = &AttackView{
@@ -413,6 +414,39 @@ func (g *Game) ViewBase() ViewBase {
 		out.Challenge = cv
 	}
 	return ViewBase{view: out}
+}
+
+// promptRoller is whose dice roll the open choice's dice options are
+// for, or nil (19.301): the roll an ability's question targets (The
+// Magician, Godhead), or the several dice of ChooseDie (R-DICE-11). A
+// question with no roll yet (Crystal Ball, Red Candle) has none; the
+// chooser's own dice show.
+func (g *Game) promptRoller() *PlayerID {
+	c := g.Choice
+	if c == nil || g.Waiting.Kind != PromptChoose {
+		return nil
+	}
+	stackID := 0
+	switch {
+	case c.Purpose == ChooseDie && len(c.Indexes) > 0:
+		stackID = c.Indexes[0]
+	case c.Purpose == ChooseAnswer && c.Ask != nil:
+		for _, t := range c.Ask.Targets {
+			if t.Kind == TargetDiceRoll {
+				stackID = t.StackID
+				break
+			}
+		}
+	}
+	if stackID == 0 {
+		return nil
+	}
+	it, ok := g.StackItemByID(stackID)
+	if !ok || it.Kind != StackRoll || it.Controller == NoPlayer {
+		return nil
+	}
+	p := it.Controller
+	return &p
 }
 
 // ViewFor adds what v sees to the shared part b, which ViewBase built in

@@ -41,6 +41,10 @@ type Prompt struct {
 	// seat order: their choices are open at the same time (20.22). Each
 	// of them sees their own choice as Player; the rest see the first.
 	Players []PlayerID `json:"players,omitempty"`
+	// Roller, if set, is whose dice roll the prompt's dice options are
+	// for: everyone sees them in that player's dice look (19.301, V-19).
+	// Only the view sets it (promptRoller); the state never holds it.
+	Roller *PlayerID `json:"roller,omitempty"`
 }
 
 // Who lists every player who may answer the prompt now: Players, or
