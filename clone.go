@@ -20,13 +20,27 @@ import (
 // A new field of Game, or of a type inside it, needs a line here and in
 // CloneRules (enginetest/clone.go); TestCloneCoversEveryField fails until both
 // are there.
+//
+// Clone keeps the save log (the origin and the steps since it), so the
+// copy saves at a nested ask and survives an engine bug as the game
+// does. A copy that needs neither, a bot's world or a preview, takes
+// Snapshot instead.
 func (g *Game) Clone() (*Game, error) {
 	return g.clone(true), nil
 }
 
-// clone is Clone; with keepSaved false the copy keeps no save tracking
-// (saved): Imagine's worlds never save, so copying the steps since the
-// last clean state, which grow all game, would be thrown away (19.213).
+// Snapshot returns a deep copy of the game like Clone, but without the
+// save log (EV-53): for a bot's world or a preview that is played on and
+// thrown away. Its save tracking is off, as an imagined world's (ADR 033,
+// Decision 2): an engine bug in its Apply breaks it (ErrBroken) instead
+// of restoring it, and Save at a nested ask fails. Save at a clean state
+// works, and turns the tracking on from there.
+func (g *Game) Snapshot() *Game {
+	return g.clone(false)
+}
+
+// clone is Clone; with keepSaved false it is Snapshot: the copy keeps
+// no save tracking (saved) and logs none (19.213, EV-53).
 func (g *Game) clone(keepSaved bool) *Game {
 	c := *g
 	c.Players = clonePlayers(g.Players)
@@ -77,7 +91,7 @@ func (g *Game) clone(keepSaved bool) *Game {
 	if keepSaved {
 		c.saved.since = cloneEach(g.saved.since, (*ReplayStep).clone) // origin is never changed in place
 	} else {
-		c.saved = tracking{}
+		c.saved = tracking{off: true}
 	}
 	c.maxHP = maps.Clone(g.maxHP)
 	c.events = nil
@@ -120,10 +134,19 @@ func clonePlayers(ps []Player) []Player {
 	})
 }
 
-// cloneObjects copies the objects in one go; only the few with lists
-// get their own.
+// objectsRoom is the spare room a copy's object list gets: a move makes
+// a new object, so without it the first move of a bot's playout copies
+// the whole list again (EV-52). 32 objects are about 11 KB.
+const objectsRoom = 32
+
+// cloneObjects copies the objects in one go, with spare room for new
+// ones; only the few with lists get their own. nil stays nil.
 func cloneObjects(objs []Object) []Object {
-	out := slices.Clone(objs)
+	if objs == nil {
+		return nil
+	}
+	out := make([]Object, len(objs), len(objs)+objectsRoom)
+	copy(out, objs)
 	for i := range out {
 		o := &out[i]
 		if o.Counters != nil || o.MoreGained != nil || o.CopiesUnder != nil || o.Under != nil || o.ShareRewards != nil {

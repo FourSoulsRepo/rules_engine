@@ -100,3 +100,30 @@ Other agents loaded the CPU: the load average was 10 to 18, and one benchmark's 
 | BlockedTurn (state) | 88.1 | 80.9 | 4,437 | 4,323 | 17,774 → 16,902 | 9,461 → 6,512 |
 
 The "before" allocations differ a little from the baseline above: steps 34.2 to 34.11 came in between.
+
+## After 34.14 (save log and clones)
+
+Step 34.14 moves the save origin forward every 256 steps (EV-53), adds `Game.Snapshot` for copies without the save log, and gives a clone's object list room for 32 more objects (EV-52). Measured on 2026-12-23 on the same M4, the old and the new test binaries run back to back, six times each, interleaved (`GOMAXPROCS=1`, `-cpu=1`); medians. The machine was quiet for this run, so the times are lower than the baseline's.
+
+| Benchmark | Before | After |
+|-----------|-------:|------:|
+| ServerEngine (step) | 51,670 ns, 39,361 B | 52,097 ns, 40,780 B |
+| Step (step) | 13,392 ns, 6,922 B | 14,456 ns, 8,341 B |
+| Save (state) | 393,443 ns, 189,642 B | 339,238 ns, 164,100 B |
+| Clone (300 steps) | 28,868 ns, 292,824 B | 26,107 ns, 283,432 B |
+| Imagine (300 steps) | 86,423 ns, 409,472 B | 85,680 ns, 417,664 B |
+| Imagine (3,000 steps) | 98,607 ns, 476,624 B | 97,040 ns, 493,008 B |
+
+`Clone` in `BenchmarkGrowth`:
+
+| Step | Before | After |
+|------|-------:|------:|
+| 0 | 27,538 ns, 263,632 B | 27,322 ns, 271,824 B |
+| 1,000 | 41,590 ns, 363,176 B | 33,686 ns, 321,704 B |
+| 4,000 | 81,366 ns, 677,072 B | 43,953 ns, 431,680 B |
+
+* A clone at step 4,000 no longer copies the save log: 36% fewer bytes, 46% less time.
+* What still grows is the object list: every move makes a new object (EV-51, step 34.15).
+* The spare room costs about 8 KB a copy (+3% at step 0); a move in the copy then copies nothing.
+* A new origin is one `json.Marshal` in 256 steps: `Step` takes about 1 µs and 1.4 KB more a step, a server action under 1% more time.
+* `Save`, `ViewBase` and `Checksum` in `BenchmarkGrowth` are unchanged.

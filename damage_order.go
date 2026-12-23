@@ -112,10 +112,7 @@ func (g *Game) shieldOf(t Target) (Shield, bool) {
 // It runs on a copy of the game: a mod may remove counters (The Dead
 // Cat).
 func (g *Game) damageStepChanges(d PendingDamage, s DamageStep) bool {
-	c, err := g.Clone()
-	if err != nil {
-		return true
-	}
+	c := g.Snapshot() // a preview never saves (EV-53)
 	c.increaseDamage(&d)
 	n := d.Item.Amount
 	return c.def(s.Object).DamageMod(c, s.Object, d.Item.Target, n, d.Item.Attack) != n
@@ -174,10 +171,7 @@ func (g *Game) askDamageOrder(d PendingDamage, steps []DamageStep) {
 // previewDamage applies s first on a copy of the game, then any single
 // replacement left, and reports the damage taken.
 func (g *Game) previewDamage(d PendingDamage, s DamageStep, all []DamageStep) ReplacementPreview {
-	c, err := g.Clone()
-	if err != nil {
-		return ReplacementPreview{}
-	}
+	c := g.Snapshot() // a preview never saves (EV-53)
 	taken := 0
 	if c.applyDamageStep(&d, s) {
 		steps, gone := c.settleDamage(&d)

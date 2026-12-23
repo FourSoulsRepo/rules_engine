@@ -72,19 +72,36 @@ func (g *Game) clean() bool {
 	return true
 }
 
+// originEvery is how many logged steps the origin may lag behind a
+// clean state; then the next Apply makes the state its new origin
+// (EV-53). The log then stays short all game: a Clone copies at most
+// about this many steps (about 17 KB), and the panic restore and a
+// nested-ask Save replay at most about this many (about 5 ms on an M4).
+// A new origin is one json.Marshal of the game, about 0.4 ms and
+// 400 KB; once in 256 steps that is about 1 µs and 1.4 KB a step, under
+// 1% of a server action (docs/wiki/Benchmarks.md). A longer nested ask logs more: the origin
+// moves only at a clean state.
+const originEvery = 256
+
 // beforeApply keeps the state as the origin when the game has none yet:
 // before the first applied intent, so changes made by direct calls
-// before it (a test table) are kept too.
+// before it (a test table) are kept too. It also makes the state the
+// new origin when originEvery steps were logged since the old one and
+// no nested ask waits (EV-53). Apply calls it after its check, before
+// it marks the state to restore after a panic: a new origin is the same
+// state, only its log is shorter.
 func (g *Game) beforeApply() {
-	if g.saved.origin != nil || g.saved.off || !g.clean() {
+	if g.saved.off || !g.clean() {
+		return
+	}
+	if g.saved.origin != nil && len(g.saved.since) < originEvery {
 		return
 	}
 	data, err := json.Marshal(g)
 	if err != nil {
-		return // Save then reports there is no clean state
+		return // the old origin stays; Save reports it when there is none
 	}
-	g.saved.origin = data
-	g.saved.side = g.side()
+	g.saved = tracking{origin: data, side: g.side()}
 }
 
 // afterApply logs an applied intent and notes a clean state.

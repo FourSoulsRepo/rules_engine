@@ -185,10 +185,7 @@ type ReplacementPreview struct {
 // single replacement left, and reports the result. A copy keeps the
 // game untouched: a replacement may mark its card used (Poker Chip).
 func (g *Game) previewReplacement(ref ReplacementRef, all []ReplacementRef) ReplacementPreview {
-	c, err := g.Clone()
-	if err != nil {
-		return ReplacementPreview{}
-	}
+	c := g.Snapshot() // a preview never saves (EV-53)
 	c.Queue = c.Queue[:1]
 	c.applyReplacement(ref)
 	used := map[ReplacementRef]bool{ref: true}

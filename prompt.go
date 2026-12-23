@@ -213,8 +213,11 @@ func (g *Game) Apply(in Intent) (ev []Event, err error) {
 	}
 	in = in.canonical()
 	// A panic is an engine bug: it costs this intent only (ADR 048,
-	// Decision 2). The state goes back to before the step.
-	before, changed := g.mark(), false
+	// Decision 2). The state goes back to before the step. A panic in
+	// check changed nothing; the mark is taken after the save log's
+	// origin is set or moved forward, so the restore replays to it.
+	var before stepMark
+	changed := false
 	defer func() {
 		if v := recover(); v != nil {
 			ev, err = nil, g.recoverStep(in, v, debug.Stack(), before, changed)
@@ -223,8 +226,8 @@ func (g *Game) Apply(in Intent) (ev []Event, err error) {
 	if refused := g.check(in); refused != nil {
 		return nil, withReason(refused)
 	}
-	changed = true
 	g.beforeApply()
+	before, changed = g.mark(), true
 	g.events = nil
 	g.checkMaxHP() // the last max HP, also after a load
 	g.apply(in)
