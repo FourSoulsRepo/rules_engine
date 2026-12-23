@@ -15,6 +15,7 @@
    6. `docs/wiki`: developer pages.
    7. `scripts/`: `fuzz.sh`, `timed.sh`.
    8. `version.go`: the engine `Version`.
+   9. `msg/`: messages (`Key`, `Msg`, `Args`); root aliases them (EV-59).
 3. Commands
    1. `mise install`: Go, golangci-lint, shellcheck, node.
    2. `mise run check`: build, vet, test, lint, wasm, wasm-test; stops at the first failure.
@@ -75,6 +76,10 @@
    9. Commits name no AI tool (owner, 2026-12-23).
       1. No `Co-Authored-By` line for Claude or any agent.
       2. No "Generated with" line in commits or pull requests.
+   10. New single-card state goes into counters or marks (EV-66).
+       1. Not a new `Game` field.
+       2. Each `Game` field costs JSON, `Clone` and `CloneRules` lines.
+       3. Details: `docs/wiki/Rules-engine.md` (Copies and new state fields).
 5. Developer pages
    1. `docs/wiki/Rules-engine.md`: how the engine works.
    2. `docs/wiki/Effect-blocks.md`: cardkit effect blocks.

@@ -53,7 +53,7 @@ func TestDumpRecordsATest(t *testing.T) {
 	t.Setenv(DumpEnv, dir)
 	t.Run("hand_set", func(t *testing.T) {
 		tb := bookOfSin(t)
-		tb.G.PutOnDeck(engine.LootDeck, "bomb")
+		tb.G.AddToDeck(engine.LootDeck, "bomb")
 		tb.G.Turn.Attacks = 2
 		tb.G.Object(tb.Find(0, "book_of_sin")).Eternal = true
 		tb.G.Players[1].SkipTurns = 1 // no setup field: Cain skips his turn
@@ -254,7 +254,7 @@ func TestDumpNotesADeckAttackRoll(t *testing.T) {
 			Players:  []engine.SituationPlayer{Seat("isaac", "book_of_sin"), Seat("cain")},
 			Monsters: []engine.CardRef{"leech", "fly"},
 		}, b2.Set)
-		tb.G.PutOnDeck(engine.MonsterDeck, "pooter")
+		tb.G.AddToDeck(engine.MonsterDeck, "pooter")
 		tb.G.ForceRolls(1, 5)
 		if _, err := tb.G.Apply(engine.Intent{Player: 0, Kind: engine.IntentAttack}); err != nil {
 			t.Fatal(err)

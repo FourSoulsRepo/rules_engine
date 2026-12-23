@@ -80,7 +80,7 @@ func TestCheckEventsDamageAndShuffle(t *testing.T) {
 
 // Every silent change says why; a gap names its 19.N item.
 func TestSilentChangesHaveReasons(t *testing.T) {
-	for _, s := range SilentChanges() {
+	for _, s := range silentChanges {
 		if s.Name == "" || s.Reason == "" || s.Match == nil {
 			t.Errorf("silent change %q needs a name, a reason and a match", s.Name)
 		}
@@ -133,7 +133,7 @@ func TestCheckEventsMaxHPFell(t *testing.T) {
 		t.Fatalf("a silent heal passed as a lower max HP: %v", err)
 	}
 	var fell SilentChange
-	for _, s := range SilentChanges() {
+	for _, s := range silentChanges {
 		if s.Name == "max HP fell" {
 			fell = s
 		}

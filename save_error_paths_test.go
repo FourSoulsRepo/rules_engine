@@ -87,33 +87,3 @@ func TestResumeErrorPaths(t *testing.T) {
 		t.Errorf("Resume of bytes that are no save: err = %v, want Load's", err)
 	}
 }
-
-// TestCanReplayReasons: each old version is refused with the reason of
-// the first change it lacks, by the comments in version.go (EV-36). A
-// version that does not parse counts as older than all. orderVersion
-// (0.4.2) is older than chainVersion (0.5.0), so a record before it
-// already lacks the hash chain: its own reason is never given.
-func TestCanReplayReasons(t *testing.T) {
-	for v, want := range map[string]string{
-		"x":      "need a throw for every roll",
-		"0.2.9":  "need a throw for every roll",
-		"0.3.9":  "keep messages instead of text",
-		"0.4.1":  "check a hash chain",
-		"0.4.9":  "check a hash chain",
-		"0.5.0":  "do not heal when death is prevented",
-		"0.5.1":  "start the first-player roll after",
-		"0.5.3":  "send an event for every state change",
-		"0.5.4":  "deck_order",
-		"0.5.5":  "",
-		Version:  "",
-		"10.0.0": "",
-	} {
-		err := CanReplay(v)
-		switch {
-		case want == "" && err != nil:
-			t.Errorf("CanReplay(%q) = %v, want nil", v, err)
-		case want != "" && (err == nil || !strings.Contains(err.Error(), want)):
-			t.Errorf("CanReplay(%q) = %v, want a refusal with %q", v, err, want)
-		}
-	}
-}

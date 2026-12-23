@@ -334,7 +334,7 @@ func (tb *Table) Choose(label string) {
 func (tb *Table) RevealFromDeck(card engine.CardRef, choices ...string) []engine.Event {
 	tb.T.Helper()
 	defer tb.enter(func(r *recorder) { r.add(step(int(tb.G.Turn.Active), "reveal", card, choices)) })()
-	tb.G.PutOnDeck(engine.MonsterDeck, card)
+	tb.G.AddToDeck(engine.MonsterDeck, card)
 	var top engine.CardRef
 	if id, ok := tb.G.Monsters[0].TopOf(); ok {
 		top = tb.G.Object(id).Card

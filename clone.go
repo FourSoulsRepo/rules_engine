@@ -189,16 +189,9 @@ func (ch *Choice) clone() Choice {
 	c.Indexes = slices.Clone(ch.Indexes)
 	c.Abilities = slices.Clone(ch.Abilities)
 	c.Ask = clonePtr(ch.Ask, (*Asking).clone)
-	c.Question = ch.Question.clone()
+	c.Question = ch.Question.Clone()
 	c.Look = clonePtr(ch.Look, func(l *DeckLook) DeckLook { return *l })
 	return c
-}
-
-// clone copies the message. A value is an int, a string, a CardValue or
-// a PlayerValue (argValue): plain values, so the copy may share them.
-func (m Msg) clone() Msg {
-	m.Args = slices.Clone(m.Args)
-	return m
 }
 
 func (f *FirstRoll) clone() FirstRoll {
@@ -217,12 +210,12 @@ func (a *Activation) clone() Activation {
 
 func (s *StackItem) clone() StackItem {
 	c := *s
-	c.Label = s.Label.clone()
+	c.Label = s.Label.Clone()
 	c.Targets = slices.Clone(s.Targets)
 	c.Noted = slices.Clone(s.Noted)
 	c.Sources = cloneEach(s.Sources, func(v *StatSourceView) StatSourceView {
 		c := *v
-		c.When = v.When.clone()
+		c.When = v.When.Clone()
 		c.Numbers = slices.Clone(v.Numbers)
 		return c
 	})
@@ -241,20 +234,18 @@ func (t Turn) clone() Turn {
 }
 
 func (p Prompt) clone() Prompt {
-	p.Options = cloneEach(p.Options, (*Msg).cloneP)
-	p.Text = p.Text.clone()
+	p.Options = cloneEach(p.Options, func(m *Msg) Msg { return m.Clone() })
+	p.Text = p.Text.Clone()
 	p.Look = clonePtr(p.Look, func(l *DeckLook) DeckLook { return *l })
 	p.Players = slices.Clone(p.Players)
 	p.Roller = clonePtr(p.Roller, func(r *PlayerID) PlayerID { return *r })
 	return p
 }
 
-func (m *Msg) cloneP() Msg { return m.clone() }
-
 func (cs *ChallengeState) clone() ChallengeState {
 	c := *cs
 	c.Presents = slices.Clone(cs.Presents)
-	c.Reason = cs.Reason.clone()
+	c.Reason = cs.Reason.Clone()
 	c.TurnFrom = slices.Clone(cs.TurnFrom)
 	c.RoundFrom = slices.Clone(cs.RoundFrom)
 	return c

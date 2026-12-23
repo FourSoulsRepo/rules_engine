@@ -242,11 +242,6 @@ func (g *Game) resolveTop() {
 	}
 }
 
-// roll puts a roll of p on the stack; p throws its die first (R-DICE-02).
-func (g *Game) roll(p PlayerID, label Msg) int {
-	return g.push(StackItem{Kind: StackRoll, Controller: p, Label: label})
-}
-
 // Throw is a roll on the stack waiting for its die to be thrown (15.59).
 // Reroll marks a throw that rolls the roll again (R-MECH-47). First marks
 // a die of the first-player roll, which is not on the stack (15.43).

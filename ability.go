@@ -1099,22 +1099,6 @@ func (c giveChosenCost) payChosen(g *Game, _ PlayerID, chosen []Chosen) {
 	chosen[c.item].Spent = true
 }
 
-type destroyChosenCost struct{ targets []int }
-
-// DestroyChosen destroys the items chosen as the given targets, as a
-// cost: "Destroy 2 items you control:".
-func DestroyChosen(targets ...int) Cost { return destroyChosenCost{targets} }
-
-func (destroyChosenCost) canPay(*Game, PlayerID, ObjectID) bool { return true }
-func (destroyChosenCost) pay(*Game, PlayerID, ObjectID)         {}
-func (destroyChosenCost) label() string                         { return "destroy items" }
-func (c destroyChosenCost) payChosen(g *Game, p PlayerID, chosen []Chosen) {
-	for _, t := range c.targets {
-		g.DestroyObject(p, chosen[t].Object)
-		chosen[t].Spent = true
-	}
-}
-
 // pickCost is a cost paid with n things the player picks as the first
 // targets, before the ability's own: "Destroy 2 items you control:",
 // "Discard 2 loot cards:". n is printed and read through markers as

@@ -189,9 +189,15 @@ func TestOnlyTheActivePlayerHasALootPlay(t *testing.T) {
 	}
 }
 
+// pushRoll puts a roll of p on the stack, as a card's roll effect does;
+// p throws its die first (R-DICE-02).
+func pushRoll(g *Game, p PlayerID) int {
+	return g.push(StackItem{Kind: StackRoll, Controller: p, Label: eventRoll.Msg()})
+}
+
 func TestRollGoesOnTheStack(t *testing.T) {
 	g := toAction(t, 2)
-	g.roll(g.Turn.Active, eventRoll.Msg())
+	pushRoll(g, g.Turn.Active)
 	g.run()
 	throwPending(t, g)
 	if len(g.Stack) != 1 || g.Stack[0].Kind != StackRoll || g.Stack[0].Roll < 1 || g.Stack[0].Roll > 6 {
@@ -204,7 +210,7 @@ func TestNoValueBeforeTheThrow(t *testing.T) {
 	a := g.Turn.Active
 	b := g.next(a)
 	g.ForceRolls(4)
-	g.roll(a, eventRoll.Msg())
+	pushRoll(g, a)
 	g.run()
 	if w := g.Prompt(); w.Kind != PromptThrow || w.Player != a || w.Text.String() != "event.roll" {
 		t.Fatalf("prompt %+v; the roller throws before anyone acts (15.59)", w)
@@ -261,7 +267,7 @@ func TestRerollAsksTheRoller(t *testing.T) {
 
 func TestRollGoneBeforeItsThrow(t *testing.T) {
 	g := toAction(t, 2)
-	id := g.roll(g.Turn.Active, eventRoll.Msg())
+	id := pushRoll(g, g.Turn.Active)
 	g.CancelStackItem(id)
 	g.run()
 	if w := g.Prompt(); w.Kind != PromptPriority {

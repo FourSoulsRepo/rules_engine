@@ -460,22 +460,15 @@ func (g *Game) askRecharge(p PlayerID, items []ObjectID, n int) {
 }
 
 // answerRecharge recharges the picked item; with picks left, it asks
-// again while the rest are more than those, else recharges the rest.
+// again. The rest are always more than the picks left: recharge asks
+// only when the spent items are more than the limit.
 func (g *Game) answerRecharge(c Choice, i int) {
 	g.Object(c.Objects[i]).Charged = true
 	g.emit(Event{Kind: EvRecharged, Player: c.Player})
 	if c.Amount <= 0 {
 		return
 	}
-	rest := slices.Delete(slices.Clone(c.Objects), i, i+1)
-	if len(rest) > c.Amount {
-		g.askRecharge(c.Player, rest, c.Amount)
-		return
-	}
-	for _, id := range rest {
-		g.Object(id).Charged = true
-	}
-	g.emit(Event{Kind: EvRecharged, Player: c.Player})
+	g.askRecharge(c.Player, slices.Delete(slices.Clone(c.Objects), i, i+1), c.Amount)
 }
 
 // endCopiesTillYourTurn ends p's copies that last till the start of

@@ -124,7 +124,7 @@ func (g *Game) topDecks(decks map[string][]CardRef, move bool) error {
 				j = slices.IndexFunc(deck[:len(deck)-placed], func(id ObjectID) bool { return g.Object(id).Card == refs[i] })
 			}
 			if j < 0 {
-				g.PutOnDeck(d, refs[i])
+				g.AddToDeck(d, refs[i])
 				continue
 			}
 			id := deck[j]

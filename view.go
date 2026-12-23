@@ -594,11 +594,6 @@ func (g *Game) modeViews() []ModeView {
 	return out
 }
 
-// optionViews maps the open choice's options to what they point at.
-func (g *Game) optionViews() []OptionView {
-	return g.optionViewsOf(g.Choice, len(g.Waiting.Options))
-}
-
 // optionViewsOf maps the n options of choice c to what they point at.
 func (g *Game) optionViewsOf(c *Choice, n int) []OptionView {
 	if c == nil {

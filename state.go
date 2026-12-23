@@ -7,18 +7,12 @@ import (
 	"slices"
 )
 
-// PlayerID is a seat; seats are in turn order (R-TURN-01).
-type PlayerID int
-
 // NoPlayer marks objects controlled by the game, not by a player.
 const NoPlayer PlayerID = -1
 
 // ObjectID names one object. A card that changes zone becomes a new
 // object with a new ID (R-ZONE-01); old IDs are never reused.
 type ObjectID int
-
-// CardRef names a card version, e.g. "the_d6" or "the_d6@2" (ADR 004).
-type CardRef string
 
 // DeckKind is one of the decks (R-ZONE-04).
 type DeckKind int

@@ -96,7 +96,8 @@ func TestStateFieldsOmitEmpty(t *testing.T) {
 		default:
 			return
 		}
-		if seen[typ] || typ.PkgPath() != reflect.TypeFor[Game]().PkgPath() {
+		// The message types live in package msg (EV-59); they are saved too.
+		if pkg := typ.PkgPath(); seen[typ] || pkg != reflect.TypeFor[Game]().PkgPath() && pkg != reflect.TypeFor[Msg]().PkgPath() {
 			return
 		}
 		seen[typ] = true

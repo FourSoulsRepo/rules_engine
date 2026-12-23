@@ -244,7 +244,7 @@ func (g *Game) Changes(before Snapshot) []Change {
 			out = append(out, c)
 		}
 		if b.Charged != o.Charged {
-			c.What, c.Before, c.After = "charge", boolInt(b.Charged), boolInt(o.Charged)
+			c.What, c.Before, c.After = "charge", btoi(b.Charged), btoi(o.Charged)
 			out = append(out, c)
 		}
 	}
@@ -341,13 +341,6 @@ func centsMoved(p PlayerID, events []Event) int {
 		}
 	}
 	return n
-}
-
-func boolInt(b bool) int {
-	if b {
-		return 1
-	}
-	return 0
 }
 
 // reordered returns the cards in both before and after whose order
@@ -526,6 +519,3 @@ func silent(g *Game, c Change, events []Event) bool {
 	}
 	return false
 }
-
-// SilentChanges lists the changes that need no event, for tests.
-func SilentChanges() []SilentChange { return slices.Clone(silentChanges) }

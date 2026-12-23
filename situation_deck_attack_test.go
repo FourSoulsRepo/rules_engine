@@ -45,7 +45,7 @@ func TestStackedDeckAttackRollMatchesADeckAttack(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	g.PutOnDeck(MonsterDeck, "dummy")
+	g.AddToDeck(MonsterDeck, "dummy")
 	attack(t, g)
 	choose(t, g, "ask.deck.monster")
 	choose(t, g, g.Plain(SlotOption(1, "gaper")))

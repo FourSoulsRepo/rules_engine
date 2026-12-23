@@ -470,7 +470,7 @@ func (a SituationAction) reveal(g *Game) (Intent, []string, error) {
 	if id, ok := g.Monsters[0].TopOf(); ok {
 		top = g.Object(id).Card
 	}
-	g.PutOnDeck(MonsterDeck, a.Card)
+	g.AddToDeck(MonsterDeck, a.Card)
 	choices := append([]string{"ask.deck.monster", g.Plain(SlotOption(1, top))}, a.Choices...)
 	return Intent{Player: PlayerID(a.Player), Kind: IntentAttack}, choices, nil
 }

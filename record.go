@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"hash"
 	"hash/fnv"
-	"slices"
 )
 
 // StepRecord is one applied intent with what happened and the state
@@ -95,51 +94,6 @@ func writeSum(h hash.Hash64, v uint64) {
 
 // ErrMismatch means a replayed step ended in a different state.
 var ErrMismatch = errors.New("replay: state differs from the record")
-
-// CanReplay says whether a record made by engine version v replays on
-// this engine. Records made before the throw (ADR 014) do not: their
-// steps have no throw intents. Nor do records made before messages
-// (16.4): their states, so their checksums, held English text.
-func CanReplay(v string) error {
-	if older(v, throwVersion) {
-		return fmt.Errorf("replay: the record was made by rules engine %s; engines from %s on need a throw for every roll, so it cannot replay", v, throwVersion)
-	}
-	if older(v, msgVersion) {
-		return fmt.Errorf("replay: the record was made by rules engine %s; engines from %s on keep messages instead of text, so its checksums differ and it cannot replay", v, msgVersion)
-	}
-	if older(v, chainVersion) {
-		return fmt.Errorf("replay: the record was made by rules engine %s; engines from %s on check a hash chain over the steps, so its checksums differ and it cannot replay", v, chainVersion)
-	}
-	if older(v, orderVersion) {
-		return fmt.Errorf("replay: the record was made by rules engine %s; engines from %s on order some steps differently, so its checksums differ and it cannot replay", v, orderVersion)
-	}
-	if older(v, horsemanVersion) {
-		return fmt.Errorf("replay: the record was made by rules engine %s; engines from %s on do not heal when death is prevented, so its checksums differ and it cannot replay", v, horsemanVersion)
-	}
-	if older(v, startVersion) {
-		return fmt.Errorf("replay: the record was made by rules engine %s; engines from %s on start the first-player roll after the start-of-game choices, so its checksums differ and it cannot replay", v, startVersion)
-	}
-	if older(v, eventVersion) {
-		return fmt.Errorf("replay: the record was made by rules engine %s; engines from %s on send an event for every state change, so its checksums differ and it cannot replay", v, eventVersion)
-	}
-	if older(v, deckVersion) {
-		return fmt.Errorf("replay: the record was made by rules engine %s; engines from %s on tell where deck cards lie (deck_order, a look's deck), so its checksums differ and it cannot replay", v, deckVersion)
-	}
-	return nil
-}
-
-// older reports whether version a (X.Y.Z) is older than b. A version
-// that does not parse counts as older.
-func older(a, b string) bool {
-	var x, y [3]int
-	if n, err := fmt.Sscanf(a, "%d.%d.%d", &x[0], &x[1], &x[2]); err != nil || n != 3 {
-		return true
-	}
-	if _, err := fmt.Sscanf(b, "%d.%d.%d", &y[0], &y[1], &y[2]); err != nil {
-		panic("rulesengine: bad version " + b)
-	}
-	return slices.Compare(x[:], y[:]) < 0
-}
 
 // Replay rebuilds a game from its setup and recorded steps. It stops at
 // the first step whose checksum differs and returns that step's index

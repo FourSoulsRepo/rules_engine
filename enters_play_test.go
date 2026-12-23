@@ -28,7 +28,7 @@ func enterTable(t *testing.T) *Game {
 		}
 	}
 	g.Decks[TreasureDeck] = deck
-	g.PutOnDeck(TreasureDeck, "welcome_mat")
+	g.AddToDeck(TreasureDeck, "welcome_mat")
 	return g
 }
 

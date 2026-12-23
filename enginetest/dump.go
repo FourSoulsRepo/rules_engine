@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"os" //nolint:depguard // only tests import enginetest, so the wasm engine never does; the dump writes files (24.7)
+	"os" //nolint:depguard // tests and native tools (cmd/bot_values) import enginetest, never the wasm engine; the dump writes files (24.7)
 	"path/filepath"
 	"reflect"
 	"slices"

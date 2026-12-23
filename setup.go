@@ -351,23 +351,6 @@ func (g *Game) chooseFirstPlayer() {
 	g.FirstRoll = &FirstRoll{Round: 1, Players: all}
 }
 
-// askStartingItem shows p the top n treasure cards to pick a starting
-// item from (Eden). Only a game saved before 20.22 still asks this way,
-// one player after another; new games open every such choice at once
-// (openStartChoices).
-func (g *Game) askStartingItem(p PlayerID, n int) {
-	deck := g.Decks[TreasureDeck]
-	n = min(n, len(deck))
-	if n == 0 {
-		return
-	}
-	top := make([]ObjectID, 0, n)
-	for i := len(deck) - 1; i >= len(deck)-n; i-- {
-		top = append(top, deck[i])
-	}
-	g.ask(Choice{Purpose: ChooseStartingItem, Player: p, Rule: "R-SETUP-09", Objects: top}, g.Labels(top))
-}
-
 // chooseStartingItem puts the chosen card into play as an eternal item;
 // the others go to the bottom of the treasure deck in random order (Q-22).
 func (g *Game) chooseStartingItem(c Choice, i int) {

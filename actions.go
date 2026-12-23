@@ -10,31 +10,31 @@ type ActionKind int
 
 // The action kinds; more come with combat and effect blocks.
 const (
-	ActGainCents          ActionKind = iota // R-MECH-36
-	ActLoseCents                            // R-MECH-42
-	ActLoot                                 // R-CARD-06
-	ActGainTreasure                         // R-CARD-02
-	ActBecomeSoul                           // a dead monster becomes a soul (R-DEATH-08)
-	ActDiscardObject                        // put an object into its discard (R-ZONE-06)
-	ActRefillSlots                          // R-SHOP-06
-	ActPenaltyItem                          // death penalty: destroy an item (R-DEATH-14)
-	ActPenaltyLoot                          // death penalty: discard a loot card
-	ActDeactivateTaps                       // death penalty: deactivate ↷ objects
-	ActAsk                                  // an Ask effect asks its questions (R-ABIL-05)
-	ActStealCents                           // Player steals Amount¢ From a player (R-MECH-38)
-	ActChooseStartingItem                   // Eden-style start-of-game choice (R-SETUP-09)
-	ActPenaltyDone                          // the death penalty is paid
-	ActAddCounters                          // put Amount level counters on Object: Bum-bo levels up (R-MECH-41)
-	ActGiveCurse                            // the active player gives the curse Object to a player
-	ActFinishEvent                          // an event whose ability resolved goes to discard
-	ActRewardsDone                          // a dead monster's rewards are given (R-DEATH-07)
-	ActChooseDie                            // the chooser of ManyDice picks the result of the roll Amount
-	ActPlayLootFree                         // Player plays the loot card Object without using a loot play
-	ActPushLingering                        // put lingering ability From of Object on the stack; EventPlayer Player, EventAmount Amount
-	ActThrow                                // Player throws the die of the roll Amount (15.59)
-	ActPassCurse                            // Player gives the curse Object to another player of their choice
-	ActChooseFirstPlayer                    // after the start-of-game choices: Cain, or the first-player roll (19.142)
-	ActTurnTriggers                         // after the step's "as" abilities: its triggers trigger, priority passes (R-ABIL-41)
+	ActGainCents         ActionKind = iota // R-MECH-36
+	ActLoseCents                           // R-MECH-42
+	ActLoot                                // R-CARD-06
+	ActGainTreasure                        // R-CARD-02
+	ActBecomeSoul                          // a dead monster becomes a soul (R-DEATH-08)
+	ActDiscardObject                       // put an object into its discard (R-ZONE-06)
+	ActRefillSlots                         // R-SHOP-06
+	ActPenaltyItem                         // death penalty: destroy an item (R-DEATH-14)
+	ActPenaltyLoot                         // death penalty: discard a loot card
+	ActDeactivateTaps                      // death penalty: deactivate ↷ objects
+	ActAsk                                 // an Ask effect asks its questions (R-ABIL-05)
+	ActStealCents                          // Player steals Amount¢ From a player (R-MECH-38)
+	_                                      // was a start-of-game choice; its number stays unused (ADR 049)
+	ActPenaltyDone                         // the death penalty is paid
+	ActAddCounters                         // put Amount level counters on Object: Bum-bo levels up (R-MECH-41)
+	ActGiveCurse                           // the active player gives the curse Object to a player
+	ActFinishEvent                         // an event whose ability resolved goes to discard
+	ActRewardsDone                         // a dead monster's rewards are given (R-DEATH-07)
+	ActChooseDie                           // the chooser of ManyDice picks the result of the roll Amount
+	ActPlayLootFree                        // Player plays the loot card Object without using a loot play
+	ActPushLingering                       // put lingering ability From of Object on the stack; EventPlayer Player, EventAmount Amount
+	ActThrow                               // Player throws the die of the roll Amount (15.59)
+	ActPassCurse                           // Player gives the curse Object to another player of their choice
+	ActChooseFirstPlayer                   // after the start-of-game choices: Cain, or the first-player roll (19.142)
+	ActTurnTriggers                        // after the step's "as" abilities: its triggers trigger, priority passes (R-ABIL-41)
 )
 
 // Action is a pending change. It sits in the queue, may be rewritten by
@@ -361,8 +361,6 @@ func (g *Game) perform(a Action) {
 		g.Players[a.From].Cents -= n
 		g.Players[a.Player].Cents += n
 		g.emit(Event{Kind: EvStole, Player: a.Player, Amount: n, Text: strconv.Itoa(int(a.From))})
-	case ActChooseStartingItem:
-		g.askStartingItem(a.Player, a.Amount)
 	case ActChooseFirstPlayer:
 		g.chooseFirstPlayer()
 	case ActTurnTriggers:

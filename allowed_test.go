@@ -138,7 +138,7 @@ func checkAim(t *testing.T, after *Game, in Intent, aims []Aim, i int) {
 	if aim.Reason.IsZero() {
 		t.Fatalf("intent %+v: aim has no reason", in)
 	}
-	want := after.optionViews()
+	want := after.optionViewsOf(after.Choice, len(after.Waiting.Options))
 	want = want[:len(want)-1] // the last option cancels
 	if !slices.Equal(aim.Targets, want) {
 		t.Fatalf("intent %+v: aim %+v, the prompt offers %+v", in, aim.Targets, want)

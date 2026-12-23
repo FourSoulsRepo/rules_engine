@@ -1,6 +1,7 @@
 package rulesengine
 
 import (
+	"fmt"
 	"slices"
 	"strconv"
 )
@@ -12,7 +13,7 @@ func DeckZone(d DeckKind) Zone { return Zone{Kind: ZoneDeck, Deck: d} }
 func DiscardZone(d DeckKind) Zone { return Zone{Kind: ZoneDiscard, Deck: d} }
 
 // AddToDeck puts new cards on top of a deck, in order (the last one ends
-// on top). It is for setup and tests.
+// on top). It is for setup, situations, the sandbox and tests.
 func (g *Game) AddToDeck(d DeckKind, cards ...CardRef) {
 	for _, c := range cards {
 		g.Decks[d] = append(g.Decks[d], g.newObject(c, DeckZone(d), NoPlayer))
@@ -470,6 +471,49 @@ func (g *Game) enterAsItem(p PlayerID, id ObjectID) {
 	g.Players[p].InPlay = append(g.Players[p].InPlay, id)
 }
 
+// PlaceQuietly moves the card of the deck object id to seat p: a loot
+// card into p's hand, a treasure card or a trinket into p's play area
+// as an item, as a draw and a gain would (ADR 033, Decision 20.5). It
+// makes the new object with the engine's own move (R-ZONE-01, so Follow
+// finds it) and returns it with the events since the last step.
+//
+// It is quiet: its events trigger nothing, so a card that does
+// something as it enters play does not do it. The last max HP still
+// follows the new item (R-MECH-21, EV-16): a rule of the state, not a
+// trigger. It is for tools that measure a card on a copy of a game
+// (enginetest.PlaceQuietly, EV-58); never for a played game.
+func (g *Game) PlaceQuietly(id ObjectID, p PlayerID, toPlay bool) (ObjectID, []Event, error) {
+	if p < 0 || int(p) >= len(g.Players) {
+		return 0, nil, fmt.Errorf("place: no seat %d", p)
+	}
+	if id < 0 || int(id) >= len(g.Objects) || g.Object(id).Zone.Kind != ZoneDeck {
+		return 0, nil, fmt.Errorf("place: object %d is not in a deck", id)
+	}
+	o, def := g.Object(id), g.def(id)
+	if toPlay && def.Kind != TreasureCard && !def.Trinket {
+		return 0, nil, fmt.Errorf("place: %s is no item", o.Card)
+	}
+	if !toPlay && def.Kind != LootCard {
+		return 0, nil, fmt.Errorf("place: %s is no loot card", o.Card)
+	}
+	d := o.Zone.Deck
+	g.Decks[d] = remove(g.Decks[d], id)
+	if !toPlay {
+		nid := g.move(id, Zone{Kind: ZoneHand}, p)
+		g.Players[p].Hand = append(g.Players[p].Hand, nid)
+		g.events = append(g.events, Event{Kind: EvLooted, Player: p, Object: nid, Card: g.Object(nid).Card, Private: true})
+		return nid, g.takeEvents(), nil
+	}
+	nid := g.move(id, Zone{Kind: ZoneInPlay}, p)
+	g.enterAsItem(p, nid)
+	card := g.Object(nid).Card
+	g.events = append(g.events, // not emit: no trigger sees them
+		Event{Kind: EvGainedItem, Player: p, Object: nid, Card: card},
+		Event{Kind: EvEnteredPlay, Player: p, Object: nid, Card: card})
+	g.checkMaxHP()
+	return nid, g.takeEvents(), nil
+}
+
 // DealDamageTo puts n damage aimed at t on the stack (R-MECH-15), for
 // effects that pick the target on resolution.
 func (g *Game) DealDamageTo(t Target, n int, controller PlayerID, source ObjectID) {
@@ -591,13 +635,9 @@ func (g *Game) CoverMonsterSlot(i int) {
 	g.enterMonsterSlot(g.coverMonsterSlot(id, i))
 }
 
-// PutOnDeck puts new copies of cards on top of a deck, the last on top.
-// For tests and the sandbox.
-func (g *Game) PutOnDeck(d DeckKind, cards ...CardRef) {
-	for _, c := range cards {
-		g.Decks[d] = append(g.Decks[d], g.newObject(c, DeckZone(d), NoPlayer))
-	}
-}
+// PutOnDeck is AddToDeck. Only card tests still call it; they move to
+// AddToDeck, then it goes (EV-61).
+func (g *Game) PutOnDeck(d DeckKind, cards ...CardRef) { g.AddToDeck(d, cards...) }
 
 // KillObject kills a monster or other object with HP: HP to 0, its
 // death on the stack (R-MECH-23).

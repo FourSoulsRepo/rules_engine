@@ -150,6 +150,7 @@ func (g *Game) redirectOptions(declared ObjectID) []ObjectID {
 	return options
 }
 
+// btoi is 1 for true, 0 for false.
 func btoi(b bool) int {
 	if b {
 		return 1
