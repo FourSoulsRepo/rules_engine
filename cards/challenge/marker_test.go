@@ -36,7 +36,7 @@ func TestMarkedHappyHolidaysAtFourSouls(t *testing.T) {
 	boost(tb, 0, 5)
 	tb.G.ForceRolls(6)
 	isaac := player(tb, 0)
-	tb.RevealFromDeck("mixed_bag", "ask.no", "ask.no", "ask.no", isaac, isaac, isaac, isaac)
+	tb.RevealFromDeck("mixed_bag", keepMixedBag[0], keepMixedBag[1], keepMixedBag[2], isaac, isaac, isaac, isaac)
 	if !tb.G.Challenge.Holidays {
 		t.Fatalf("no Happy Holidays! at %d souls", tb.G.SoulsInPlay())
 	}

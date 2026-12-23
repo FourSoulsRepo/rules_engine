@@ -12,12 +12,12 @@
     "rolls": [6, 6]
   },
   "steps": [
-    {"player": 0, "kind": "reveal", "card": "mixed_bag", "choices": ["ask.no", "ask.no", "ask.no"],
+    {"player": 0, "kind": "reveal", "card": "mixed_bag", "choices": ["card.how_the_krampus_stole_christmas.keep_cents 2", "card.how_the_krampus_stole_christmas.keep_loot 1", "card.how_the_krampus_stole_christmas.keep_soul mixed_bag"],
      "expect": {"allowed": true,
        "events": [{"kind": "presents_flipped", "none": true}],
        "after": [{"player": 0, "souls": 6}, {"player": 1, "items": []}]}},
     {"player": 0, "kind": "reveal", "card": "mixed_bag",
-     "choices": ["ask.no", "ask.no", "ask.no", "player 2 (cain)", "player 2 (cain)", "player 2 (cain)", "player 2 (cain)"],
+     "choices": ["card.how_the_krampus_stole_christmas.keep_cents 2", "card.how_the_krampus_stole_christmas.keep_loot 1", "card.how_the_krampus_stole_christmas.keep_soul mixed_bag", "player 2 (cain)", "player 2 (cain)", "player 2 (cain)", "player 2 (cain)"],
      "expect": {"allowed": true,
        "events": [{"kind": "presents_flipped"}, {"kind": "present_given"}],
        "presents": [{"kind": "cents", "to": 1}, {"kind": "loot", "to": 1}, {"kind": "treasure", "to": 1}, {"kind": "soul", "to": 1}],

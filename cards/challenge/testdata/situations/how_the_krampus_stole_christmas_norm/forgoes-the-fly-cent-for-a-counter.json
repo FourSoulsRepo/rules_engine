@@ -1,5 +1,5 @@
 {
-  "title": "Krampus challenge, Normal: Isaac kills the Fly; may he forgo its 1¢ for a counter on the ¢ present, and what then?",
+  "title": "Krampus challenge, Normal: Isaac kills the Fly; may he forgo its 1¢ for a counter on the ¢ present, how do the two answers read, and what then?",
   "source": ["card how_the_krampus_stole_christmas_norm", "card fly", "R-KRAMPUS-05", "R-KRAMPUS-07", "Q-32"],
   "sets": ["b2", "challenge"],
   "setup": {
@@ -12,8 +12,8 @@
   },
   "steps": [
     {"player": 0, "kind": "attack", "choices": ["fly"],
-     "expect": {"allowed": true, "prompt": {"player": 0, "options": ["ask.yes", "ask.no"]}}},
-    {"kind": "choose", "choices": ["ask.yes"],
+     "expect": {"allowed": true, "prompt": {"player": 0, "options": ["card.how_the_krampus_stole_christmas.put_cents 1", "card.how_the_krampus_stole_christmas.keep_cents 1"]}}},
+    {"kind": "choose", "choices": ["card.how_the_krampus_stole_christmas.put_cents 1"],
      "expect": {"allowed": true,
        "events": [{"kind": "forgone", "player": 0}],
        "monsters": [{"card": "fly", "dead": true}, {"slot": 2, "card": "pooter"}],

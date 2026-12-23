@@ -11,7 +11,7 @@
   },
   "steps": [
     {"player": 0, "kind": "activate", "card": "chaos_card",
-     "choices": ["Kill a player or monster.", "mom", "ask.no", "ask.yes"]}
+     "choices": ["Kill a player or monster.", "mom", "card.how_the_krampus_stole_christmas.keep_treasure 1", "card.how_the_krampus_stole_christmas.put_soul 2"]}
   ],
   "expect": {"allowed": true,
     "monsters": [{"card": "mom", "dead": true}, {"card": "pooter"}, {"card": "dip"}, {"card": "fly"}],

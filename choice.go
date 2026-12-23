@@ -26,7 +26,7 @@ const (
 	ChooseOrder                             // the order of cards put back on a deck (PromptOrder, 19.16)
 	ChoosePassCurse                         // who gets a curse passed on (Curse of the Soulless)
 	ChooseRoom                              // a room to put into discard, or keep (R-TURN-12)
-	ChooseMayReplace                        // yes or no: an optional replacement (Replacement.May)
+	ChooseMayReplace                        // take or decline an optional replacement (Replacement.May, Answers)
 	ChooseGift                              // decline or accept an offer of ¢ (R-BARTER-07, ADR 041)
 	ChooseCounters                          // the kind of a counter a "remove N counters" cost takes (R-MECH-12, 19.270)
 	ChooseDamageOrder                       // which damage replacement first (R-ABIL-33, 19.286)

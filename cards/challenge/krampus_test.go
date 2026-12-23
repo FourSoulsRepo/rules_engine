@@ -298,10 +298,13 @@ func choose(g *engine.Game, allowed []engine.Intent, rng *rand.Rand, greedy bool
 // the monster with the most soul and the least HP; never forgo. -1:
 // any option.
 func greedyPick(g *engine.Game) int {
+	c := g.Choice
+	if c != nil && c.Purpose == engine.ChooseMayReplace {
+		return 1 // the second answer declines the forgo (19.303)
+	}
 	if i := slices.Index(g.PlainOptions(), "ask.no"); i >= 0 {
 		return i
 	}
-	c := g.Choice
 	if c == nil || c.Purpose != engine.ChooseAttackTarget || len(c.Objects) == 0 {
 		return -1
 	}

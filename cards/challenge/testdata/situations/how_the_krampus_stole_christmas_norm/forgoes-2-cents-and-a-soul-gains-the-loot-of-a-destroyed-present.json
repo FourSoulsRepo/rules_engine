@@ -11,7 +11,7 @@
     "rolls": [6]
   },
   "steps": [
-    {"player": 0, "kind": "reveal", "card": "mixed_bag", "choices": ["ask.yes", "ask.yes"]}
+    {"player": 0, "kind": "reveal", "card": "mixed_bag", "choices": ["card.how_the_krampus_stole_christmas.put_cents 2", "card.how_the_krampus_stole_christmas.put_soul 1"]}
   ],
   "expect": {"allowed": true,
     "resolved_rolls": [6],

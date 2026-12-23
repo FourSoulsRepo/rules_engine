@@ -74,11 +74,16 @@ type ReplacementRef struct {
 // May, if set, makes it optional ("you may instead …"): the affected
 // player is asked the question it returns, yes or no, before it
 // applies. A no counts as applied, so it is not asked again.
+//
+// Answers, if set, names May's two answers: take it, then decline it
+// (19.303). Without it they are Yes and No. Their order stays: answer
+// 0 takes the replacement, answer 1 declines it.
 type Replacement struct {
-	Text string
-	When func(g *Game, self ObjectID, a Action) bool
-	Do   func(g *Game, self ObjectID, a Action) []Action
-	May  func(g *Game, self ObjectID, a Action) Msg
+	Text    string
+	When    func(g *Game, self ObjectID, a Action) bool
+	Do      func(g *Game, self ObjectID, a Action) []Action
+	May     func(g *Game, self ObjectID, a Action) Msg
+	Answers func(g *Game, self ObjectID, a Action) (take, decline Msg)
 }
 
 // Events about actions.
@@ -227,10 +232,15 @@ func (g *Game) takeReplacement(ref ReplacementRef) {
 		return
 	}
 	a := g.Queue[0]
+	labels := Options(AskYes, AskNo)
+	if r.Answers != nil {
+		take, decline := r.Answers(g, ref.Object, a)
+		labels = []Msg{take, decline}
+	}
 	g.ask(Choice{
 		Purpose: ChooseMayReplace, Player: g.affected(a), Rule: "R-ABIL-29", Replacements: []ReplacementRef{ref},
 		Objects: []ObjectID{ref.Object}, Question: r.May(g, ref.Object, a),
-	}, Options(AskYes, AskNo))
+	}, labels)
 }
 
 // declineReplacement: the affected player said no to an optional

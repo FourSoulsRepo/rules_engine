@@ -34,6 +34,20 @@ var (
 		engine.PresentTreasure: engine.NewKey("card.how_the_krampus_stole_christmas.forgo_treasure"),
 		engine.PresentSoul:     engine.NewKey("card.how_the_krampus_stole_christmas.forgo_soul"),
 	}
+	// forgoTake and forgoKeep are its two answers (19.303): put {n}
+	// counters on the present, or gain the reward or the soul {card}.
+	forgoTake = map[string]engine.Key{
+		engine.PresentCents:    engine.NewKey("card.how_the_krampus_stole_christmas.put_cents"),
+		engine.PresentLoot:     engine.NewKey("card.how_the_krampus_stole_christmas.put_loot"),
+		engine.PresentTreasure: engine.NewKey("card.how_the_krampus_stole_christmas.put_treasure"),
+		engine.PresentSoul:     engine.NewKey("card.how_the_krampus_stole_christmas.put_soul"),
+	}
+	forgoKeep = map[string]engine.Key{
+		engine.PresentCents:    engine.NewKey("card.how_the_krampus_stole_christmas.keep_cents"),
+		engine.PresentLoot:     engine.NewKey("card.how_the_krampus_stole_christmas.keep_loot"),
+		engine.PresentTreasure: engine.NewKey("card.how_the_krampus_stole_christmas.keep_treasure"),
+		engine.PresentSoul:     engine.NewKey("card.how_the_krampus_stole_christmas.keep_soul"),
+	}
 	// giftAsk asks who gains a flipped present (R-KRAMPUS-10).
 	giftAsk = map[string]engine.Key{
 		engine.PresentCents:    engine.NewKey("card.how_the_krampus_stole_christmas.gift_cents"),
@@ -189,6 +203,14 @@ var allIWant = engine.Replacement{
 			return forgoAsk[kind].Msg(engine.N("n", n), engine.CardArg("card", g.Object(a.Object).Card))
 		}
 		return forgoAsk[kind].Msg(engine.N("n", n))
+	},
+	Answers: func(g *engine.Game, _ engine.ObjectID, a engine.Action) (take, decline engine.Msg) {
+		kind, n, _ := forgoable(g, a)
+		take = forgoTake[kind].Msg(engine.N("n", n))
+		if kind == engine.PresentSoul {
+			return take, forgoKeep[kind].Msg(engine.CardArg("card", g.Object(a.Object).Card))
+		}
+		return take, forgoKeep[kind].Msg(engine.N("n", n))
 	},
 }
 

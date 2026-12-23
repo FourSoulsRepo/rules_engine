@@ -15,7 +15,7 @@ func TestGainedPresentStaysGivenOnceDestroyed(t *testing.T) {
 	isaac, cain := player(tb, 0), player(tb, 1)
 	boost(tb, 0, 5)
 	tb.G.ForceRolls(6)
-	tb.RevealFromDeck("mixed_bag", "ask.no", "ask.no", "ask.no", cain, isaac, isaac, cain)
+	tb.RevealFromDeck("mixed_bag", keepMixedBag[0], keepMixedBag[1], keepMixedBag[2], cain, isaac, isaac, cain)
 	const treasure = 2 // ¢, loot, treasure, soul (R-KRAMPUS-05)
 	item := tb.G.Challenge.Presents[treasure].Object
 	if tb.G.PresentToGive(engine.PresentTreasure) != 0 || tb.G.Object(item).Controller != 0 {

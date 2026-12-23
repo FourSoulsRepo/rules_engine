@@ -13,7 +13,7 @@
   },
   "steps": [
     {"player": 0, "kind": "activate", "card": "chaos_card", "choices": ["Kill a player or monster.", "gurdy"], "expect": {"allowed": true, "events": [{"kind": "forgone", "none": true}], "monsters": [{"card": "gurdy", "dead": true}], "discards": {"monster": ["gurdy"], "treasure": ["chaos_card"]}, "decks": {"monster": ["pooter"]}, "after": [{"player": 0, "cents": 0, "hand": 0, "souls": 0, "soul_cards": []}]}},
-    {"player": 0, "kind": "attack", "choices": ["leech", "ask.no"], "expect": {"allowed": true, "monsters": [{"card": "leech", "dead": true}, {"slot": 1, "card": "pooter"}], "after": [{"player": 0, "hand_cards": ["a_penny"], "souls": 0}]}}
+    {"player": 0, "kind": "attack", "choices": ["leech", "card.how_the_krampus_stole_christmas.keep_loot 1"], "expect": {"allowed": true, "monsters": [{"card": "leech", "dead": true}, {"slot": 1, "card": "pooter"}], "after": [{"player": 0, "hand_cards": ["a_penny"], "souls": 0}]}}
   ],
   "expect": {
     "allowed": true,

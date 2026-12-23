@@ -8,9 +8,18 @@ import (
 	"github.com/FourSoulsRepo/rules_engine/cards/challenge"
 )
 
-// The forgo itself, yes and no, is in
+// The forgo itself, both answers, is in
 // testdata/situations/how_the_krampus_stole_christmas_norm (24.27).
 // What stays here: the question's text and a save in the middle of it.
+
+// keepMixedBag are the answers that keep Mixed Bag's rewards and soul,
+// in the order they are asked (mixedSet: 2¢, loot 1, soul 1; the
+// rewards (step 3) come before the soul (step 5, R-DEATH-08); 19.303).
+var keepMixedBag = []string{
+	"card.how_the_krampus_stole_christmas.keep_cents 2",
+	"card.how_the_krampus_stole_christmas.keep_loot 1",
+	"card.how_the_krampus_stole_christmas.keep_soul mixed_bag",
+}
 
 // R-KRAMPUS-07, Q-32: the forgo question asks the player who would gain
 // the ¢; a save in the middle of the question goes on after a load.
@@ -25,7 +34,11 @@ func TestForgoCentsSaveMidQuestion(t *testing.T) {
 	if _, err := tb.G.Settle("fly"); err == nil {
 		t.Fatal("no forgo question")
 	}
-	if w := tb.G.Prompt(); w.Player != 0 || w.Text.Key.String() != "card.how_the_krampus_stole_christmas.forgo_cents" || !slices.Equal(tb.Options(), []string{"ask.yes", "ask.no"}) {
+	// The answers say what they do (19.303): the first forgoes the Fly's
+	// 1¢ for 1 counter (card fly: 1¢; R-KRAMPUS-07: counters equal to
+	// the amount forgone), the second gains the 1¢.
+	answers := []string{"card.how_the_krampus_stole_christmas.put_cents 1", "card.how_the_krampus_stole_christmas.keep_cents 1"}
+	if w := tb.G.Prompt(); w.Player != 0 || w.Text.Key.String() != "card.how_the_krampus_stole_christmas.forgo_cents" || !slices.Equal(tb.Options(), answers) {
 		t.Fatalf("question %+v, options %v", w, tb.Options())
 	}
 	data, err := tb.G.Save()
@@ -35,7 +48,7 @@ func TestForgoCentsSaveMidQuestion(t *testing.T) {
 	if tb.G, err = engine.Load(data, sets()...); err != nil {
 		t.Fatal(err)
 	}
-	ev := tb.Settle("ask.yes")
+	ev := tb.Settle(answers[0])
 	if tb.G.Players[0].Cents != cents || tb.G.PresentCounters(engine.PresentCents) != 9 || count(ev, engine.EvForgone) != 1 {
 		t.Errorf("forgone: cents %d, counters %v", tb.G.Players[0].Cents, counters(tb.G))
 	}
@@ -91,7 +104,7 @@ func TestHappyHolidaysView(t *testing.T) {
 	isaac, cain := player(tb, 0), player(tb, 1)
 	boost(tb, 0, 5)
 	tb.G.ForceRolls(6)
-	tb.RevealFromDeck("mixed_bag", "ask.no", "ask.no", cain, isaac, cain)
+	tb.RevealFromDeck("mixed_bag", keepMixedBag[0], keepMixedBag[2], cain, isaac, cain)
 	for i, want := range []engine.PlayerID{1, engine.NoPlayer, 0, 1} {
 		if want == engine.NoPlayer {
 			continue

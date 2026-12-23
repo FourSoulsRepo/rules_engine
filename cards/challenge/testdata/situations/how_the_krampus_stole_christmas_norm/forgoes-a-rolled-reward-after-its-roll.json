@@ -10,7 +10,7 @@
     "rolls": [6, 6, 4]
   },
   "steps": [
-    {"player": 0, "kind": "reveal", "card": "cursed_keeper_head", "choices": ["ask.yes"]}
+    {"player": 0, "kind": "reveal", "card": "cursed_keeper_head", "choices": ["card.how_the_krampus_stole_christmas.put_cents 4"]}
   ],
   "expect": {"allowed": true,
     "resolved_rolls": [6, 6, 4],

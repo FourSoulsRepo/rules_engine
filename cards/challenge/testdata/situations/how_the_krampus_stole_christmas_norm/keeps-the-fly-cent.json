@@ -11,7 +11,7 @@
     "rolls": [6]
   },
   "steps": [
-    {"player": 0, "kind": "attack", "choices": ["fly", "ask.no"]}
+    {"player": 0, "kind": "attack", "choices": ["fly", "card.how_the_krampus_stole_christmas.keep_cents 1"]}
   ],
   "expect": {"allowed": true,
     "resolved_rolls": [6],
