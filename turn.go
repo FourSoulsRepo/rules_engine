@@ -224,12 +224,20 @@ const maxRunSteps = 10000
 // on a prompt, the last max HP is brought up to date (R-MECH-21): a save
 // leaves it out, so between Apply calls it must be the current max HP,
 // or a loaded game would miss a drop the played one sees (EV-16).
-func (g *Game) run() {
+func (g *Game) run() { g.runChecked(false) }
+
+// runChecked is run. checked says a checkMaxHP just before it changed
+// nothing: the state is as that check left it, so run's first check
+// would find the same and is skipped (EV-49).
+func (g *Game) runChecked(checked bool) {
 	for steps := 0; !g.Over && g.Waiting.Kind == PromptNone; steps++ {
 		if steps > maxRunSteps {
 			panic("rulesengine: the game does not settle (bug)")
 		}
-		g.checkMaxHP()
+		if !checked {
+			g.checkMaxHP()
+		}
+		checked = false
 		g.checkBonusSouls()
 		if g.checkWin() {
 			return
@@ -262,7 +270,7 @@ func (g *Game) run() {
 		g.Turn.Entered = true
 		g.enterStep()
 	}
-	if !g.Over {
+	if !g.Over && !checked {
 		g.checkMaxHP()
 	}
 }

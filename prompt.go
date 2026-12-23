@@ -1,6 +1,7 @@
 package rulesengine
 
 import (
+	"errors"
 	"fmt"
 	"runtime/debug"
 	"slices"
@@ -131,14 +132,27 @@ func (in Intent) canonical() Intent {
 
 // RuleError explains why an intent is not allowed, citing a rule ID.
 // Reason is for developers and logs, in English; Say, if set, is the
-// same in a few words for the player (15.29, ADR 021).
+// same in a few words for the player (15.29, ADR 021). Reason is set on
+// every refusal Apply and Step return; inside the engine it is written
+// only when read (EV-48): Allowed and Blocked throw most refusals away.
 type RuleError struct {
 	Rule   string
 	Reason string
 	Say    Msg
+	// format and args make Reason when it is first read (reason).
+	format string
+	args   []any
 }
 
-func (e *RuleError) Error() string { return e.Reason + " (" + e.Rule + ")" }
+func (e *RuleError) Error() string { return e.reason() + " (" + e.Rule + ")" }
+
+// reason is Reason, formatted now if it was not yet.
+func (e *RuleError) reason() string {
+	if e.Reason == "" && e.format != "" {
+		return fmt.Sprintf(e.format, e.args...)
+	}
+	return e.Reason
+}
 
 // Msg is the refusal for the player: Say, or "Not usable now" when the
 // rule has no words for players (ADR 021).
@@ -149,13 +163,26 @@ func (e *RuleError) Msg() Msg {
 	return e.Say
 }
 
+// refuse is a refusal citing rule; its text is formatted only when read
+// (EV-48), so args must be values that do not change: numbers, strings,
+// card refs.
 func refuse(rule, format string, args ...any) error {
-	return &RuleError{Rule: rule, Reason: fmt.Sprintf(format, args...)}
+	return &RuleError{Rule: rule, format: format, args: args}
 }
 
 // deny is refuse with the words a player reads (15.29).
 func deny(rule string, say Msg, format string, args ...any) error {
-	return &RuleError{Rule: rule, Reason: fmt.Sprintf(format, args...), Say: say}
+	return &RuleError{Rule: rule, Say: say, format: format, args: args}
+}
+
+// withReason sets Reason of a refusal that leaves the engine: callers
+// read the field (EV-48).
+func withReason(err error) error {
+	var re *RuleError
+	if errors.As(err, &re) {
+		re.Reason = re.reason()
+	}
+	return err
 }
 
 // Prompt returns what the engine waits for.
@@ -194,15 +221,14 @@ func (g *Game) Apply(in Intent) (ev []Event, err error) {
 		}
 	}()
 	if refused := g.check(in); refused != nil {
-		return nil, refused
+		return nil, withReason(refused)
 	}
 	changed = true
 	g.beforeApply()
 	g.events = nil
 	g.checkMaxHP() // the last max HP, also after a load
 	g.apply(in)
-	g.checkMaxHP()
-	g.run()
+	g.runChecked(!g.checkMaxHP())
 	// Bonus souls and the win are checked whenever the game stops too,
 	// not only between automatic steps.
 	if !g.Over && g.checkBonusSouls() {

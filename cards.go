@@ -210,6 +210,10 @@ type cardIndex struct {
 	// have no copies of their own (ADR 010).
 	borrowed []bool
 	groups   []RatioGroup // deck ratio group, by index into defs
+	// on lists, by index into defs, the events the card's triggered and
+	// "as" abilities wait for; anyOn is all of them (EV-44, triggerKinds).
+	on    [][]EventKind
+	anyOn map[EventKind]bool
 }
 
 func newCardIndex(sets ...CardSet) (cardIndex, error) {
@@ -251,6 +255,7 @@ func newCardIndex(sets ...CardSet) (cardIndex, error) {
 			idx.extra[i] += r.Copies
 		}
 	}
+	idx.on, idx.anyOn = triggerKinds(idx.defs)
 	return idx, nil
 }
 

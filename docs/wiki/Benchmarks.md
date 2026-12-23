@@ -84,3 +84,19 @@ Growth of one game (`BenchmarkGrowth`), ns per call and bytes allocated per call
 | Checksum | 647,851 ns, 88 B | 492,109 ns, 64 B | 583,385 ns, 112 B |
 
 `Clone`'s bytes double from step 1,000 to 4,000: it copies the save tracking, which grows all game (EV-53).
+
+## After 34.13
+
+Step 34.13 (EV-44, EV-48, EV-49): triggers through an index by event kind, refusal text formatted only when read, the max HP check without a list on the heap and without a repeat right after an unchanged one. Measured on 2026-12-23 at engine `Version` 0.5.16: test binaries of the same benchmark file before (commit be53c5d) and after, run in turns, fourteen times each, `GOMAXPROCS=1`, `-cpu=1`.
+
+Other agents loaded the CPU: the load average was 10 to 18, and one benchmark's time moved up to 6 times between runs. The allocations are the same on every run; for the time, the table gives the median and the fastest of the fourteen runs. Read the time as a rough level; the allocations are the result.
+
+| Benchmark | allocs before | allocs after | B before | B after | ns median before → after | ns fastest before → after |
+|-----------|--------------:|-------------:|---------:|--------:|-------------------------:|--------------------------:|
+| ServerEngine (step) | 305 | 229 | 39,361 | 36,928 | 141,228 → 137,159 | 59,379 → 58,444 |
+| Step (step) | 68.6 | 17.3 | 6,922 | 5,223 | 35,558 → 31,082 | 15,693 → 11,084 |
+| Apply (step) | 58.7 | 7.3 | 3,192 | 1,493 | 18,001 → 13,660 | 9,758 → 5,228 |
+| Allowed (state) | 49.9 | 42.7 | 2,307 | 2,193 | 12,519 → 12,666 | 6,250 → 4,462 |
+| BlockedTurn (state) | 88.1 | 80.9 | 4,437 | 4,323 | 17,774 → 16,902 | 9,461 → 6,512 |
+
+The "before" allocations differ a little from the baseline above: steps 34.2 to 34.11 came in between.

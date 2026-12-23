@@ -409,3 +409,29 @@ func TestHPBonusLikeBonus(t *testing.T) {
 		t.Errorf("max HP %v after the monster left", g.maxHP)
 	}
 }
+
+// TestMaxHPCheckReportsChange: checkMaxHP reports a change only when it
+// made one, so a check right after an unchanged one may be skipped
+// (EV-49). A lower max HP removes damage (R-MECH-21): a change.
+func TestMaxHPCheckReportsChange(t *testing.T) {
+	g := newTestGame(t, 2)
+	g.maxHP = nil // as after a load
+	if !g.checkMaxHP() {
+		t.Error("the first check remembers every max HP: a change")
+	}
+	if g.checkMaxHP() {
+		t.Error("a second check with nothing changed reports a change")
+	}
+	g.Boosts = append(g.Boosts, Boost{Stat: StatPlayerHP, Player: 1, Amount: 2})
+	if !g.checkMaxHP() {
+		t.Error("a higher max HP is not reported")
+	}
+	g.Players[1].Damage = 1
+	g.Boosts = nil
+	if !g.checkMaxHP() || g.Players[1].Damage != 0 {
+		t.Errorf("a lower max HP: damage %d, want 0 and a change (R-MECH-21)", g.Players[1].Damage)
+	}
+	if g.checkMaxHP() {
+		t.Error("a check after the drop reports a change")
+	}
+}

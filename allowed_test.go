@@ -144,3 +144,23 @@ func checkAim(t *testing.T, after *Game, in Intent, aims []Aim, i int) {
 		t.Fatalf("intent %+v: aim %+v, the prompt offers %+v", in, aim.Targets, want)
 	}
 }
+
+// TestRefusalFormatsWhenRead: a refusal's text is made when it is read
+// (EV-48): Error and Apply's error carry it; the stored one is empty
+// until then.
+func TestRefusalFormatsWhenRead(t *testing.T) {
+	err := refuse("R-TURN-11", "discard exactly %d loot cards", 2)
+	var re *RuleError
+	if !errors.As(err, &re) {
+		t.Fatalf("refuse returned %T", err)
+	}
+	if re.Reason != "" {
+		t.Errorf("Reason %q before it is read", re.Reason)
+	}
+	if got, want := err.Error(), "discard exactly 2 loot cards (R-TURN-11)"; got != want {
+		t.Errorf("Error() = %q, want %q", got, want)
+	}
+	if out := withReason(err); out != err || re.Reason != "discard exactly 2 loot cards" { //nolint:errorlint // the same error back
+		t.Errorf("Reason %q after withReason", re.Reason)
+	}
+}

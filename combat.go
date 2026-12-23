@@ -247,17 +247,17 @@ func (g *Game) playerAttackDCPart(p PlayerID) (Part, bool) {
 		return Part{}, false // "attack other players" (statics)
 	}
 	pt, newest := Part{Stat: StatPlayerAttackDC}, ObjectID(-1)
-	for _, id := range g.inPlay() {
+	g.eachInPlay(func(id ObjectID) {
 		d, ok := g.cards.find(g.CardOf(id))
 		if !ok {
-			continue
+			return
 		}
 		for _, s := range d.Statics {
 			if s.Stat == StatPlayerAttackDC && s.Applies(g, id, p, 0) && id > newest {
 				pt.Source, pt.Amount, pt.When, newest = id, s.amount(g, id), s.When, id
 			}
 		}
-	}
+	})
 	return pt, newest >= 0
 }
 
@@ -284,20 +284,30 @@ type hpKey struct {
 // always the current max HP.
 //
 // It runs before every automatic step, so it is kept cheap (23.10): the
-// cards in play and their HP statics are listed once per check, not
-// once per player and monster, and the last max HP is updated in place.
-func (g *Game) checkMaxHP() {
+// cards in play and their HP statics are listed once per check, into
+// buffers on the stack (EV-49), not once per player and monster, and
+// the last max HP is updated in place.
+//
+// It reports whether it changed anything: a last max HP, marked damage,
+// the stack. When it did not, the state is as it was, so a check right
+// after it finds the same; run skips that one (EV-49).
+func (g *Game) checkMaxHP() (changed bool) {
 	if g.maxHP == nil {
 		g.maxHP = make(map[hpKey]int, len(g.Players)+4)
 	}
-	in := g.inPlay()
+	var inBuf [64]ObjectID
+	in := inBuf[:0]
+	g.eachInPlay(func(id ObjectID) { in = append(in, id) })
 	var buf [8]hpStatic
 	hs := g.hpStatics(in, buf[:0])
 	for i := range g.Players {
 		p, pl := PlayerID(i), &g.Players[i]
 		k, m := hpKey{p: p}, g.def(pl.Character).HP+g.hpBonus(hs, StatPlayerHP, p, 0)
 		was, ok := g.maxHP[k]
-		g.maxHP[k] = m
+		if ok && was == m {
+			continue
+		}
+		g.maxHP[k], changed = m, true
 		if ok && m < was {
 			alive := !pl.Dead && was > pl.Damage
 			g.logHPFell(k, pl.Damage, max(pl.Damage-(was-m), 0))
@@ -307,12 +317,13 @@ func (g *Game) checkMaxHP() {
 			}
 		}
 	}
-	var seenBuf [16]ObjectID
+	var seenBuf [64]ObjectID
 	seen := seenBuf[:0]
 	for _, id := range in {
 		if _, ok := g.characterOf(id); ok || g.def(id).HP == 0 {
 			continue
 		}
+		seen = append(seen, id)
 		o := g.Object(id)
 		m := g.def(id).HP
 		if o.Role == RoleMonster {
@@ -320,8 +331,10 @@ func (g *Game) checkMaxHP() {
 		}
 		k := hpKey{id: id}
 		was, ok := g.maxHP[k]
-		g.maxHP[k] = m
-		seen = append(seen, id)
+		if ok && was == m {
+			continue
+		}
+		g.maxHP[k], changed = m, true
 		if ok && m < was {
 			alive := was > o.Damage
 			g.logHPFell(k, o.Damage, max(o.Damage-(was-m), 0))
@@ -331,14 +344,18 @@ func (g *Game) checkMaxHP() {
 			}
 		}
 	}
-	// Objects no longer checked are forgotten, as a new map would.
+	// Objects no longer checked are forgotten, as a new map would. The
+	// checked ones are sorted for the lookup: no scan per entry (EV-49).
 	if len(g.maxHP) > len(g.Players)+len(seen) {
+		slices.Sort(seen)
 		for k := range g.maxHP {
-			if k.id != 0 && !slices.Contains(seen, k.id) {
+			if _, found := slices.BinarySearch(seen, k.id); k.id != 0 && !found {
 				delete(g.maxHP, k)
+				changed = true
 			}
 		}
 	}
+	return changed
 }
 
 // staleMaxHP reports a last max HP that is not the current one. Between

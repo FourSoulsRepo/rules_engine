@@ -206,7 +206,27 @@ type PendingTrigger struct {
 // collectTriggers finds triggered abilities that match an event. Objects
 // in play are checked, plus the object the event moved away (e.Prev), so
 // "when this is destroyed" still sees itself.
+//
+// Most events start nothing: a card is checked only when one of its
+// abilities waits for this kind of event (EV-44, triggerKinds), and no
+// object is visited when no card at all does.
 func (g *Game) collectTriggers(e Event) {
+	if g.cards.anyOn[e.Kind] {
+		g.collectCardTriggers(e)
+	}
+	for _, l := range g.Lingering {
+		a := g.ability(l.Ability)
+		if a.Trigger.On == e.Kind && a.Trigger.Match != nil && a.Trigger.Match(g, l.Source, e) {
+			g.PendingTriggers = append(g.PendingTriggers, PendingTrigger{
+				Ability: l.Ability, Source: l.Source, Controller: l.Controller,
+				On: e.Kind, EventPlayer: e.Player, EventAmount: e.Amount, EventStack: e.StackID, EventObject: e.Object, EventSource: e.Source, EventBy: e.By,
+			})
+		}
+	}
+}
+
+// collectCardTriggers is collectTriggers for the cards' own abilities.
+func (g *Game) collectCardTriggers(e Event) {
 	check := func(id ObjectID) { g.PendingTriggers = g.appendMatches(g.PendingTriggers, id, Triggered, e) }
 	g.eachWorking(check)
 	if e.Prev != 0 && g.Object(e.Prev).Zone.Kind != ZoneInPlay {
@@ -222,43 +242,51 @@ func (g *Game) collectTriggers(e Event) {
 		// (R-CARD-05, S-YUG).
 		check(e.Object)
 	}
-	for _, l := range g.Lingering {
-		a := g.ability(l.Ability)
-		if a.Trigger.On == e.Kind && a.Trigger.Match != nil && a.Trigger.Match(g, l.Source, e) {
-			g.PendingTriggers = append(g.PendingTriggers, PendingTrigger{
-				Ability: l.Ability, Source: l.Source, Controller: l.Controller,
-				On: e.Kind, EventPlayer: e.Player, EventAmount: e.Amount, EventStack: e.StackID, EventObject: e.Object, EventSource: e.Source, EventBy: e.By,
-			})
-		}
-	}
 }
 
 // appendMatches appends id's abilities of kind that e matches, as
-// pending triggers, to dst.
+// pending triggers, to dst. A face with no ability waiting for e's kind
+// is skipped unread (EV-44).
 func (g *Game) appendMatches(dst []PendingTrigger, id ObjectID, kind AbilityKind, e Event) []PendingTrigger {
-	for _, face := range g.facesOf(id) {
-		def, ok := g.cards.find(face)
-		if !ok {
-			continue
+	g.eachFace(id, func(face CardRef) {
+		i, ok := g.cards.byRef[face]
+		if !ok || !slices.Contains(g.cards.on[i], e.Kind) {
+			return
 		}
-		for i, a := range def.Abilities {
+		for j := range g.cards.defs[i].Abilities {
+			a := &g.cards.defs[i].Abilities[j]
 			if a.Kind == kind && a.Trigger.On == e.Kind && a.Trigger.Match != nil && a.Trigger.Match(g, id, e) {
 				dst = append(dst, PendingTrigger{
-					Ability: AbilityRef{Card: face, Index: i}, Source: id, Controller: g.abilityController(id),
+					Ability: AbilityRef{Card: face, Index: j}, Source: id, Controller: g.abilityController(id),
 					On: e.Kind, EventPlayer: e.Player, EventAmount: e.Amount, EventStack: e.StackID, EventObject: e.Object, EventSource: e.Source, EventBy: e.By,
 				})
 			}
 		}
-	}
+	})
 	return dst
+}
+
+// triggerKinds indexes the cards' abilities by the event they wait for
+// (EV-44): on[i] lists the kinds of defs[i]'s triggered and "as"
+// abilities, each once; anyOn holds every kind of any card. Lingering
+// abilities are not in it: collectTriggers reads them apart.
+func triggerKinds(defs []CardDef) (on [][]EventKind, anyOn map[EventKind]bool) {
+	on, anyOn = make([][]EventKind, len(defs)), map[EventKind]bool{}
+	for i := range defs {
+		for _, a := range defs[i].Abilities {
+			if a.Trigger.Match != nil && !slices.Contains(on[i], a.Trigger.On) {
+				on[i] = append(on[i], a.Trigger.On)
+				anyOn[a.Trigger.On] = true
+			}
+		}
+	}
+	return on, anyOn
 }
 
 // eachWorking calls f for each object whose abilities work now: those
 // in play, and the active bonus souls outside the game (R-ZONE-14).
 func (g *Game) eachWorking(f func(ObjectID)) {
-	for _, id := range g.inPlay() {
-		f(id)
-	}
+	g.eachInPlay(f)
 	for _, id := range g.BonusSouls {
 		if g.Object(id).Zone.Kind == ZoneOutside {
 			f(id)
@@ -272,6 +300,9 @@ func (g *Game) eachWorking(f func(ObjectID)) {
 // turn order from the active player (as R-ABIL-15), without asking.
 // It reports whether any happened.
 func (g *Game) doAsAbilities(e Event) bool {
+	if !g.cards.anyOn[e.Kind] {
+		return false // no card has an ability for this moment (EV-44)
+	}
 	var found []PendingTrigger
 	g.eachWorking(func(id ObjectID) { found = g.appendMatches(found, id, AsAbility, e) })
 	if len(found) == 0 {
