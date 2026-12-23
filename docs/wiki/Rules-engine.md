@@ -61,7 +61,7 @@ A new place that hides a card from a seat (a new face-down zone, a new peek) als
 3. pools the hidden cards by deck (a card of no deck by its kind), so a hand keeps its kinds of cards: a monster card and an event card share the monster deck's pool;
 4. deals `known` first: each remembered card goes to the hand or deck place `p` remembers, when that place is hidden and the card's pool still holds a copy; else it is skipped. The memory is never checked against the real game, so a wrong memory tells the bot nothing;
 5. sorts each pool, shuffles the rest of it with a generator from `seed` and deals it to the remaining places in order; objects keep their IDs and every other field, only `Card` changes. Sorted first, the deal depends only on the pool's cards, `seed` and `known`, never on where the real cards lie (ADR 033, Decision 2.14);
-6. renames each hidden card where the copy still names it, to a card drawn from its pool: past objects (`ZoneGone`) that nothing in the state points at (a card drawn unseen leaves its old object behind), and the option labels of another player's prompt; and the ability of a loot card another player is playing from hand (`Activating`, 19.221), which names the card dealt to its source. A past object the state still points at, say a trigger of a monster that left play, keeps its card: the stack shows it;
+6. renames each hidden card where the copy still names it, to a card drawn from its pool: past objects (`ZoneGone`) that nothing in the state points at (a card drawn unseen leaves its old object behind), and the option labels of another player's prompt; and the ability of a loot card another player is playing from hand (`Activating`, 19.221), which names the card dealt to its source and that card's loot ability; if the dealt card has none, it swaps cards with the first hidden card of its pool that has one, since everyone sees the card has one (`dealActivatedLoot`). A past object the state still points at, say a trigger of a monster that left play, keeps its card: the stack shows it;
 7. reseeds the copy's RNG from the same generator: no real dice or draws.
 
 `Known` holds the cards of each hand by seat, and of each deck's top (top first) and bottom (bottom up); `""` is a place not remembered. Its zero value remembers nothing.
@@ -88,7 +88,7 @@ Tests in `cards/imagine_test.go`: `TestImagineKeepsTheView` imagines every step 
 | `record.go`, `situation.go` | step records, replay, resume; situation payloads |
 | `explore.go` | a situation's table one move at a time: `Explore` (ADR 039), the website's step-by-step stack |
 | `save.go` | save and load, also while a nested question waits (19.177) |
-| `invariants.go` | state checks used by tests and fuzzing |
+| `invariants.go` | state checks: `Load`, tests and fuzzing |
 
 Cards are Go values built from effect blocks; see [Effect blocks](Effect-blocks).
 
@@ -255,6 +255,22 @@ A rollback to before step k is `ReplayFrom(base, steps[:k], sets...)` (ADR 020, 
 `Barrier(Event)` (`barrier.go`) says whether an event stops a Soft rollback (ADR 020, item 4): dice, damage and death, hidden information seen, a turn's end, the game's start and end, and any private event but two: a card a player puts from their hand on the loot deck (private `moved_to_deck`, `privateNoBarrier`) shows no deck card, so a played card before it stays undoable (17.6); a kept or bottomed top card (`top_choice`, 19.90) follows its `looked_at`, which already is a barrier. Every event kind is sorted in `barrierKinds`; `TestBarrierKinds` pins the list and fails on a new kind until it is sorted.
 
 `Load` needs the same engine; a base saved by another engine goes through `Resume` first (ADR 019).
+
+### Load validation
+
+`Load` (and so `Resume` and `ReplayFrom`) runs `CheckInvariants` on the decoded state, and again after a nested-ask replay; a broken state fails with `ErrInvalidState`, so a bad save is refused at load instead of panicking on its first use (ADR 048, Decision 5; EV-08). `CheckInvariants` never panics, on any state:
+
+* shape: 2 to 4 players; `Players[i].ID == i` and `Objects[i].ID == i`; at least one object; teams as `checkTeams` wants; a challenge keeps one turn start per seat;
+* references, found by type (`checkRefs`, a plan built once from the `Game` type, so a new field is covered without a line here): every `ObjectID` names an object, every `PlayerID` a seat or `NoPlayer`, every `CardRef` a defined card, every `AbilityRef` an ability its card has; a target that is a player names a seat. `ChallengeState.TurnFrom` and `RoundFrom` are object counts, so they may be one past the last object (`markFields`);
+* seats the game reads: `Turn.Active`, `Priority.Holder`, `Waiting.Player` and `Waiting.Players` (nobody once the game is over), the open choice's player, the controller of a loot, ability or roll on the stack;
+* counts never below 0: counters, the turn's loot plays, attacks and purchases, a player's per-turn counts, `MaxHand`, `WinSouls`; known enum values for zones, steps, prompts and stack kinds;
+* an open choice can carry out every option the prompt lists (`answerLimit`) and holds what its answer reads (`Activating`, `Ask`, `Damage`);
+* a waiting `Asking` the game does not hold by key finds its effect again: ability, mode, roll result and effect index (`askEffectOf`); a stack item's mode is one its ability has;
+* then the zone checks fuzzing always ran.
+
+A panic in card code it calls (HP statics) comes back as an error. On a 4-player game of every set with about 750 objects it takes about 75 µs; it runs at load, and after every step only in tests and fuzzing. `TestCheckInvariantsCatches` breaks a valid state once per invariant; `TestLoadRefusesBrokenSaves` loads the review's probe saves; `TestLoadMutatedSaves` changes one number of a save at a time and plays 50 steps on each save that loads.
+
+`NewGame` gives a character to at most as many seats as the game has copies of it (`Setup.Characters`, EV-07).
 
 ### Saving while a nested question waits
 

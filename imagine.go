@@ -251,7 +251,7 @@ func (g *Game) relabelHidden(p PlayerID, hidden map[int][]CardRef, rng *RNG) {
 	// only that player's view shows it. Its ability names the card dealt
 	// there, not the real one (19.221).
 	if a := g.Activating; a != nil && g.Objects[a.Source].Zone.Kind == ZoneHand && !g.seesHand(p, a.Player) {
-		a.Ability.Card = g.Objects[a.Source].Card
+		g.dealActivatedLoot(p, a)
 	}
 	if g.Waiting.Kind == PromptChoose && g.Waiting.Player != p {
 		for i := range g.Waiting.Options {
@@ -263,6 +263,30 @@ func (g *Game) relabelHidden(p PlayerID, hidden map[int][]CardRef, rng *RNG) {
 			}
 		}
 	}
+}
+
+// dealActivatedLoot names the ability of the loot card another player
+// is playing from hand after the card dealt to it. Everyone sees that
+// the card has a loot ability (it is choosing targets or a mode), so if
+// the dealt card has none, it swaps cards with the first hidden card of
+// its pool that has one: the deal keeps its cards, and the activation
+// can finish (ADR 048, Decision 5: Activating names a real ability).
+func (g *Game) dealActivatedLoot(p PlayerID, a *Activation) {
+	if d, _ := g.cards.find(a.Ability.Card); d.Kind != LootCard { //nolint:errcheck // no definition: not a loot card
+		return // a copied ↷ ability of an item in play (CopiesTapOnPlay) names no hidden card
+	}
+	src := &g.Objects[a.Source]
+	if d, _ := g.cards.find(src.Card); lootIndex(d) < 0 { //nolint:errcheck // no definition: no loot ability
+		for _, s := range g.hiddenFrom(p) {
+			o := &g.Objects[s.id]
+			if d, _ := g.cards.find(o.Card); s.id != a.Source && s.pool == g.poolOf(src.Card) && lootIndex(d) >= 0 { //nolint:errcheck // as above
+				src.Card, o.Card = o.Card, src.Card
+				break
+			}
+		}
+	}
+	d, _ := g.cards.find(src.Card) //nolint:errcheck // as above
+	a.Ability = AbilityRef{Card: src.Card, Index: lootIndex(d)}
 }
 
 // objectRefs lists every object the state points at outside the object

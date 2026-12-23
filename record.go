@@ -184,7 +184,8 @@ var ErrIncompatible = errors.New("load: the saved game does not fit this engine"
 // (N-20). The game must write back to the same bytes: a renamed,
 // removed, or retyped field fails, and so does a new field the old game
 // lacks, unless it has omitempty (omitzero for a struct). meaning is
-// the saving engine's StateMeaning.
+// the saving engine's StateMeaning. Load checks the state's invariants
+// (ErrInvalidState).
 func Resume(data []byte, meaning int, sets ...CardSet) (*Game, error) {
 	if meaning != StateMeaning {
 		return nil, fmt.Errorf("%w: state meaning %d, this engine %d", ErrIncompatible, meaning, StateMeaning)

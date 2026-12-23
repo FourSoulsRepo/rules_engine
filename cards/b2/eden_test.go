@@ -87,8 +87,17 @@ func TestEdenBeforeCain(t *testing.T) {
 // their own cards; the first-player roll waits for all (R-SETUP-09,
 // 20.22). Either may answer first; the game replays the same.
 func TestEdensAtOnce(t *testing.T) {
+	// Two seats get Eden only if the game has two copies of it (EV-07);
+	// the base game has one, so this game has a second.
+	twoEdens := Set
+	twoEdens.Cards = slices.Clone(Set.Cards)
+	for i := range twoEdens.Cards {
+		if twoEdens.Cards[i].Ref == "eden" {
+			twoEdens.Cards[i].Copies = 2
+		}
+	}
 	for _, first := range []engine.PlayerID{0, 2} {
-		s := engine.Setup{Seed: 11, Players: 3, Sets: []engine.CardSet{Set}, Characters: []engine.CardRef{"eden", "isaac", "eden"}}
+		s := engine.Setup{Seed: 11, Players: 3, Sets: []engine.CardSet{twoEdens}, Characters: []engine.CardRef{"eden", "isaac", "eden"}}
 		g, _, err := engine.NewGame(s)
 		if err != nil {
 			t.Fatal(err)

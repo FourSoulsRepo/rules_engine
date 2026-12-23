@@ -7,7 +7,7 @@ The rules engine has two Go fuzz targets in `fuzz_test.go`, and three more with 
 An input is a seed, a player count and a list of bytes. The game is set up from the seed. At each step the engine lists what the waiting player may do (`Allowed`), and the next byte picks one of those intents. After every step the harness checks:
 
 * the intent the engine offered is accepted (`Step` does not refuse it);
-* `CheckInvariants()` passes: every object is in exactly one place matching its zone, no negative cents or damage, slot tops are in play, and the game is waiting on someone;
+* `CheckInvariants()` passes: every object is in exactly one place matching its zone, no negative cents or damage, slot tops are in play, every object, seat, card and ability the state names exists, and the game is waiting on someone ([Rules engine](Rules-engine), Load validation);
 * no player's view contains another player's hand cards (A-07);
 * every object whose zone, damage or charge changed, and every player whose cents, damage or soul value changed, is named by one of the step's events (`CheckEvents`, 22.2 and 22.10; see below);
 * the engine does not panic, and the run loop settles (the `maxRunSteps` guard turns an endless loop into a panic). `Apply` recovers a panic as an `*InternalError` (ADR 048), so it shows as a refused intent whose text holds the panic and its stack.

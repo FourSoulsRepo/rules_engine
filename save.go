@@ -188,6 +188,7 @@ func (g *Game) loadState(data []byte) (*Game, error) {
 // Load decodes a saved game. The same card sets must be given; their
 // definitions are not part of the saved state. A save made while a
 // nested ask waits replays its steps after the clean state (19.177).
+// A state that breaks an invariant is refused with ErrInvalidState.
 func Load(data []byte, sets ...CardSet) (*Game, error) {
 	var g Game
 	s := saveForm{Game: &g}
@@ -206,6 +207,11 @@ func Load(data []byte, sets ...CardSet) (*Game, error) {
 		return nil, fmt.Errorf("load: %w", err)
 	}
 	g.cards = idx
+	// The clean state is checked before its replay runs on it, and the
+	// game after it (ADR 048, Decision 5).
+	if err = g.CheckInvariants(); err != nil {
+		return nil, fmt.Errorf("%w: %w", ErrInvalidState, err)
+	}
 	if len(s.Replay) == 0 {
 		g.saved = tracking{origin: slices.Clone(data)}
 		return &g, nil
@@ -218,8 +224,17 @@ func Load(data []byte, sets ...CardSet) (*Game, error) {
 	if err := g.replaySteps(s.Replay); err != nil {
 		return nil, fmt.Errorf("load: %w", err)
 	}
+	if err := g.CheckInvariants(); err != nil {
+		return nil, fmt.Errorf("%w: after the replay: %w", ErrInvalidState, err)
+	}
 	return &g, nil
 }
+
+// ErrInvalidState means a saved game breaks an invariant of the state
+// (CheckInvariants): a seat or object that is not there, a card no set
+// defines, a count below 0. Load and Resume refuse it, so the game
+// cannot panic on its first use (ADR 048, Decision 5).
+var ErrInvalidState = errors.New("load: the saved game is not a valid state")
 
 // NestedAsk reports whether a nested ask waits: a save now keeps the
 // last clean state and replays the steps since it (19.177).

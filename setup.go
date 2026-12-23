@@ -18,7 +18,8 @@ type Setup struct {
 	// cards stay out of the game.
 	Rooms bool
 	// Characters, when set, gives seat i the character Characters[i]
-	// instead of a random one (character picks, tests).
+	// instead of a random one (character picks, tests). A card is given
+	// to at most as many seats as the game has copies of it.
 	Characters []CardRef
 	// Banned cards are left out of the game: no copy goes into a deck,
 	// and none is dealt (GS-13).
@@ -152,6 +153,15 @@ func NewGame(s Setup) (*Game, []Event, error) {
 			}
 			if slices.Contains(s.Banned, c) {
 				return nil, nil, fmt.Errorf("setup: %q is banned", c)
+			}
+			// Each seat is dealt a character card (R-SETUP-07); no more
+			// seats get one than the game has copies of it (EV-07).
+			n := 0
+			for _, o := range s.Characters {
+				n += btoi(o == c)
+			}
+			if have := idx.copies(idx.byRef[c]); n > have {
+				return nil, nil, fmt.Errorf("setup: character %q is given to %d seats; the game has %d", c, n, have)
 			}
 		}
 		characters = s.Characters
