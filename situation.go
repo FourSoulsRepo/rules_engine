@@ -491,7 +491,7 @@ func (s Situation) build(sets []CardSet) (*Game, error) {
 			return nil, fmt.Errorf("situation needs card set %q", want)
 		}
 	}
-	idx, err := newCardIndex(sets...)
+	idx, err := cachedIndex(sets...)
 	if err != nil {
 		return nil, err
 	}
@@ -545,7 +545,8 @@ func (s Situation) build(sets []CardSet) (*Game, error) {
 		g.Players = append(g.Players, pl)
 	}
 	// Decks: every card of the sets, shuffled; enough for refills.
-	for i, d := range idx.defs {
+	for i := range idx.defs {
+		d := &idx.defs[i]
 		if deck, ok := d.Kind.Deck(); ok && !d.Outside {
 			for range idx.copies(i) {
 				g.AddToDeck(deck, d.Ref)

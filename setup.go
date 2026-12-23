@@ -74,7 +74,7 @@ func NewGame(s Setup) (*Game, []Event, error) {
 	if err := checkTeams(s.Teams, s.Players, s.Challenge != nil); err != nil {
 		return nil, nil, fmt.Errorf("setup: %w", err)
 	}
-	idx, err := newCardIndex(s.Sets...)
+	idx, err := cachedIndex(s.Sets...)
 	if err != nil {
 		return nil, nil, fmt.Errorf("setup: %w", err)
 	}
@@ -100,7 +100,8 @@ func NewGame(s Setup) (*Game, []Event, error) {
 	}
 
 	var characters, bonus []CardRef
-	for i, d := range idx.defs {
+	for i := range idx.defs {
+		d := &idx.defs[i]
 		if !inDecks(d, s) {
 			continue
 		}
@@ -490,7 +491,8 @@ func (g *Game) throwFirst(p PlayerID) {
 // banned, and not 3+ in a 2-player game (R-ZONE-15: The Clicker).
 func (g *Game) CharactersOutside() []CardRef {
 	var out []CardRef
-	for i, d := range g.cards.defs {
+	for i := range g.cards.defs {
+		d := &g.cards.defs[i]
 		if d.Kind != CharacterCard || d.Outside || g.cards.borrowed[i] || slices.Contains(g.Banned, d.Ref) || (d.ThreePlus && len(g.Players) < 3) {
 			continue
 		}

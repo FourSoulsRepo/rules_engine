@@ -474,7 +474,7 @@ func (g *Game) lootAbility(id ObjectID) (Ability, bool) {
 	return Ability{}, false
 }
 
-func lootIndex(d CardDef) int {
+func lootIndex(d *CardDef) int {
 	for i, a := range d.Abilities {
 		if a.Kind == LootAbility {
 			return i

@@ -410,7 +410,7 @@ type Game struct {
 	// between Apply calls it is the current max HP, EV-16).
 	maxHP map[hpKey]int
 
-	cards  cardIndex
+	cards  *cardIndex
 	events []Event
 	// forcedRolls lets tests and tutorials decide dice results (Setup.Rolls);
 	// never set in regular games. Not in the state's JSON, so not in

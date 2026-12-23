@@ -1,6 +1,10 @@
 package rulesengine
 
-import "fmt"
+import (
+	"fmt"
+	"reflect"
+	"sync"
+)
 
 // CardKind is the printed card type, as far as the rules care.
 type CardKind int
@@ -200,8 +204,12 @@ type Reprint struct {
 	From *CardSet
 }
 
-// cardIndex finds definitions by ref. It is rebuilt from the sets and is
+// cardIndex finds definitions by ref. It is built from the sets and is
 // not part of the saved state, so it may use a map.
+//
+// One index serves every game with the same sets (EV-46, cachedIndex):
+// it is read-only once built. Nothing may write into it, nor through a
+// *CardDef that find or def return: the next game would see the change.
 type cardIndex struct {
 	defs  []CardDef
 	byRef map[CardRef]int
@@ -216,12 +224,97 @@ type cardIndex struct {
 	anyOn map[EventKind]bool
 }
 
-func newCardIndex(sets ...CardSet) (cardIndex, error) {
-	idx := cardIndex{byRef: map[CardRef]int{}}
+// indexCache holds the built indexes (EV-46). An index depends on its
+// sets alone, so NewGame, Load and BuildTable share one per set list.
+// Games run on many goroutines on a server; mu guards the list.
+var indexCache struct {
+	mu      sync.Mutex
+	entries []indexEntry
+}
+
+// indexEntry is one built index and the sets it came from. Keeping the
+// sets keeps their arrays alive, so no other set can take their address.
+type indexEntry struct {
+	sets []CardSet
+	idx  *cardIndex
+}
+
+// maxCachedIndexes bounds the cache: a server uses a few set lists, but
+// tests and fuzzers build many sets of their own. The oldest goes first.
+const maxCachedIndexes = 32
+
+// cachedIndex is the shared index for these sets, built at the first
+// call. Two lists match only if every set is the same data: the same
+// name and code, and the same card, reprint and group storage. A set's
+// cards must not change after a game used it; a test that changes a
+// card clones the set's slice first (as TestEdensAtOnce does).
+func cachedIndex(sets ...CardSet) (*cardIndex, error) {
+	c := &indexCache
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for _, e := range c.entries {
+		if sameSets(e.sets, sets) {
+			return e.idx, nil
+		}
+	}
+	idx, err := newCardIndex(sets...)
+	if err != nil {
+		return nil, err
+	}
+	if len(c.entries) == maxCachedIndexes {
+		c.entries = append(c.entries[:0], c.entries[1:]...)
+	}
+	c.entries = append(c.entries, indexEntry{sets: append([]CardSet(nil), sets...), idx: idx})
+	return idx, nil
+}
+
+// sameSets reports whether two set lists are the same data, in order.
+func sameSets(a, b []CardSet) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if !sameSet(&a[i], &b[i]) {
+			return false
+		}
+	}
+	return true
+}
+
+func sameSet(a, b *CardSet) bool {
+	if a.Code != b.Code || a.Name != b.Name || !sameSlice(a.Cards, b.Cards) ||
+		!sameSlice(a.Reprints, b.Reprints) || !sameMap(a.Groups, b.Groups) {
+		return false
+	}
+	// A reprint's From set gives the borrowed definition (ADR 010).
+	for i, r := range a.Reprints {
+		f, g := r.From, b.Reprints[i].From
+		if f != g {
+			return false
+		}
+		if f != nil && (!sameSlice(f.Cards, g.Cards) || !sameMap(f.Groups, g.Groups)) {
+			return false
+		}
+	}
+	return true
+}
+
+// sameSlice: the same length and the same first element, so the same
+// storage. Equal copies elsewhere do not match; they only miss the cache.
+func sameSlice[T any](a, b []T) bool {
+	return len(a) == len(b) && (len(a) == 0 || &a[0] == &b[0])
+}
+
+func sameMap[K comparable, V any](a, b map[K]V) bool {
+	return reflect.ValueOf(a).UnsafePointer() == reflect.ValueOf(b).UnsafePointer()
+}
+
+func newCardIndex(sets ...CardSet) (*cardIndex, error) {
+	idx := &cardIndex{byRef: map[CardRef]int{}}
 	for _, s := range sets {
 		for _, d := range s.Cards {
 			if _, dup := idx.byRef[d.Ref]; dup {
-				return cardIndex{}, fmt.Errorf("card %s defined twice", d.Ref)
+				return nil, fmt.Errorf("card %s defined twice", d.Ref)
 			}
 			idx.byRef[d.Ref] = len(idx.defs)
 			idx.defs = append(idx.defs, d)
@@ -250,7 +343,7 @@ func newCardIndex(sets ...CardSet) (cardIndex, error) {
 		for _, r := range s.Reprints {
 			i, ok := idx.byRef[r.Ref]
 			if !ok {
-				return cardIndex{}, fmt.Errorf("set %s reprints %s, which no set in the game defines", s.Code, r.Ref)
+				return nil, fmt.Errorf("set %s reprints %s, which no set in the game defines", s.Code, r.Ref)
 			}
 			idx.extra[i] += r.Copies
 		}
@@ -261,20 +354,26 @@ func newCardIndex(sets ...CardSet) (cardIndex, error) {
 
 // copies is how many copies of defs[i] the game uses: its own set's and
 // every reprint's (ADR 010).
-func (idx cardIndex) copies(i int) int {
+func (idx *cardIndex) copies(i int) int {
 	if idx.borrowed[i] {
 		return idx.extra[i] // the defining set is not in the game (ADR 010)
 	}
 	return max(idx.defs[i].Copies, 1) + idx.extra[i]
 }
 
-func (idx cardIndex) find(ref CardRef) (CardDef, bool) {
+// find is the definition of a card; read it, never write it (the index
+// is shared, EV-45). An unknown card gives noDef, so a reader that skips
+// ok sees the zero definition, as with the copy find returned before.
+func (idx *cardIndex) find(ref CardRef) (*CardDef, bool) {
 	i, ok := idx.byRef[ref]
 	if !ok {
-		return CardDef{}, false
+		return &noDef, false
 	}
-	return idx.defs[i], true
+	return &idx.defs[i], true
 }
+
+// noDef is the definition of no card; never written.
+var noDef CardDef
 
 // RewardKind is what a reward box gives (R-CARD-31).
 type RewardKind int

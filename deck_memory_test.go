@@ -7,7 +7,7 @@ import (
 
 // deckGame is a bare game with cards a to e in the loot deck, e on top.
 func deckGame() *Game {
-	g := &Game{RNG: NewRNG(1)}
+	g := &Game{RNG: NewRNG(1), cards: &cardIndex{}}
 	g.AddToDeck(LootDeck, "a", "b", "c", "d", "e")
 	return g
 }

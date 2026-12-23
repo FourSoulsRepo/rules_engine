@@ -238,7 +238,7 @@ func Load(data []byte, sets ...CardSet) (*Game, error) {
 	if !slices.Equal(names, g.Sets) {
 		return nil, fmt.Errorf("load: game uses sets %v, got %v", g.Sets, names)
 	}
-	idx, err := newCardIndex(sets...)
+	idx, err := cachedIndex(sets...)
 	if err != nil {
 		return nil, fmt.Errorf("load: %w", err)
 	}

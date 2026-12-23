@@ -32,7 +32,11 @@ events, err = g.Apply(intent)                // validate, then run until input i
 * turn, attack and purchase state, the current `Waiting` prompt or `Choice`;
 * the RNG (PCG32) itself, so a saved game continues with the same rolls.
 
-There are no maps in the saved state (map order is random). The card index is not saved; `Load` rebuilds it from the card sets.
+There are no maps in the saved state (map order is random). The card index is not saved; `Load` finds it from the card sets.
+
+The card index (`cardIndex`, `cards.go`) is the same for every game with the same sets, so one index serves them all (EV-46, 34.12). `cachedIndex` builds it at the first `NewGame`, `Load`, `BuildTable` or `RatioShortfall` with a set list and keeps it, behind a mutex, since a server sets up games on many goroutines; `Clone` and `Snapshot` share the pointer. Two lists match only when each set is the same data: the same name and code, and the same storage for its cards, reprints, groups and the reprints' source sets. The cache keeps the sets it was built from, so their storage stays theirs, and holds at most 32 lists (tests and fuzzers make their own sets); the oldest goes first. A set's cards must not change once a game used it: a test that changes a card clones the set's slice first (`TestEdensAtOnce`), which gives it a new index.
+
+So the index is read-only. `find` and `def` return a `*CardDef` into it, not a 400-byte copy (EV-45); nothing writes through that pointer, nor into the index, or every other game would see it. An unknown card gives a pointer to the zero `noDef`. The exported `Def` and `CardNumbers` still take and give values. `TestCardDefsReadOnly` (`cards`) plays whole games with every set and both challenges and checks that each object's definition still equals its set's own, field by field (functions and slices by identity); `TestCardIndexShared` and `TestCardIndexConcurrent` (root, run it with `-race`) check the sharing.
 
 Every card is an object with an ID. Moving a card to another zone gives it a new ID, as the rules treat it as a new object. So `g.Objects` only grows. Code that looks at "what is in play" must use `g.inPlay()` (characters, play areas, slot tops), not scan all objects.
 

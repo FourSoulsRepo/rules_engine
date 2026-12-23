@@ -71,7 +71,7 @@ func TestGameHasNoMaps(t *testing.T) {
 }
 
 func TestMoveCreatesNewObject(t *testing.T) {
-	g := &Game{RNG: NewRNG(1)}
+	g := &Game{RNG: NewRNG(1), cards: &cardIndex{}}
 	g.AddToDeck(LootDeck, "a_penny")
 	id, ok := g.drawTop(LootDeck)
 	if !ok {
@@ -90,7 +90,7 @@ func TestMoveCreatesNewObject(t *testing.T) {
 }
 
 func TestEmptyDeckRefillsFromDiscard(t *testing.T) {
-	g := &Game{RNG: NewRNG(1)}
+	g := &Game{RNG: NewRNG(1), cards: &cardIndex{}}
 	g.AddToDeck(LootDeck, "a", "b", "c")
 	for range 3 {
 		id, _ := g.drawTop(LootDeck)
@@ -105,7 +105,7 @@ func TestEmptyDeckRefillsFromDiscard(t *testing.T) {
 	if len(g.Decks[LootDeck]) != 2 || len(g.Discards[LootDeck]) != 0 {
 		t.Errorf("after refill: deck %d, discard %d", len(g.Decks[LootDeck]), len(g.Discards[LootDeck]))
 	}
-	g2 := &Game{RNG: NewRNG(1)}
+	g2 := &Game{RNG: NewRNG(1), cards: &cardIndex{}}
 	if _, ok := g2.drawTop(LootDeck); ok {
 		t.Error("drawing from an empty deck and discard must fail")
 	}
@@ -113,7 +113,7 @@ func TestEmptyDeckRefillsFromDiscard(t *testing.T) {
 
 func TestShuffleIsDeterministic(t *testing.T) {
 	order := func(seed uint64) []CardRef {
-		g := &Game{RNG: NewRNG(seed)}
+		g := &Game{RNG: NewRNG(seed), cards: &cardIndex{}}
 		g.AddToDeck(TreasureDeck, "a", "b", "c", "d", "e", "f", "g", "h")
 		g.ShuffleDeck(TreasureDeck)
 		var out []CardRef
@@ -131,7 +131,7 @@ func TestShuffleIsDeterministic(t *testing.T) {
 }
 
 func TestCloneAndChecksum(t *testing.T) {
-	g := &Game{RNG: NewRNG(3), Players: []Player{{ID: 0, Cents: 3}}}
+	g := &Game{RNG: NewRNG(3), cards: &cardIndex{}, Players: []Player{{ID: 0, Cents: 3}}}
 	g.AddToDeck(LootDeck, "a", "b")
 	sum1, err := g.Checksum()
 	if err != nil {

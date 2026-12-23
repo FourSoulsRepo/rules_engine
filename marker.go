@@ -89,7 +89,7 @@ func (g *Game) NumbersOf(id ObjectID) []Number {
 		if !ok {
 			continue
 		}
-		for _, n := range CardNumbers(d) {
+		for _, n := range cardNumbers(d) {
 			if !slices.Contains(out, n) {
 				out = append(out, n)
 			}
@@ -102,7 +102,9 @@ func (g *Game) NumbersOf(id ObjectID) []Number {
 // no game (ADR 046 item 6): those of its shared effect blocks, costs and
 // triggers, its statics with a printed amount, EntersWithCounters, then
 // CardDef.Numbers, the numbers its own code reads.
-func CardNumbers(d CardDef) []Number {
+func CardNumbers(d CardDef) []Number { return cardNumbers(&d) }
+
+func cardNumbers(d *CardDef) []Number {
 	var out []Number
 	add := func(n Number) {
 		if n.Kind != NumStat {

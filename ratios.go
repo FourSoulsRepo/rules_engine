@@ -116,7 +116,7 @@ func (s RatioShort) Msg() Msg {
 // ratios in a game with these sets, players and bans; nil means the
 // ratios fit. Cards left out of the game do not count (R-CARD-32, GS-13).
 func RatioShortfall(s Setup) ([]RatioShort, error) {
-	idx, err := newCardIndex(s.Sets...)
+	idx, err := cachedIndex(s.Sets...)
 	if err != nil {
 		return nil, fmt.Errorf("setup: %w", err)
 	}
@@ -129,9 +129,10 @@ func RatioShortfall(s Setup) ([]RatioShort, error) {
 
 // ratioPools are the cards each group may take, one ref per copy, in a
 // fixed order.
-func ratioPools(idx cardIndex, s Setup) ([ratioGroupCount][]CardRef, error) {
+func ratioPools(idx *cardIndex, s Setup) ([ratioGroupCount][]CardRef, error) {
 	var pools [ratioGroupCount][]CardRef
-	for i, d := range idx.defs {
+	for i := range idx.defs {
+		d := &idx.defs[i]
 		if !inDecks(d, s) || d.Kind == RoomCard {
 			continue
 		}
@@ -165,7 +166,7 @@ func shortfall(pools [ratioGroupCount][]CardRef) []RatioShort {
 var alwaysBanned = []CardRef{}
 
 // inDecks reports whether a card may go into a deck of this game.
-func inDecks(d CardDef, s Setup) bool {
+func inDecks(d *CardDef, s Setup) bool {
 	if d.Outside || (d.ThreePlus && s.Players < 3) { // R-CARD-32
 		return false
 	}

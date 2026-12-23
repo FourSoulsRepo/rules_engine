@@ -60,7 +60,9 @@ const (
 	EvDeactivated EventKind = "deactivated"
 )
 
-func (g *Game) def(id ObjectID) CardDef {
+// def is the definition of the card an object acts as; read it, never
+// write it (the index is shared, EV-45).
+func (g *Game) def(id ObjectID) *CardDef {
 	d, _ := g.cards.find(g.CardOf(id)) //nolint:errcheck // every object's card has a definition (checked at setup)
 	return d
 }
@@ -1266,7 +1268,7 @@ func (g *Game) penaltyCents(p PlayerID) Action {
 }
 
 // Def returns the card definition an object acts as.
-func (g *Game) Def(id ObjectID) CardDef { return g.def(id) }
+func (g *Game) Def(id ObjectID) CardDef { return *g.def(id) }
 
 // attackerCombatMod applies the CombatMod of the attacker's character and
 // items: "You take no combat damage on attack rolls of 1" (Infamy).

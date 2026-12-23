@@ -45,7 +45,7 @@ Each op is one pass over all the games or all the states. Besides Go's own per-o
 
 ## Heap per game
 
-`TestHeapPerGame` (EV-55) runs with the normal tests, in about half a second; `-short` skips it. It plays eight 4-player games with every set, rooms and bonus souls, 2,000 steps each, keeps them all alive and reads the live heap after a full collection. The average per game must stay under 2 MB. At the first run it was 709 KB for a fresh game and 1,025 KB after 2,000 steps, the same on every run.
+`TestHeapPerGame` (EV-55) runs with the normal tests, in about half a second; `-short` skips it. It plays eight 4-player games with every set, rooms and bonus souls, 2,000 steps each, keeps them all alive and reads the live heap after a full collection. The average per game must stay under 1 MB (2 MB before 34.12). At the first run it was 709 KB for a fresh game and 1,025 KB after 2,000 steps, the same on every run; since the games share one card index (34.12) it is 322 KB and 537 KB.
 
 ## Baseline
 
@@ -127,3 +127,25 @@ Step 34.14 moves the save origin forward every 256 steps (EV-53), adds `Game.Sna
 * The spare room costs about 8 KB a copy (+3% at step 0); a move in the copy then copies nothing.
 * A new origin is one `json.Marshal` in 256 steps: `Step` takes about 1 µs and 1.4 KB more a step, a server action under 1% more time.
 * `Save`, `ViewBase` and `Checksum` in `BenchmarkGrowth` are unchanged.
+
+## After 34.12 (card index and lookups)
+
+Step 34.12 builds the card index once per set list and shares it between every game (EV-46), and the internal lookups `find` and `def` return a pointer into it instead of a 400-byte copy (EV-45). Measured on 2026-12-23 on the same M4 with Go 1.27.4: the test binaries before (commit c6d0348) and after, run back to back, six times each, interleaved (`GOMAXPROCS=1`, `-cpu=1`); medians. The load average was about 3.5. The allocations are the same on every run.
+
+| Benchmark | ns before → after | B before → after | allocs before → after |
+|-----------|------------------:|-----------------:|----------------------:|
+| ServerEngine (step) | 50,742 → 30,730 (−39%) | 38,347 → 38,347 | 229 → 229 |
+| Apply (step) | 6,336 → 3,601 (−43%) | 1,732 → 1,732 | 7.4 → 7.4 |
+| NewGame (game) | 229,060 → 76,724 (−67%) | 1,643,873 → 746,889 (−55%) | 535 → 96 |
+| Load (state) | 611,499 → 473,899 (−23%) | 1,751,216 → 854,279 (−51%) | 1,058 → 619 |
+
+`TestHeapPerGame`, the same on every run:
+
+| Live heap per game | Before | After |
+|--------------------|-------:|------:|
+| Fresh game | 731 KB | 322 KB (−56%) |
+| After 2,000 steps | 947 KB | 537 KB (−43%) |
+
+* A fresh game no longer holds its own copy of about 400 KB of card definitions; the cache holds one per set list.
+* `Apply` and a server action spend much less time in lookups: a `def` was a 400-byte copy each call.
+* `TestHeapPerGame`'s bound drops from 2 MB to 1 MB: twice the new heap after 2,000 steps.
