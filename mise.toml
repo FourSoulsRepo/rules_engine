@@ -132,3 +132,17 @@ hide = true
 run = '''
 FOUR_SOULS_SIMS="$SIMS" go test -count=1 -timeout 60m -run '^TestSimulations$' -v ./cards/
 '''
+
+# The benchmarks of the server's engine work (34.10), on one core like
+# a small server: docs/wiki/Benchmarks.md. BENCH: a -bench pattern
+# (default all); COUNT: runs of each, for benchstat (default 1).
+[tasks.bench]
+description = "Run the engine benchmarks on one CPU (BENCH pattern, COUNT runs)"
+env = { BENCH = "{{ get_env(name='BENCH', default='.') }}", COUNT = "{{ get_env(name='COUNT', default='1') }}" }
+run = "scripts/timed.sh bench mise run _bench"
+
+[tasks._bench]
+hide = true
+run = '''
+GOMAXPROCS=1 go test -run '^$' -bench "$BENCH" -benchmem -cpu=1 -count="$COUNT" -timeout 60m ./cards/
+'''

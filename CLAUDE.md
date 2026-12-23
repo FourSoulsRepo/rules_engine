@@ -38,6 +38,10 @@
        1. Changed checksums at the same `Version` fail.
        2. Bump `Version`, then `GOLDEN=update go test -run TestGolden ./cards/`.
        3. `mise run wasm-test`: it and the RNG test on js/wasm.
+   14. `mise run bench`: the server's engine work on one CPU (34.10).
+       1. `BENCH` (a `-bench` pattern, default all), `COUNT` (default 1).
+       2. Baseline and how to compare: `docs/wiki/Benchmarks.md`.
+       3. `TestHeapPerGame` bounds the heap per game (EV-55).
 4. Rules
    1. History is linear.
       1. Work in a branch; then `git rebase main`.
@@ -74,3 +78,4 @@
    2. `docs/wiki/Effect-blocks.md`: cardkit effect blocks.
    3. `docs/wiki/Situation-payload.md`: situation files.
    4. `docs/wiki/Fuzzing.md`: fuzz targets and sims.
+   5. `docs/wiki/Benchmarks.md`: benchmarks and their baseline.
