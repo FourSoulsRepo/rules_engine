@@ -232,7 +232,8 @@ type ChallengeView struct {
 // PresentView is a present: a face-down one shows its kind and
 // counters, never its card (ADR 028, Decision 9). Destroyed went to the
 // treasure discard; Flipped is face up (R-KRAMPUS-10). Card shows once
-// it is face up either way; Player is who gained it, or NoPlayer.
+// it is face up either way; Player is who gained it, or NoPlayer. A
+// gained present stays given after its item leaves play (19.302).
 type PresentView struct {
 	Kind      string   `json:"kind"`
 	Counters  int      `json:"counters"`
@@ -402,7 +403,9 @@ func (g *Game) ViewBase() ViewBase {
 			} else {
 				pv.Counters = o.CountersOf("")
 			}
-			if pr.Flipped && o.Zone.Kind == ZoneInPlay {
+			// Given once its card left the outside zone, wherever the item
+			// went since: who gained it, or who had it last (19.302).
+			if pr.Flipped && o.Zone.Kind != ZoneOutside {
 				pv.Player = o.Controller
 			}
 			cv.Presents = append(cv.Presents, pv)
