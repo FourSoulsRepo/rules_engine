@@ -1,0 +1,37 @@
+name: Tag
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tag
+  cancel-in-progress: false
+
+# A new Version on main gets its tag vX.Y.Z, so the game can pin the
+# engine at it (ADR 047). A tag that exists is left as it is.
+
+jobs:
+  tag:
+    name: Version tag
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Tag the version
+        run: |
+          version=$(sed -n 's/^const Version = "\(.*\)"$/\1/p' version.go)
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error file=version.go::Version must be plain X.Y.Z, got '$version'"
+            exit 1
+          fi
+          tag="v$version"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+            echo "$tag exists"
+          else
+            git tag "$tag" "$GITHUB_SHA"
+            git push origin "$tag"
+            echo "Tagged $tag"
+          fi

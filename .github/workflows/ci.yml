@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Tool versions come from mise.toml: .github/actions/tools installs them,
+# and the jobs run its tasks (ADR 047).
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/tools
+      # Build, vet, test, lint and the WebAssembly build.
+      - run: mise run check
+
+  # History stays straight: rebase onto main, never merge (ADR 047).
+  linear:
+    name: Linear history
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: No merge commits
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          merges=$(git rev-list --merges --oneline "$BASE..$HEAD")
+          if [ -n "$merges" ]; then
+            echo "::error::This pull request holds merge commits. Rebase it onto main instead (ADR 047)."
+            echo "$merges"
+            exit 1
+          fi
+          echo "No merge commits."
