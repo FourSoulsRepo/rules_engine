@@ -215,7 +215,7 @@ func TestMarkedMomsKnife(t *testing.T) {
 			ms := monster(t, tb.G, "monstro")
 			mark(t, tb.G, tb.Find(0, "moms_knife"), tc.n, tc.delta)
 			tb.Attack("fatty", tc.rolls...)
-			if d := tb.G.Object(ms).Damage; d != tc.want {
+			if d := tb.G.Object(ms).Damage(); d != tc.want {
 				t.Errorf("Monstro has %d damage, want %d", d, tc.want)
 			}
 		})

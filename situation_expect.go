@@ -213,7 +213,7 @@ func (g *Game) checkMonster(c *checks, x ExpectedMonster) {
 		c.add("%s is in no slot, options %v", name, refList(refs))
 		return
 	}
-	c.int(name+" damage", x.Damage, g.Object(id).Damage)
+	c.int(name+" damage", x.Damage, g.Object(id).Damage())
 	c.int(name+" hp", x.HP, g.HP(id))
 	c.int(name+" atk", x.ATK, g.MonsterATK(id))
 	c.int(name+" evasion", x.Evasion, g.Evasion(id))

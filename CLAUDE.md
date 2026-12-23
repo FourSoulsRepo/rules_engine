@@ -81,6 +81,10 @@
        2. Each `Game` field costs JSON, `Clone` and `CloneRules` lines.
        3. Details: `docs/wiki/Rules-engine.md` (Copies and new state fields).
        4. And a line in `hash.go`; `TestHashCoversEveryField` checks it.
+   11. A new `Object` field goes into `ObjectExtra` unless most objects set it (ADR 050).
+       1. Read it by a method; write it through `Extra()`.
+       2. Lines in `empty`, `cloneExtra`, `hash.go` and `CloneRules`.
+       3. Details: `docs/wiki/Rules-engine.md` (Object layout).
 5. Developer pages
    1. `docs/wiki/Rules-engine.md`: how the engine works.
    2. `docs/wiki/Effect-blocks.md`: cardkit effect blocks.

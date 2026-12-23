@@ -266,7 +266,7 @@ func (g *Game) setUpPresents(ps []SituationPresent, holidays bool) error {
 		if p.Destroyed {
 			continue
 		}
-		g.Object(p.Object).Counters = nil
+		g.Object(p.Object).clearCounters()
 		p.Flipped = true
 		to := PlayerID(*named[p.Kind].To)
 		p.Object = g.move(p.Object, Zone{Kind: ZoneInPlay}, to)

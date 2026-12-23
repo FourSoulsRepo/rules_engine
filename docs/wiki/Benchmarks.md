@@ -45,7 +45,7 @@ Each op is one pass over all the games or all the states. Besides Go's own per-o
 
 ## Heap per game
 
-`TestHeapPerGame` (EV-55) runs with the normal tests, in about half a second; `-short` skips it. It plays eight 4-player games with every set, rooms and bonus souls, 2,000 steps each, keeps them all alive and reads the live heap after a full collection. The average per game must stay under 1 MB (2 MB before 34.12). At the first run it was 709 KB for a fresh game and 1,025 KB after 2,000 steps, the same on every run; since the games share one card index (34.12) it is 322 KB and 537 KB.
+`TestHeapPerGame` (EV-55) runs with the normal tests, in about half a second; `-short` skips it. It plays eight 4-player games with every set, rooms and bonus souls, 2,000 steps each, keeps them all alive and reads the live heap after a full collection. The average per game must stay under 512 KB (2 MB before 34.12, 1 MB before 34.15). At the first run it was 709 KB for a fresh game and 1,025 KB after 2,000 steps, the same on every run; since the games share one card index (34.12) it is 322 KB and 537 KB; since objects keep their rare fields apart (34.15) 115 KB and 249 KB.
 
 ## Baseline
 
@@ -167,3 +167,65 @@ Other agents loaded the CPU, and one benchmark's time moved up to 1.6 times betw
 * An anchor step's full `Checksum` allocates nothing; the JSON one built about 100 KB in a pooled buffer, which each GC dropped (EV-54).
 * `Checksum` is about 6.5 times faster: the binary form is smaller than the JSON (integers are varints, most of them one byte) and needs no reflection.
 * A first try with every integer as eight fixed bytes was only 10% faster than JSON: FNV-64a costs one multiply a byte, so the hash pays by the byte.
+
+## After 34.15 (objects)
+
+Step 34.15 (EV-51) splits `Object` in two: the fields most objects set stay inline, the rest move into one `*ObjectExtra`, nil until a write needs it (ADR 050, Decision 1; [Rules engine](Rules-engine), Object layout). An `Object` is 96 bytes instead of 344. Measured on 2026-12-23 at engine `Version` 0.5.19 on the same M4 with Go 1.27.4: test binaries before (commit 4950e13, the binary checksums) and after, run back to back, six times each, interleaved (`GOMAXPROCS=1`, `-cpu=1`); medians. The load average was about 3 to 4. The allocations are the same on every run.
+
+Which fields real games set: 120 seeded games (90 with every set, 2 to 4 players, rooms, bonus souls and deck ratios in turn; 15 Krampus and 15 Trick or Treat), every 40th state, 4.88 million objects, 2% of them in play:
+
+| Field | Objects with it set | In play |
+|-------|--------------------:|--------:|
+| `Card`, `ID` | 100% | 100% |
+| `Controller` | 95.6% | 77.4% |
+| `Zone` | 75.8% | 100% |
+| `Next` | 24.2% | 0% |
+| `Role` | 5.1% | 100% |
+| `Charged` | 4.7% | 65.1% |
+| `KilledBy` | 1.15% | 0.48% |
+| `Damage` | 0.64% | 1.57% |
+| `HitsThisTurn` | 0.63% | 1.59% |
+| `KilledOn` | 0.54% | 0.47% |
+| `StartingItem` | 0.41% | 18.4% |
+| `Counters` | 0.36% | 5.31% |
+| each other field | under 0.06% | under 1.6% |
+
+A gone object (`ZoneGone`) has the zero `Zone`: 24% of objects, the ones that set `Next`. Any field now in `ObjectExtra` is set on under 1.2% of objects; about 2% carry a part, as a part stays when its fields go back to zero. The bools stay inline: eight of them fill the padding of one.
+
+| Benchmark | ns before → after | B before → after | allocs before → after |
+|-----------|------------------:|-----------------:|----------------------:|
+| Clone (300 steps) | 25,747 → 11,790 (−54%) | 283,432 → 96,360 (−66%) | 38 → 44 |
+| Imagine (300 steps) | 82,101 → 72,515 (−12%) | 417,664 → 230,592 (−45%) | 100 → 106 |
+| Imagine (3,000 steps) | 92,718 → 77,922 (−16%) | 493,008 → 243,312 (−51%) | 101 → 120 |
+| ServerEngine (step) | 25,608 → 26,813 (+5%) | 33,438 → 33,394 | 219 → 219 |
+| Step (step) | 4,448 → 4,372 (−2%) | 1,733 → 1,689 | 7.5 → 7.5 |
+| Apply (step) | 3,628 → 3,686 (+2%) | 1,732 → 1,688 | 7.4 → 7.4 |
+| Checksum (state) | 54,880 → 44,102 (−20%) | 0 → 0 | 0 → 0 |
+| Save (state) | 331,948 → 313,678 (−6%) | 162,262 → 158,030 | 13.5 → 13.7 |
+| Load (state) | 468,818 → 419,404 (−11%) | 853,312 → 349,572 (−59%) | 619 → 626 |
+
+`BenchmarkGrowth`, ns and bytes per call:
+
+| Call | Step 0 | Step 1,000 | Step 4,000 |
+|------|-------:|-----------:|-----------:|
+| Clone before | 25,580 ns, 271,824 B | 31,608 ns, 321,704 B | 41,956 ns, 431,680 B |
+| Clone after | 11,975 ns, 83,408 B | 16,850 ns, 110,952 B | 21,343 ns, 142,368 B |
+| ViewBase before → after | 9,172 → 9,828 ns | 11,328 → 12,203 ns | 22,608 → 23,887 ns |
+| Checksum before → after | 48,693 → 38,262 ns | 54,898 → 43,356 ns | 77,722 → 61,298 ns |
+
+`Save` in `BenchmarkGrowth` is unchanged (within 5%).
+
+The game repo's hard bot (`internal/bot`, `BenchmarkHardMove` and `BenchmarkPlayout`), built against each engine, eight runs each, interleaved:
+
+| Benchmark | ns before → after | B before → after | allocs before → after |
+|-----------|------------------:|-----------------:|----------------------:|
+| HardMove | 38.4 ms → 36.3 ms (−5%) | 85.4 MB → 48.5 MB (−43%) | 316,090 → 307,820 |
+| Playout | 292,596 → 284,762 (−3%) | 478,279 → 273,431 (−43%) | 2,517 → 2,538 |
+
+`TestHeapPerGame`: a fresh game 324 → 115 KB, after 2,000 steps 539 → 249 KB (−54%); its bound drops from 1 MB to 512 KB.
+
+* `Clone` copies two thirds fewer bytes and takes half the time, at every step of a game; its few new allocations are the rare parts, one each.
+* A hard bot's move allocates 43% less, so the server's GC has that much less to collect.
+* `Checksum` is 20% faster: an object without a rare part hashes 18 values instead of 34.
+* `Load` allocates 59% less: it decodes into 96-byte objects, not 344-byte ones.
+* `ViewBase`, and with it `ServerEngine`, is about 6% slower: a read of damage or counters now follows a pointer. It is the one cost; bots and rollback pay far more for copies.

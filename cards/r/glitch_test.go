@@ -20,7 +20,7 @@ func TestGlitchStaysEternalAndGainsAtTurnEnd(t *testing.T) {
 		t.Error("it stays eternal (S-YUG)")
 	}
 	tb.EndTurn("spoon_bender")
-	if tb.G.Object(tb.Find(1, "glitch")).Gained != "spoon_bender" {
+	if tb.G.Object(tb.Find(1, "glitch")).Gained() != "spoon_bender" {
 		t.Error("as his turn ends it gains the Spoon Bender's abilities till his next turn")
 	}
 }
@@ -127,7 +127,7 @@ func TestGlitchAsQuestionSurvivesALoad(t *testing.T) {
 		t.Fatal(err)
 	}
 	glitch := tb.Find(1, "glitch")
-	if loaded.Object(glitch).Gained != "jawbone" || len(loaded.Stack) != 1 || loaded.Stack[0].Card != "purple_heart" {
-		t.Fatalf("loaded: gained %q, stack %d; want the Jawbone and Purple Heart's trigger", loaded.Object(glitch).Gained, len(loaded.Stack))
+	if loaded.Object(glitch).Gained() != "jawbone" || len(loaded.Stack) != 1 || loaded.Stack[0].Card != "purple_heart" {
+		t.Fatalf("loaded: gained %q, stack %d; want the Jawbone and Purple Heart's trigger", loaded.Object(glitch).Gained(), len(loaded.Stack))
 	}
 }

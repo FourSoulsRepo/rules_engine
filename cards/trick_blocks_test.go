@@ -311,8 +311,8 @@ func TestGainRevealedMonster(t *testing.T) {
 		t.Errorf("cents %d, want rewards 3 + 5 + 7", c)
 	}
 	tb.EndTurn()
-	if o := g.Object(other); o.Gained != "" || o.MoreGained != nil {
-		t.Errorf("gains outlive the turn: %q %v", o.Gained, o.MoreGained)
+	if o := g.Object(other); o.Gained() != "" || o.MoreGained() != nil {
+		t.Errorf("gains outlive the turn: %q %v", o.Gained(), o.MoreGained())
 	}
 	g.Decks[engine.MonsterDeck], g.Discards[engine.MonsterDeck] = nil, nil
 	g.PutOnDeck(engine.MonsterDeck, "blocks_event")

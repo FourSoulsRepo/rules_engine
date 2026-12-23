@@ -541,7 +541,9 @@ func (g *Game) healAll() {
 		g.Players[i].Rolls, g.Players[i].LastRoll, g.Players[i].LastAttack, g.Players[i].KilledBy = 0, 0, 0, 0
 	}
 	for _, id := range g.inPlay() {
-		g.Object(id).Damage, g.Object(id).HitsThisTurn = 0, 0
+		if x := g.Object(id).ObjectExtra; x != nil {
+			x.Damage, x.HitsThisTurn = 0, 0
+		}
 	}
 	g.Boosts, g.Shields, g.Lingering, g.Markers = nil, nil, nil, nil // till end of turn effects end
 	g.RewardChanges = nil

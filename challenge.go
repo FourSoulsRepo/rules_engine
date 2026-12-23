@@ -221,7 +221,7 @@ func (g *Game) FlipPresents() bool {
 	for i := range c.Presents {
 		if p := &c.Presents[i]; !p.Destroyed && !p.Flipped {
 			p.Flipped = true
-			g.Object(p.Object).Counters = nil
+			g.Object(p.Object).clearCounters()
 			n++
 		}
 	}

@@ -42,11 +42,11 @@ var CloneRules = map[string]string{
 		"HelpSource SkipTurns SkipSources* Activations LootPlayed TimesDamaged ExtraLootPlays Rolls " +
 		"LastRoll LastAttack GiftOffers KilledBy Counters*",
 	"Counter": "Name Count",
-	"Object": "ID Card Zone Role Controller Charged Damage Counters* Eternal " +
-		"CopyOf CopyThisTurn CopyTillYourTurn CopiesUnder* Gained GainedTill MoreGained* " +
-		"ATKSet Flipped LostEternal NoAbilities StartingItem Under* " +
-		"KilledBy KilledOn Chosen ChosenAt DoubleRewards ShareRewards* NoSpoils " +
-		"HitsThisTurn Next",
+	"Object": "ID Card Zone Role Controller Next ObjectExtra* Charged Eternal " +
+		"LostEternal StartingItem Flipped NoAbilities DoubleRewards NoSpoils",
+	"ObjectExtra": "Damage HitsThisTurn Counters* CopyOf CopyThisTurn CopyTillYourTurn " +
+		"CopiesUnder* Gained GainedTill MoreGained* ATKSet Under* KilledBy KilledOn " +
+		"Chosen ChosenAt ShareRewards*",
 	"Zone": "Kind Deck Slot Index",
 	"Gain": "Card Till",
 	"Slot": "Cards*",

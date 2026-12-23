@@ -374,7 +374,8 @@ func (g *Game) DestroyObject(p PlayerID, id ObjectID) bool {
 	}
 	if g.def(id).SoulWhenDestroyed && o.Role == RoleItem {
 		// The Chest "becomes a soul": no gaining, the curse can't stop it (Q-60).
-		o.Role, o.Charged, o.Counters, o.NoAbilities = RoleSoul, false, nil, true
+		o.Role, o.Charged, o.NoAbilities = RoleSoul, false, true
+		o.clearCounters()
 		g.emit(Event{Kind: EvGainedSoul, Player: p, Object: id, Card: o.Card, Text: TextBecameSoul})
 		return false
 	}
@@ -653,7 +654,7 @@ func (g *Game) killObject(id ObjectID, controller PlayerID, source ObjectID) {
 		g.push(StackItem{Kind: StackDamage, Controller: controller, Source: source, Amount: bossArmor, Label: eventDamage.Msg(), Target: Target{Object: id}})
 		return
 	}
-	g.Object(id).Damage = g.def(id).HP + g.bonus(StatMonsterHP, NoPlayer, id)
+	g.Object(id).Extra().Damage = g.def(id).HP + g.bonus(StatMonsterHP, NoPlayer, id)
 	g.push(StackItem{Kind: StackDeath, Controller: NoPlayer, Label: eventDeath.Msg(), Target: Target{Object: id}})
 }
 
@@ -719,7 +720,7 @@ func (g *Game) PutUnder(holder, id ObjectID) {
 	g.removeFromSlot(id)
 	nid := g.move(id, Zone{Kind: ZoneOutside}, NoPlayer)
 	h := g.Object(holder)
-	h.Under = append(h.Under, nid)
+	h.Extra().Under = append(h.Under(), nid)
 	g.emit(Event{Kind: EvMovedToDeck, Player: h.Controller, Object: nid, Card: o.Card, Prev: id, Text: "under " + string(h.Card)})
 	g.RefillSlots()
 }
@@ -728,10 +729,10 @@ func (g *Game) PutUnder(holder, id ObjectID) {
 // covering the card there; it enters play.
 func (g *Game) FromUnder(holder, id ObjectID, i int) ObjectID {
 	h := g.Object(holder)
-	if !contains(h.Under, id) || i < 0 || i >= len(g.Monsters) {
+	if !contains(h.Under(), id) || i < 0 || i >= len(g.Monsters) {
 		return 0
 	}
-	h.Under = remove(h.Under, id)
+	h.Extra().Under = remove(h.Under(), id)
 	nid := g.coverMonsterSlot(id, i)
 	g.enterMonsterSlot(nid)
 	return nid

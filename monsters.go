@@ -266,8 +266,10 @@ func (g *Game) HealPlayer(p PlayerID, n int) {
 // HealObject removes up to n damage from a monster or object.
 func (g *Game) HealObject(id ObjectID, n int) {
 	o := g.Object(id)
-	h := min(n, o.Damage)
-	o.Damage -= h
+	h := min(n, o.Damage())
+	if h > 0 {
+		o.Extra().Damage -= h
+	}
 	g.emit(Event{Kind: EvHealed, Player: NoPlayer, Object: id, Card: o.Card, Amount: h})
 }
 

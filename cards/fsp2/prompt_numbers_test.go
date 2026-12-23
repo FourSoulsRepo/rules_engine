@@ -97,7 +97,7 @@ func TestMarkedTheWizAsks2Damage(t *testing.T) {
 	if want := cardkit.AskDealNDamageTo.Msg(engine.N("n", 2)); !reflect.DeepEqual(q, want) {
 		t.Fatalf("question %s %+v, want %s %+v", q.Key, q.Args, want.Key, want.Args)
 	}
-	if got := tb.G.Object(monsterIn(t, tb.G, 1)).Damage; got != 2 {
+	if got := tb.G.Object(monsterIn(t, tb.G, 1)).Damage(); got != 2 {
 		t.Errorf("Gurdy has %d damage, want 2", got)
 	}
 }
@@ -109,7 +109,7 @@ func TestTheWizAsks1Damage(t *testing.T) {
 	if want := cardkit.AskDealNDamageTo.Msg(engine.N("n", 1)); !reflect.DeepEqual(q, want) {
 		t.Fatalf("question %s %+v, want %s %+v", q.Key, q.Args, want.Key, want.Args)
 	}
-	if got := tb.G.Object(monsterIn(t, tb.G, 1)).Damage; got != 1 {
+	if got := tb.G.Object(monsterIn(t, tb.G, 1)).Damage(); got != 1 {
 		t.Errorf("Gurdy has %d damage, want 1", got)
 	}
 }

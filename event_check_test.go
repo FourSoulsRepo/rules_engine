@@ -58,7 +58,7 @@ func TestCheckEventsDamageAndShuffle(t *testing.T) {
 	g := eventCheckGame(t)
 	top, _ := g.Monsters[0].TopOf()
 	snap := g.TakeSnapshot()
-	g.Object(top).Damage++
+	g.Object(top).Extra().Damage++
 	if err := g.CheckEvents(snap, nil); err == nil || !strings.Contains(err.Error(), "damage") {
 		t.Fatalf("silent damage passed the check: %v", err)
 	}
@@ -126,9 +126,9 @@ func TestCheckEventsDeckRefill(t *testing.T) {
 func TestCheckEventsMaxHPFell(t *testing.T) {
 	g := eventCheckGame(t)
 	top, _ := g.Monsters[0].TopOf()
-	g.Object(top).Damage = 1
+	g.Object(top).Extra().Damage = 1
 	snap := g.TakeSnapshot()
-	g.Object(top).Damage = 0
+	g.Object(top).Extra().Damage = 0
 	if err := g.CheckEvents(snap, nil); err == nil || !strings.Contains(err.Error(), "damage") {
 		t.Fatalf("a silent heal passed as a lower max HP: %v", err)
 	}

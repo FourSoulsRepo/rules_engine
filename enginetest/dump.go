@@ -382,7 +382,7 @@ func observe(g *engine.Game) engine.SituationSetup {
 		ch := g.Object(pl.Character)
 		sp := engine.SituationPlayer{
 			Character: ch.Card, Cents: pl.Cents, Damage: pl.Damage, Dead: pl.Dead,
-			ExtraLootPlays: pl.ExtraLootPlays, Counters: counters("character", ch.Counters),
+			ExtraLootPlays: pl.ExtraLootPlays, Counters: counters("character", ch.Counters()),
 		}
 		sp.Counters = append(sp.Counters, counters(engine.PlayerCounters, pl.Counters)...)
 		if !ch.Charged {
@@ -401,7 +401,7 @@ func observe(g *engine.Game) engine.SituationSetup {
 			default:
 				continue
 			}
-			sp.Counters = append(sp.Counters, counters(o.Card, o.Counters)...)
+			sp.Counters = append(sp.Counters, counters(o.Card, o.Counters())...)
 			if o.Eternal {
 				sp.Eternal = append(sp.Eternal, o.Card)
 			}
@@ -423,18 +423,18 @@ func observe(g *engine.Game) engine.SituationSetup {
 	}
 	for _, id := range slotted {
 		o := g.Object(id)
-		if _, seen := s.MonsterDamage[o.Card]; o.Damage > 0 && !seen {
+		if _, seen := s.MonsterDamage[o.Card]; o.Damage() > 0 && !seen {
 			if s.MonsterDamage == nil {
 				s.MonsterDamage = map[engine.CardRef]int{}
 			}
-			s.MonsterDamage[o.Card] = o.Damage
+			s.MonsterDamage[o.Card] = o.Damage()
 		}
-		s.Counters = append(s.Counters, counters(o.Card, o.Counters)...)
+		s.Counters = append(s.Counters, counters(o.Card, o.Counters())...)
 	}
 	for _, id := range g.BonusSouls {
 		o := g.Object(id)
 		s.BonusSouls = append(s.BonusSouls, o.Card)
-		s.Counters = append(s.Counters, counters(o.Card, o.Counters)...)
+		s.Counters = append(s.Counters, counters(o.Card, o.Counters())...)
 	}
 	if g.Challenge != nil {
 		s.Game, s.Bosses = observeChallenge(g), nil // the challenge puts its boss out

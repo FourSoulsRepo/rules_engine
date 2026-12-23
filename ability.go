@@ -610,7 +610,8 @@ func (becomeSoulEffect) apply(c *Ctx) {
 	if o.Zone.Kind != ZoneInPlay || o.Controller != c.Controller {
 		return
 	}
-	o.Role, o.Charged, o.Counters, o.NoAbilities = RoleSoul, false, nil, true
+	o.Role, o.Charged, o.NoAbilities = RoleSoul, false, true
+	o.clearCounters()
 	c.G.emit(Event{Kind: EvGainedSoul, Player: c.Controller, Object: c.Source, Card: o.Card, Text: TextBecameSoul})
 }
 

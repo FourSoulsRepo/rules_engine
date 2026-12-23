@@ -129,7 +129,7 @@ type SilentChange struct {
 func (g *Game) TakeSnapshot() Snapshot {
 	s := Snapshot{objects: make([]objectState, len(g.Objects))}
 	for i, o := range g.Objects {
-		s.objects[i] = objectState{Zone: o.Zone, Damage: o.Damage, Charged: o.Charged, MaxHP: g.checkedMaxHP(ObjectID(i))}
+		s.objects[i] = objectState{Zone: o.Zone, Damage: o.Damage(), Charged: o.Charged, MaxHP: g.checkedMaxHP(ObjectID(i))}
 	}
 	for i, pl := range g.Players {
 		p := PlayerID(i)
@@ -237,8 +237,8 @@ func (g *Game) Changes(before Snapshot) []Change {
 			c.What = "zone"
 			out = append(out, c)
 		}
-		if b.Damage != o.Damage {
-			c.What, c.Before, c.After = "damage", b.Damage, o.Damage
+		if b.Damage != o.Damage() {
+			c.What, c.Before, c.After = "damage", b.Damage, o.Damage()
 			c.MaxBefore, c.MaxAfter = b.MaxHP, g.checkedMaxHP(id)
 			c.Fell = log.fellBy(hpKey{id: id})
 			out = append(out, c)

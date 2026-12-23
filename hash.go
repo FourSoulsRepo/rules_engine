@@ -331,41 +331,53 @@ func (h *hasher) object(o *Object) {
 	h.zone(&o.Zone)
 	h.int(int(o.Role))
 	h.int(int(o.Controller))
-	h.bool(o.Charged)
-	h.int(o.Damage)
-	h.int(len(o.Counters))
-	for i := range o.Counters {
-		h.counter(&o.Counters[i])
-	}
-	h.bool(o.Eternal)
-	h.str(string(o.CopyOf))
-	h.bool(o.CopyThisTurn)
-	h.bool(o.CopyTillYourTurn)
-	h.int(len(o.CopiesUnder))
-	for i := range o.CopiesUnder {
-		h.gain(&o.CopiesUnder[i])
-	}
-	h.str(string(o.Gained))
-	h.int(o.GainedTill)
-	h.int(len(o.MoreGained))
-	for i := range o.MoreGained {
-		h.gain(&o.MoreGained[i])
-	}
-	h.int(o.ATKSet)
-	h.bool(o.Flipped)
-	h.bool(o.LostEternal)
-	h.bool(o.NoAbilities)
-	h.bool(o.StartingItem)
-	h.ids(o.Under)
-	h.int(o.KilledBy)
-	h.int(o.KilledOn)
-	h.int(o.Chosen)
-	h.int(o.ChosenAt)
-	h.bool(o.DoubleRewards)
-	h.seats(o.ShareRewards)
-	h.bool(o.NoSpoils)
-	h.int(o.HitsThisTurn)
 	h.int(int(o.Next))
+	h.bool(o.Charged)
+	h.bool(o.Eternal)
+	h.bool(o.LostEternal)
+	h.bool(o.StartingItem)
+	h.bool(o.Flipped)
+	h.bool(o.NoAbilities)
+	h.bool(o.DoubleRewards)
+	h.bool(o.NoSpoils)
+	// The rare part behind a presence byte. An empty one is none: a save
+	// writes no field of it, so the loaded game has none (ADR 050).
+	x := o.ObjectExtra
+	if x.empty() {
+		h.bool(false)
+		return
+	}
+	h.bool(true)
+	h.objectExtra(x)
+}
+
+func (h *hasher) objectExtra(x *ObjectExtra) {
+	h.int(x.Damage)
+	h.int(x.HitsThisTurn)
+	h.int(len(x.Counters))
+	for i := range x.Counters {
+		h.counter(&x.Counters[i])
+	}
+	h.str(string(x.CopyOf))
+	h.bool(x.CopyThisTurn)
+	h.bool(x.CopyTillYourTurn)
+	h.int(len(x.CopiesUnder))
+	for i := range x.CopiesUnder {
+		h.gain(&x.CopiesUnder[i])
+	}
+	h.str(string(x.Gained))
+	h.int(x.GainedTill)
+	h.int(len(x.MoreGained))
+	for i := range x.MoreGained {
+		h.gain(&x.MoreGained[i])
+	}
+	h.int(x.ATKSet)
+	h.ids(x.Under)
+	h.int(x.KilledBy)
+	h.int(x.KilledOn)
+	h.int(x.Chosen)
+	h.int(x.ChosenAt)
+	h.seats(x.ShareRewards)
 }
 
 func (h *hasher) zone(z *Zone) {

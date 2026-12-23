@@ -230,7 +230,7 @@ func TestBossArmorKill(t *testing.T) {
 	tb := slotsTable(t, engine.SituationPlayer{Items: []engine.CardRef{"chaos_card"}}, "pooter")
 	tb.Activate(0, "chaos_card", 0, "Kill a player or monster.", "gurdy")
 	boss := tb.G.Object(bossOf(tb))
-	if boss.Card != "gurdy" || boss.Damage != 3 || tb.G.HP(boss.ID) != 2 {
+	if boss.Card != "gurdy" || boss.Damage() != 3 || tb.G.HP(boss.ID) != 2 {
 		t.Fatalf("gurdy %+v, HP %d: want 3 damage and alive", boss, tb.G.HP(boss.ID))
 	}
 	tb.G.KillObject(boss.ID) // e.g. Euthanasia, Pandora's Box
@@ -254,8 +254,8 @@ func TestBossArmorDamageAndMinionEvent(t *testing.T) {
 	tb.G.ForceRolls(5) // 5-6: that monster takes 4 damage
 	tb.G.Run()
 	tb.Settle("gurdy")
-	if boss := tb.G.Object(bossOf(tb)); boss.Damage != 3 {
-		t.Errorf("gurdy has %d damage, want 4 capped to 3", boss.Damage)
+	if boss := tb.G.Object(bossOf(tb)); boss.Damage() != 3 {
+		t.Errorf("gurdy has %d damage, want 4 capped to 3", boss.Damage())
 	}
 	if got := minionCards(tb.G); !slices.Equal(got, []engine.CardRef{"pooter"}) {
 		t.Errorf("minions %v, want the event's slot removed", got)

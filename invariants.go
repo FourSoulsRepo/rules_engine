@@ -214,7 +214,7 @@ func (g *Game) checkShape() error {
 		if o.ID != ObjectID(i) {
 			return fmt.Errorf("object %d sits at index %d", o.ID, i)
 		}
-		if err := checkCounts(o.Counters, o.Damage, o.HitsThisTurn); err != nil {
+		if err := checkCounts(o.Counters(), o.Damage(), o.HitsThisTurn()); err != nil {
 			return fmt.Errorf("object %d %w", i, err)
 		}
 		// The game reads Decks[Zone.Deck] and the slot rows by these.

@@ -185,7 +185,7 @@ func whenYouKill() engine.Trigger {
 		if e.Player != engine.NoPlayer {
 			return e.Player != me && g.Players[e.Player].KilledBy == int(me)+1
 		}
-		return e.Prev != 0 && g.Object(e.Prev).KilledBy == int(me)+1
+		return e.Prev != 0 && g.Object(e.Prev).KilledBy() == int(me)+1
 	}}
 }
 

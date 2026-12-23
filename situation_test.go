@@ -292,7 +292,7 @@ func TestSituationSetupFields(t *testing.T) {
 		t.Errorf("extra loot plays %d, want 2", g.Players[1].ExtraLootPlays)
 	}
 	gaper, boss := g.Object(g.Monsters[0].Cards[0]), g.Object(g.Monsters[1].Cards[0])
-	if boss.Damage != 3 || gaper.Damage != 0 || gaper.CountersOf("level") != 1 || g.Object(g.BonusSouls[0]).CountersOf("") != 5 {
+	if boss.Damage() != 3 || gaper.Damage() != 0 || gaper.CountersOf("level") != 1 || g.Object(g.BonusSouls[0]).CountersOf("") != 5 {
 		t.Errorf("gaper %+v, boss %+v; want 3 damage on the boss, counters on the gaper and the soul", gaper, boss)
 	}
 	if g.Turn.Attacks != 0 || g.Turn.Purchases != 2 || g.Turn.LootPlays != 1 {

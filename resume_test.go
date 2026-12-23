@@ -106,6 +106,10 @@ func TestStateFieldsOmitEmpty(t *testing.T) {
 			if !f.IsExported() || tag == "-" {
 				continue
 			}
+			if f.Anonymous && tag == "" {
+				walk(f.Type) // flattened: its own fields are checked (Object.ObjectExtra)
+				continue
+			}
 			opts := strings.Split(tag, ",")[1:]
 			ok := slices.Contains(opts, "omitzero") || (slices.Contains(opts, "omitempty") && f.Type.Kind() != reflect.Struct)
 			if !ok {

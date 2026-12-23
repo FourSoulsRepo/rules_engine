@@ -701,17 +701,17 @@ func targetView(t Chosen) OptionView {
 func (g *Game) cardView(vs *viewStats, id ObjectID) CardView {
 	o := g.Object(id)
 	cv := CardView{
-		ID: id, Card: g.faceUp(id), Role: o.Role, Charged: o.Charged, Damage: o.Damage,
-		Counters: append([]Counter(nil), o.Counters...),
+		ID: id, Card: g.faceUp(id), Role: o.Role, Charged: o.Charged, Damage: o.Damage(),
+		Counters: append([]Counter(nil), o.Counters()...),
 	}
 	cv.Flipped = cv.Card != o.Card
 	cv.Copy = g.copyOf(id)
-	if cv.Copy != "" && cv.Copy == o.Gained {
-		for _, gn := range o.MoreGained {
+	if cv.Copy != "" && cv.Copy == o.Gained() {
+		for _, gn := range o.MoreGained() {
 			cv.MoreCopies = append(cv.MoreCopies, gn.Card)
 		}
 	}
-	for _, u := range o.Under {
+	for _, u := range o.Under() {
 		cv.Under = append(cv.Under, g.Object(u).Card)
 	}
 	if d := g.def(id); d.Dice != nil {
@@ -855,10 +855,10 @@ func (g *Game) copyOf(id ObjectID) CardRef {
 		}
 	}
 	o := g.Object(id)
-	if o.CopyOf != "" {
-		return o.CopyOf
+	if o.CopyOf() != "" {
+		return o.CopyOf()
 	}
-	return o.Gained
+	return o.Gained()
 }
 
 // usedText is the words of the ability a stack item uses: the chosen

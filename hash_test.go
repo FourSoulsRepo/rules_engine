@@ -71,7 +71,10 @@ func TestHashCoversEveryField(t *testing.T) {
 	})
 }
 
-var keyType = reflect.TypeFor[msg.Key]()
+var (
+	keyType   = reflect.TypeFor[msg.Key]()
+	extraType = reflect.TypeFor[*ObjectExtra]()
+)
 
 // coverFields changes v and everything in it, one field at a time, and
 // fails each change that leaves sum unchanged. It puts each field back.
@@ -103,6 +106,24 @@ func coverFields(t *testing.T, v reflect.Value, path string, sum func() uint64) 
 			changes(reflect.TypeOf(x).String(), func() { v.Set(reflect.ValueOf(x)) })
 		}
 	case reflect.Pointer:
+		if v.Type() == extraType {
+			// An empty rare part is none: a save writes none of it (ADR 050).
+			before := sum()
+			v.Set(reflect.New(v.Type().Elem()))
+			if sum() != before {
+				t.Errorf("%s: an empty ObjectExtra changes the hash; it must hash as nil", path)
+			}
+			// From empty, each field alone must make it count (empty).
+			coverFields(t, v.Elem(), path+"*", sum)
+			// From a part that counts, each field must be hashed too.
+			x, ok := v.Interface().(*ObjectExtra)
+			if !ok {
+				t.Fatalf("%s: not an *ObjectExtra", path)
+			}
+			x.Damage = 1
+			coverFields(t, v.Elem(), path+"*(damage 1)", sum)
+			return
+		}
 		changes("a value instead of nil", func() { v.Set(reflect.New(v.Type().Elem())) })
 		coverFields(t, v.Elem(), path+"*", sum)
 	case reflect.Slice:

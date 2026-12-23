@@ -273,7 +273,7 @@ func TestGameHolidaysSetUp(t *testing.T) {
 	for p, want := range [][]engine.CardRef{{"boomerang"}, {"box", "blank_card"}} {
 		var got []engine.CardRef
 		for _, id := range g.Players[p].InPlay {
-			if o := g.Object(id); o.Role == engine.RoleItem && o.Charged && len(o.Counters) == 0 {
+			if o := g.Object(id); o.Role == engine.RoleItem && o.Charged && len(o.Counters()) == 0 {
 				got = append(got, o.Card)
 			}
 		}

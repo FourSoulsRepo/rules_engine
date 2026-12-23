@@ -27,7 +27,7 @@ var gello = engine.CardDef{
 		})},
 		Effects: []engine.Effect{engine.Ask(func(c *engine.Ctx, a []int) {
 			m := c.Targets[0].Object
-			healed := c.G.Object(m).Damage
+			healed := c.G.Object(m).Damage()
 			c.G.HealObject(m, healed)
 			if others := otherMonsters(c.G, m); healed > 0 && a[0] >= 0 && a[0] < len(others) {
 				c.G.DealDamageTo(engine.Target{Object: others[a[0]]}, healed, c.Controller, c.Source)
@@ -37,7 +37,7 @@ var gello = engine.CardDef{
 				c.G.Turn.Attacks++
 			}
 		}, engine.Question{Text: gelloDealTheDamage, Options: func(c *engine.Ctx, _ []int) []engine.Msg {
-			if c.G.Object(c.Targets[0].Object).Damage == 0 {
+			if c.G.Object(c.Targets[0].Object).Damage() == 0 {
 				return nil
 			}
 			return labelsOf(c.G, otherMonsters(c.G, c.Targets[0].Object))

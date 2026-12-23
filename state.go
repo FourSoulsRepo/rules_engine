@@ -79,17 +79,54 @@ const (
 
 // Object is one card in one zone.
 type Object struct {
-	ID         ObjectID  `json:"id"`
-	Card       CardRef   `json:"card"`
-	Zone       Zone      `json:"zone"`
-	Role       Role      `json:"role,omitempty"`
-	Controller PlayerID  `json:"controller"`
-	Charged    bool      `json:"charged"`
-	Damage     int       `json:"damage,omitempty"`
-	Counters   []Counter `json:"counters,omitempty"`
+	ID         ObjectID `json:"id"`
+	Card       CardRef  `json:"card"`
+	Zone       Zone     `json:"zone"`
+	Role       Role     `json:"role,omitempty"`
+	Controller PlayerID `json:"controller"`
+	// Next is the object this card became when it moved (R-ZONE-01). An
+	// event's abilities still on the stack find their card by it: "this
+	// becomes a soul" from the discard (S-DCR #154, Q-78).
+	Next ObjectID `json:"next,omitempty"`
+	// ObjectExtra holds the rare fields, nil while all of them are zero
+	// (ADR 050, Decision 1). Read them with the methods of the same name
+	// (nil reads as zero); write them through Extra. Its fields are
+	// flattened into the object's JSON.
+	*ObjectExtra
+	Charged bool `json:"charged"`
 	// Eternal is set when an effect makes the object eternal, e.g. Eden's
 	// starting item (R-ABIL-18).
 	Eternal bool `json:"eternal,omitempty"`
+	// LostEternal: an effect took Eternal away ("This loses eternal":
+	// Birthright).
+	LostEternal bool `json:"lost_eternal,omitempty"`
+	// StartingItem marks a character's starting item (R-CARD-26), also
+	// one picked at the start (Eden).
+	StartingItem bool `json:"starting_item,omitempty"`
+	// Flipped: the back face is up (R-MECH-33); the object acts as its
+	// card's Back. Counters, damage and charge stay (R-MECH-53).
+	Flipped bool `json:"flipped,omitempty"`
+	// NoAbilities: the card "loses all abilities" (a soul made by
+	// BecomeSoul, The Chest). Other treasure souls keep theirs (R-CARD-38).
+	NoAbilities bool `json:"no_abilities,omitempty"`
+	// DoubleRewards doubles a dying monster's rewards (Dinga).
+	DoubleRewards bool `json:"double_rewards,omitempty"`
+	// NoSpoils: this dead card gives no rewards and no soul
+	// (CardDef.NoSpoils, R-KRAMPUS-14).
+	NoSpoils bool `json:"no_spoils,omitempty"`
+}
+
+// ObjectExtra is the part of an Object that few objects use (ADR 050,
+// Decision 1): in sims under 1.2% of objects set any of these fields,
+// while about 95% are deck or discard cards or gone. An object points
+// to one only after a write through Object.Extra; Clone gives each
+// copy its own (cloneExtra). A new Object field goes here unless most
+// objects set it (docs/wiki/Rules-engine.md, Object layout).
+type ObjectExtra struct {
+	Damage int `json:"damage,omitempty"`
+	// HitsThisTurn counts the times it took damage this turn.
+	HitsThisTurn int       `json:"hits_this_turn,omitempty"`
+	Counters     []Counter `json:"counters,omitempty"`
 	// CopyOf is the card this object is a copy of; CopyThisTurn ends the
 	// copy at the end of the turn.
 	CopyOf       CardRef `json:"copy_of,omitempty"`
@@ -112,18 +149,6 @@ type Object struct {
 	// ATKSet, if not 0, is the object's ATK plus 1 ("Its ATK becomes 1":
 	// Hemoptysis).
 	ATKSet int `json:"atk_set,omitempty"`
-	// Flipped: the back face is up (R-MECH-33); the object acts as its
-	// card's Back. Counters, damage and charge stay (R-MECH-53).
-	Flipped bool `json:"flipped,omitempty"`
-	// LostEternal: an effect took Eternal away ("This loses eternal":
-	// Birthright).
-	LostEternal bool `json:"lost_eternal,omitempty"`
-	// NoAbilities: the card "loses all abilities" (a soul made by
-	// BecomeSoul, The Chest). Other treasure souls keep theirs (R-CARD-38).
-	NoAbilities bool `json:"no_abilities,omitempty"`
-	// StartingItem marks a character's starting item (R-CARD-26), also
-	// one picked at the start (Eden).
-	StartingItem bool `json:"starting_item,omitempty"`
 	// Under lists cards put under this object; they are outside the game
 	// (R-ZONE-13: Friendly Ball).
 	Under []ObjectID `json:"under,omitempty"`
@@ -136,29 +161,24 @@ type Object struct {
 	Chosen int `json:"chosen,omitempty"`
 	// ChosenAt is Game.Throws when Chosen was chosen (ThrowMark).
 	ChosenAt int `json:"chosen_at,omitempty"`
-	// DoubleRewards doubles a dying monster's rewards (Dinga).
-	DoubleRewards bool `json:"double_rewards,omitempty"`
 	// ShareRewards also gain a dead card's rewards (Sibling Rivalry).
 	ShareRewards []PlayerID `json:"share_rewards,omitempty"`
-	// NoSpoils: this dead card gives no rewards and no soul
-	// (CardDef.NoSpoils, R-KRAMPUS-14).
-	NoSpoils bool `json:"no_spoils,omitempty"`
-	// HitsThisTurn counts the times it took damage this turn.
-	HitsThisTurn int `json:"hits_this_turn,omitempty"`
-	// Next is the object this card became when it moved (R-ZONE-01). An
-	// event's abilities still on the stack find their card by it: "this
-	// becomes a soul" from the discard (S-DCR #154, Q-78).
-	Next ObjectID `json:"next,omitempty"`
 }
 
 // Killer is the player who brought the object to 0 HP, or NoPlayer.
-func (o *Object) Killer() PlayerID { return PlayerID(o.KilledBy - 1) }
+func (o *Object) Killer() PlayerID { return PlayerID(o.KilledBy() - 1) }
 
 // CountersOf returns how many counters named name the object has.
-func (o *Object) CountersOf(name string) int { return countOf(o.Counters, name) }
+func (o *Object) CountersOf(name string) int { return countOf(o.Counters(), name) }
 
 // addCounters adds n counters (or removes, if negative), never below 0.
-func (o *Object) addCounters(name string, n int) { o.Counters = addCount(o.Counters, name, n) }
+func (o *Object) addCounters(name string, n int) {
+	if n <= 0 && o.ObjectExtra == nil {
+		return // nothing to take away
+	}
+	x := o.Extra()
+	x.Counters = addCount(x.Counters, name, n)
+}
 
 // countOf is how many counters named name a list holds; objects and
 // players keep their counters alike (R-MECH-12, R-MECH-13).
@@ -556,9 +576,9 @@ func (g *Game) facesOf(id ObjectID) []CardRef {
 func (g *Game) eachFace(id ObjectID, f func(CardRef)) {
 	card := g.CardOf(id)
 	f(card)
-	if o := g.Object(id); o.Gained != "" {
-		f(o.Gained)
-		for _, gn := range o.MoreGained {
+	if o := g.Object(id); o.Gained() != "" {
+		f(o.Gained())
+		for _, gn := range o.MoreGained() {
 			f(gn.Card)
 		}
 	}
@@ -581,29 +601,32 @@ func (g *Game) GainAbilities(id ObjectID, card CardRef, till int) {
 
 // gains lists the object's gained cards, oldest first.
 func (o *Object) gains() []Gain {
-	if o.Gained == "" {
+	if o.Gained() == "" {
 		return nil
 	}
-	return append([]Gain{{Card: o.Gained, Till: o.GainedTill}}, o.MoreGained...)
+	return append([]Gain{{Card: o.Gained(), Till: o.GainedTill()}}, o.MoreGained()...)
 }
 
 // setGains stores gains: the first in Gained, so a save with one gain
 // looks as before; the rest in MoreGained.
 func (o *Object) setGains(gs []Gain) {
-	o.Gained, o.GainedTill, o.MoreGained = "", 0, nil
-	if len(gs) > 0 {
-		o.Gained, o.GainedTill = gs[0].Card, gs[0].Till
-		o.MoreGained = slices.Clone(gs[1:])
+	if len(gs) == 0 {
+		if x := o.ObjectExtra; x != nil {
+			x.Gained, x.GainedTill, x.MoreGained = "", 0, nil
+		}
+		return
 	}
-	if len(o.MoreGained) == 0 {
-		o.MoreGained = nil
+	x := o.Extra()
+	x.Gained, x.GainedTill, x.MoreGained = gs[0].Card, gs[0].Till, nil
+	if len(gs) > 1 {
+		x.MoreGained = slices.Clone(gs[1:])
 	}
 }
 
 // endGains ends the object's gains that last till: GainEndOfTurn at
 // the cleanup, GainTillYourTurn as its controller's turn starts.
 func (o *Object) endGains(till int) {
-	if o.Gained == "" {
+	if o.Gained() == "" {
 		return
 	}
 	o.setGains(slices.DeleteFunc(o.gains(), func(gn Gain) bool { return gn.Till == till }))

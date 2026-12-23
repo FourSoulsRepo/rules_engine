@@ -46,7 +46,7 @@ func TestQuestionmarkCardCopyFizzlesWhenTheAttackEnds(t *testing.T) {
 	if tb.G.Attack.On {
 		t.Error("the attack ended")
 	}
-	if fly, ok := tb.G.Monsters[0].TopOf(); !ok || tb.G.Object(fly).Card != "fly" || tb.G.Object(fly).Damage != 0 {
+	if fly, ok := tb.G.Monsters[0].TopOf(); !ok || tb.G.Object(fly).Card != "fly" || tb.G.Object(fly).Damage() != 0 {
 		t.Error("the Fly is still in slot 1 with no damage (R-ATK-15)")
 	}
 	// A fizzle cancels the loot; it goes to the loot discard (R-MECH-32,

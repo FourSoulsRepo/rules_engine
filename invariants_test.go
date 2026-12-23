@@ -89,7 +89,7 @@ func TestCheckInvariantsCatches(t *testing.T) {
 		{"object id -1", func(g *Game) { g.Objects[3].ID = -1 }, "object -1 sits at index 3"},
 		{"no objects", func(g *Game) { g.Objects = nil }, "no objects"},
 		// Counters are never below 0 (R-MECH-12, R-MECH-13).
-		{"object counters", func(g *Game) { g.Objects[2].Counters = []Counter{{Count: -1}} }, "object 2 has -1"},
+		{"object counters", func(g *Game) { g.Objects[2].Extra().Counters = []Counter{{Count: -1}} }, "object 2 has -1"},
 		{"player counters", func(g *Game) { g.Players[1].Counters = []Counter{{Name: "x", Count: -2}} }, "player 1 has -2"},
 		{"loot played", func(g *Game) { g.Players[0].LootPlayed = -1 }, "player 0 has a count of -1"},
 		{"turn loot plays", func(g *Game) { g.Turn.LootPlays = -1 }, "the turn has a count of -1"},

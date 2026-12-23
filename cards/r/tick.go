@@ -32,5 +32,5 @@ var tick = engine.CardDef{
 
 // youKilledMonster: the event is the death of a monster p killed.
 func youKilledMonster(g *engine.Game, p engine.PlayerID, e engine.Event) bool {
-	return e.Kind == engine.EvDied && e.Player == engine.NoPlayer && e.Prev != 0 && g.Object(e.Prev).KilledBy == int(p)+1
+	return e.Kind == engine.EvDied && e.Player == engine.NoPlayer && e.Prev != 0 && g.Object(e.Prev).KilledBy() == int(p)+1
 }

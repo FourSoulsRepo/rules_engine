@@ -40,7 +40,7 @@ func IsMark(name string) bool {
 // number of counters on this" (R-MECH-12). Marks are no counters.
 func (o *Object) AnyCounters() int {
 	n := 0
-	for _, c := range o.Counters {
+	for _, c := range o.Counters() {
 		if !IsMark(c.Name) {
 			n += c.Count
 		}
@@ -55,7 +55,7 @@ func (o *Object) CounterKinds() []Counter {
 	if n := o.CountersOf(""); n > 0 {
 		out = append(out, Counter{Count: n})
 	}
-	for _, c := range o.Counters {
+	for _, c := range o.Counters() {
 		if c.Name != "" && c.Count > 0 && !IsMark(c.Name) {
 			out = append(out, c)
 		}

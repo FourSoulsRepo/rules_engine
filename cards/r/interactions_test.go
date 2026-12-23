@@ -213,7 +213,7 @@ func TestRulingDeadWeightCancelsRedCandle(t *testing.T) {
 		t.Fatalf("Dead Weight refused: %v", err)
 	}
 	tb.Settle("red_candle: Each time the chosen number is rolled, deal 1 damage to a monster or player.")
-	if fly, ok := tb.G.Monsters[0].TopOf(); !ok || tb.G.Object(fly).Card != "fly" || tb.G.Object(fly).Damage != 0 {
+	if fly, ok := tb.G.Monsters[0].TopOf(); !ok || tb.G.Object(fly).Card != "fly" || tb.G.Object(fly).Damage() != 0 {
 		t.Error("the Fly took damage: the candle's trigger was cancelled")
 	}
 	if c := tb.G.Players[0].Cents; c != 4 {

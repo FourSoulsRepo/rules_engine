@@ -1,53 +1,53 @@
 {
-  "version": "0.5.18",
+  "version": "0.5.19",
   "games": [
     {
       "name": "2p",
       "steps": 1200,
-      "chain": "223dd8f6267c0431",
-      "state": "4c91329b142dcc91"
+      "chain": "e70cf7fc835e2af1",
+      "state": "954d8e24017f87fd"
     },
     {
       "name": "2p rooms bonus giving",
       "steps": 1200,
-      "chain": "7ddbda06fb379864",
-      "state": "558637ae1a894742"
+      "chain": "7588ced6a682233d",
+      "state": "92059b8d897e75d2"
     },
     {
       "name": "3p rooms bonus",
       "steps": 1200,
-      "chain": "9f66493ab5248fb2",
-      "state": "f510bfe1a7004bd2"
+      "chain": "10843745e0d75e19",
+      "state": "fba53f9d68882482"
     },
     {
       "name": "3p giving ratios",
       "steps": 1200,
-      "chain": "a96a9ada0750da85",
-      "state": "2320278d8bb01285"
+      "chain": "22158b4b96c3389a",
+      "state": "c29a419eee5f101c"
     },
     {
       "name": "4p bonus ratios",
       "steps": 1200,
-      "chain": "3e2e7f5454875c8f",
-      "state": "730c1270f926eb4a"
+      "chain": "61aea23a762245d8",
+      "state": "334a1177308dd371"
     },
     {
       "name": "4p teams",
       "steps": 1200,
-      "chain": "cbb7d9ef0299a128",
-      "state": "c785dade41ea87ac"
+      "chain": "93f933925fafeb22",
+      "state": "c80d2f283c7926cd"
     },
     {
       "name": "4p teams rooms giving",
       "steps": 1200,
-      "chain": "1621c43b6bf487e0",
-      "state": "6ca503d1f467eddc"
+      "chain": "25afe2a775da82aa",
+      "state": "005385acea0dc028"
     },
     {
       "name": "krampus hard",
       "steps": 906,
       "chain": "5de374d2322172a4",
-      "state": "54af4c043349fcd2"
+      "state": "7b49df2fe97896a8"
     }
   ]
 }

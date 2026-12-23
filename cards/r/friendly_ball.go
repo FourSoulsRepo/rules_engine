@@ -25,11 +25,11 @@ var friendlyBall = engine.CardDef{
 			// "if there are no cards under this": usable only then, a
 			// limit the card states (R-ABIL-08; owner, 19.242).
 			Needs: []engine.Need{engine.OnlyIf(friendlyBallNeedsNone, func(g *engine.Game, _ engine.PlayerID, self engine.ObjectID) bool {
-				return len(g.Object(self).Under) == 0
+				return len(g.Object(self).Under()) == 0
 			})},
 			Targets: []engine.TargetSpec{engine.ChooseWhere(engine.TargetMonster, notAttacked)},
 			Effects: []engine.Effect{engine.EffectFunc(func(c *engine.Ctx) {
-				if len(c.G.Object(c.Source).Under) == 0 {
+				if len(c.G.Object(c.Source).Under()) == 0 {
 					c.G.PutUnder(c.Source, c.Targets[0].Object)
 				}
 			})},
@@ -41,10 +41,10 @@ var friendlyBall = engine.CardDef{
 			// "a monster from under this" is its target (R-ABIL-05); with
 			// none it has no valid target (R-ABIL-40; owner, 19.242).
 			Needs: []engine.Need{engine.ActsOn(func(g *engine.Game, _ engine.PlayerID, self engine.ObjectID) bool {
-				return len(g.Object(self).Under) > 0
+				return len(g.Object(self).Under()) > 0
 			})},
 			Effects: []engine.Effect{engine.Ask(func(c *engine.Ctx, a []int) {
-				under := c.G.Object(c.Source).Under
+				under := c.G.Object(c.Source).Under()
 				if len(under) == 0 || a[0] < 0 {
 					return
 				}
@@ -52,7 +52,7 @@ var friendlyBall = engine.CardDef{
 					c.G.ForceAttackOn(nid) // "an additional attack on it" (19.241)
 				}
 			}, engine.Question{Text: cardkit.AskPutItInWhichMonster, Options: func(c *engine.Ctx, _ []int) []engine.Msg {
-				if len(c.G.Object(c.Source).Under) == 0 {
+				if len(c.G.Object(c.Source).Under()) == 0 {
 					return nil
 				}
 				var out []engine.Msg

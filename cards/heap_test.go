@@ -14,10 +14,11 @@ const (
 	heapSteps = 2000
 	// heapLimit bounds the live heap of one game after heapSteps
 	// steps. The review measured about 1 MB (34.1, section G); since
-	// the games share one card index (34.12, EV-46) it is about 540 KB.
-	// Twice that leaves room for noise, not for a leak that grows all
-	// game.
-	heapLimit = 1 << 20
+	// the games share one card index (34.12, EV-46) it is about 540 KB,
+	// and since objects keep their rare fields apart (34.15, EV-51)
+	// about 250 KB. Twice that leaves room for noise, not for a leak
+	// that grows all game.
+	heapLimit = 512 << 10
 )
 
 // liveHeap is the heap in use after a full collection.

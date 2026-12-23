@@ -72,7 +72,7 @@ func TestKillAMonster(t *testing.T) {
 	if got := g.Players[a].Cents - cents; got != 3 {
 		t.Errorf("rewards: gained %d¢, want 3 (R-DEATH-06)", got)
 	}
-	if top, _ := g.Monsters[0].TopOf(); g.Object(top).Card == "gaper" && g.Object(top).Damage > 0 {
+	if top, _ := g.Monsters[0].TopOf(); g.Object(top).Card == "gaper" && g.Object(top).Damage() > 0 {
 		t.Error("the dead monster is still in its slot")
 	}
 	if len(g.Monsters[0].Cards) == 0 {
@@ -345,13 +345,13 @@ func TestLowerMaxHPRemovesDamage(t *testing.T) {
 	// The boss has 4 HP, 6 with its boost; the player 2, 4 with theirs.
 	m := putMonster(g, 0, "boss")
 	g.Boosts = append(g.Boosts, Boost{Stat: StatMonsterHP, Object: m, Amount: 2})
-	g.Object(m).Damage = 3
+	g.Object(m).Extra().Damage = 3
 	g.Boosts = append(g.Boosts, Boost{Stat: StatPlayerHP, Player: 1, Amount: 2})
 	g.Players[1].Damage = 1
 	g.checkMaxHP()
 	g.Boosts = nil
 	g.checkMaxHP()
-	if hp, dmg := g.HP(m), g.Object(m).Damage; hp != 3 || dmg != 1 {
+	if hp, dmg := g.HP(m), g.Object(m).Damage(); hp != 3 || dmg != 1 {
 		t.Errorf("monster: HP %d, damage %d; want 3 of 4, damage 1", hp, dmg)
 	}
 	if hp, dmg := g.PlayerHP(1), g.Players[1].Damage; hp != 2 || dmg != 0 {

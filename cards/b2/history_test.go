@@ -59,7 +59,7 @@ func TestHistoryNamesTheAttackTarget(t *testing.T) {
 
 func TestStackAndHistoryShowOnlyTheUsedAbility(t *testing.T) {
 	tb := monsterTable(t, []engine.CardRef{"fly"}, seat("the_forgotten", "the_bone"), seat("cain"))
-	tb.G.Object(tb.Find(0, "the_bone")).Counters = []engine.Counter{{Count: 7}}
+	tb.G.Object(tb.Find(0, "the_bone")).Extra().Counters = []engine.Counter{{Count: 7}}
 	want := "Remove 2 counters from this: Deal 1 damage to a monster or player."
 	tb.Start(0, "the_bone", 2)
 	tb.Choose("fly")

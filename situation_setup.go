@@ -152,7 +152,7 @@ func (g *Game) setUpSlots(s SituationSetup) error {
 		if n < 0 || n >= hp {
 			return fmt.Errorf("situation: monster_damage: %q has %d HP; damage %d is not 0 to %d", ref, hp, n, hp-1)
 		}
-		g.Object(ids[i]).Damage = n
+		g.Object(ids[i]).Extra().Damage = n
 	}
 	for _, c := range s.Counters {
 		i := slices.Index(refs, c.Card)

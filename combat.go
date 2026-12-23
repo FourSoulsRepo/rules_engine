@@ -72,8 +72,8 @@ func (g *Game) def(id ObjectID) *CardDef {
 // still follows its own card.
 func (g *Game) CardOf(id ObjectID) CardRef {
 	o := g.Object(id)
-	if o.CopyOf != "" {
-		return o.CopyOf
+	if o.CopyOf() != "" {
+		return o.CopyOf()
 	}
 	if o.Flipped {
 		if d, ok := g.cards.find(o.Card); ok && d.Back != "" {
@@ -140,7 +140,7 @@ func (g *Game) Eternal(id ObjectID) bool {
 	o := g.Object(id)
 	// Eternal from an effect (Eden, a starting item) is the object's own:
 	// a copy loses it while it copies (R-MECH-08, S-DCR #34, Q-77).
-	kept := !o.NoAbilities && ((g.def(id).Eternal && !o.LostEternal) || (o.Eternal && o.CopyOf == ""))
+	kept := !o.NoAbilities && ((g.def(id).Eternal && !o.LostEternal) || (o.Eternal && o.CopyOf() == ""))
 	return kept || g.boosted(StatEternal, id)
 }
 
@@ -188,7 +188,7 @@ func (g *Game) HP(id ObjectID) int {
 	if p, ok := g.characterOf(id); ok {
 		return g.PlayerHP(p)
 	}
-	return max(g.objectMaxHP(id)-g.Object(id).Damage, 0)
+	return max(g.objectMaxHP(id)-g.Object(id).Damage(), 0)
 }
 
 // objectMaxHP is the max HP of an object that is not a player's
@@ -338,9 +338,11 @@ func (g *Game) checkMaxHP() (changed bool) {
 		}
 		g.maxHP[k], changed = m, true
 		if ok && m < was {
-			alive := was > o.Damage
-			g.logHPFell(k, o.Damage, max(o.Damage-(was-m), 0))
-			o.Damage = max(o.Damage-(was-m), 0)
+			alive := was > o.Damage()
+			g.logHPFell(k, o.Damage(), max(o.Damage()-(was-m), 0))
+			if x := o.ObjectExtra; x != nil {
+				x.Damage = max(x.Damage-(was-m), 0)
+			}
 			if alive && g.HP(id) == 0 && !g.Eternal(id) {
 				g.push(StackItem{Kind: StackDeath, Controller: NoPlayer, Label: eventDeath.Msg(), Target: Target{Object: id}})
 			}
@@ -469,7 +471,7 @@ func (g *Game) MonsterATK(id ObjectID) int {
 	if p, ok := g.characterOf(id); ok {
 		return g.PlayerATK(p)
 	}
-	if set := g.Object(id).ATKSet; set > 0 {
+	if set := g.Object(id).ATKSet(); set > 0 {
 		return set - 1
 	}
 	return max(g.def(id).ATK+g.monsterBonus(StatMonsterATK, id), 0)
@@ -871,12 +873,13 @@ func (g *Game) markDamage(it StackItem) {
 	}
 	taken := g.armored(id, it.Amount, it.Attack) // R-CHAL-05
 	n := min(taken, g.HP(id))                    // marked; the event has all of it (Q-70)
-	o.Damage += n
-	o.HitsThisTurn++
+	x := o.Extra()
+	x.Damage += n
+	x.HitsThisTurn++
 	if g.HP(id) == 0 {
-		o.KilledBy = int(it.Controller) + 1
+		x.KilledBy = int(it.Controller) + 1
 		if it.Attack {
-			o.KilledOn = g.Attack.LastRoll
+			x.KilledOn = g.Attack.LastRoll
 		}
 	}
 	e := Event{Kind: EvDamaged, Player: NoPlayer, Object: id, Card: o.Card, Amount: taken, Source: it.Source, By: int(it.Controller) + 1}
@@ -958,7 +961,7 @@ func (g *Game) deathText(id ObjectID) string {
 // Steps after the first are queued actions: they do not use the stack.
 func (g *Game) monsterDeath(id ObjectID) {
 	o := g.Object(id)
-	card, killedBy := o.Card, o.KilledBy
+	card, killedBy := o.Card, o.KilledBy()
 	var share []PlayerID
 	if g.Attack.Target == id {
 		share = g.Attack.Share // Sibling Rivalry: died this attack
@@ -978,7 +981,11 @@ func (g *Game) monsterDeath(id ObjectID) {
 	holding := g.move(id, Zone{Kind: ZoneOutside}, NoPlayer) // R-DEATH-04
 	g.moveRewardChanges(id, holding)
 	h := g.Object(holding)
-	h.KilledBy, h.ShareRewards, h.NoSpoils = killedBy, share, noSpoils
+	h.NoSpoils = noSpoils
+	if killedBy != 0 || share != nil {
+		x := h.Extra()
+		x.KilledBy, x.ShareRewards = killedBy, share
+	}
 	before := len(g.PendingTriggers)
 	kind := EvDied
 	if text != "" {
@@ -1041,7 +1048,7 @@ func (g *Game) rewardsStep(holding ObjectID) {
 		}
 		g.enqueue(Action{Kind: r.action(), Player: active, Amount: r.Amount * times, Reward: true})
 	}
-	for _, p := range g.Object(holding).ShareRewards {
+	for _, p := range g.Object(holding).ShareRewards() {
 		// Sibling Rivalry: the helper gains the rewards too.
 		for _, r := range rewards {
 			if !r.Roll {

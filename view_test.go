@@ -384,7 +384,7 @@ func TestViewShowsLiveMonsterStats(t *testing.T) {
 		t.Fatal("no monster in the first slot")
 	}
 	d := g.def(monster)
-	g.Object(monster).Damage = 1
+	g.Object(monster).Extra().Damage = 1
 	g.Boosts = append(g.Boosts, Boost{Stat: StatMonsterATK, Object: monster, Amount: 2})
 	gv := g.View(Viewer{Kind: ViewSpectator})
 	s := gv.Monsters[0].Top.Stats
@@ -469,9 +469,9 @@ func TestViewShowsWhatACopyUses(t *testing.T) {
 	g := newAbilityGame(t)
 	a := g.Turn.Active
 	gained := giveItem(g, a, "coin_bag")
-	g.Object(gained).Gained = "dagaz_like"
+	g.Object(gained).Extra().Gained = "dagaz_like"
 	copied := giveItem(g, a, "coin_bag")
-	g.Object(copied).CopyOf = "dagaz_like"
+	g.Object(copied).Extra().CopyOf = "dagaz_like"
 	borrowed := giveItem(g, a, "coin_bag")
 	g.push(StackItem{Kind: StackAbility, Controller: a, Source: borrowed, Ability: AbilityRef{Card: "dagaz_like", Index: 0}})
 	own := giveItem(g, a, "coin_bag")
@@ -532,7 +532,7 @@ func TestViewShowsTheCardsUnderAnItem(t *testing.T) {
 			t.Errorf("viewer %+v: under %v, want [gaper]", v, got)
 		}
 	}
-	g.FromUnder(ball, g.Object(ball).Under[0], 0)
+	g.FromUnder(ball, g.Object(ball).Under()[0], 0)
 	for _, v := range viewers {
 		if got := under(v); got != nil {
 			t.Errorf("viewer %+v: under %v after the release, want none", v, got)

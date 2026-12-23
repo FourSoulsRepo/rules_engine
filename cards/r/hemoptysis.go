@@ -34,7 +34,7 @@ var hemoptysis = engine.CardDef{
 			Targets: []engine.TargetSpec{engine.Choose(engine.TargetMonster)},
 			Effects: []engine.Effect{engine.Numbered(engine.EffectFunc(func(c *engine.Ctx) {
 				// ATKSet is the ATK plus 1; "becomes 1" reads through markers.
-				c.G.Object(c.Targets[0].Object).ATKSet = c.G.NumberNow(c.Source, hemoptysisATK) + 1
+				c.G.Object(c.Targets[0].Object).Extra().ATKSet = c.G.NumberNow(c.Source, hemoptysisATK) + 1
 			}), hemoptysisATK)},
 		},
 		{

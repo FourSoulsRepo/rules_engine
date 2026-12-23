@@ -140,7 +140,7 @@ func clonePlayers(ps []Player) []Player {
 const objectsRoom = 32
 
 // cloneObjects copies the objects in one go, with spare room for new
-// ones; only the few with lists get their own. nil stays nil.
+// ones; each rare part gets its own (ADR 050). nil stays nil.
 func cloneObjects(objs []Object) []Object {
 	if objs == nil {
 		return nil
@@ -149,12 +149,8 @@ func cloneObjects(objs []Object) []Object {
 	copy(out, objs)
 	for i := range out {
 		o := &out[i]
-		if o.Counters != nil || o.MoreGained != nil || o.CopiesUnder != nil || o.Under != nil || o.ShareRewards != nil {
-			o.Counters = slices.Clone(o.Counters)
-			o.MoreGained = slices.Clone(o.MoreGained)
-			o.CopiesUnder = slices.Clone(o.CopiesUnder)
-			o.Under = slices.Clone(o.Under)
-			o.ShareRewards = slices.Clone(o.ShareRewards)
+		if x := o.ObjectExtra; x != nil {
+			o.ObjectExtra = cloneExtra(x)
 		}
 	}
 	return out

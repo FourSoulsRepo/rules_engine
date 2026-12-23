@@ -138,8 +138,8 @@ func TestPaidAbilityWithTarget(t *testing.T) {
 		t.Errorf("cents %d, want 7-5 paid on activation", g.Players[a].Cents)
 	}
 	resolveAll(t, g)
-	if g.Object(m).Damage != 1 {
-		t.Errorf("monster damage %d, want 1", g.Object(m).Damage)
+	if g.Object(m).Damage() != 1 {
+		t.Errorf("monster damage %d, want 1", g.Object(m).Damage())
 	}
 }
 

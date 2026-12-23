@@ -30,8 +30,8 @@ func TestCopiesEndInLayers(t *testing.T) {
 
 	g.BecomeCopy(id, "b", CopyEndOfTurn)
 	g.BecomeCopy(id, "d", CopyForGood)
-	if len(o.CopiesUnder) != 0 {
-		t.Errorf("a copy for good keeps %v under it", o.CopiesUnder)
+	if len(o.CopiesUnder()) != 0 {
+		t.Errorf("a copy for good keeps %v under it", o.CopiesUnder())
 	}
 	o.endCopies(CopyEndOfTurn)
 	check("the copy for good over a timed one", "d")
@@ -39,7 +39,7 @@ func TestCopiesEndInLayers(t *testing.T) {
 	n := giveItem(g, g.Turn.Active, "coin_bag")
 	g.BecomeCopy(n, "b", CopyEndOfTurn)
 	g.Object(n).endCopies(CopyEndOfTurn)
-	if g.CardOf(n) != "coin_bag" || g.Object(n).CopyThisTurn {
+	if g.CardOf(n) != "coin_bag" || g.Object(n).CopyThisTurn() {
 		t.Errorf("a timed copy with none under ends as %q, want the printed coin_bag", g.CardOf(n))
 	}
 }
