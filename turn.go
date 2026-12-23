@@ -214,7 +214,10 @@ func (g *Game) inOpenActionPhase() bool {
 }
 
 // maxRunSteps stops a run loop that never settles; that is always a bug.
-const maxRunSteps = 100000
+// The sims' longest loop was 32 iterations (3000 games and 1500
+// challenges, 2026-12-23); the bound is the larger of 10,000 and ten
+// times that (ADR 048, Decision 3). Apply recovers the panic.
+const maxRunSteps = 10000
 
 // run does automatic work until the engine needs input.
 func (g *Game) run() {

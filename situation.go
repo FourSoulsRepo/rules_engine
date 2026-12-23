@@ -826,4 +826,7 @@ func (g *Game) Run() []Event {
 // load and Clone leave the forced rolls out.
 func (g *Game) ForceRolls(rolls ...int) {
 	g.forcedRolls = append(g.forcedRolls, rolls...)
+	if g.saved.origin != nil { // the origin's replay uses them up too (ADR 048)
+		g.saved.side.rolls = append(slices.Clip(g.saved.side.rolls), rolls...)
+	}
 }

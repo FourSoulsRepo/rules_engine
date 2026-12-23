@@ -42,6 +42,8 @@ type tracking struct {
 	since   []ReplayStep
 	cleanAt int
 	off     bool
+	// side is the unsaved state at the origin, for its replay.
+	side originSide
 }
 
 // errNoCleanState: the game waits on a nested ask and has no clean
@@ -70,6 +72,7 @@ func (g *Game) beforeApply() {
 		return // Save then reports there is no clean state
 	}
 	g.saved.origin = data
+	g.saved.side = g.side()
 }
 
 // afterApply logs an applied intent and notes a clean state.
@@ -92,7 +95,7 @@ func (g *Game) Save() ([]byte, error) {
 		if err != nil {
 			return nil, fmt.Errorf("save: %w", err)
 		}
-		g.saved = tracking{origin: slices.Clone(data)} // the caller owns data
+		g.saved = tracking{origin: slices.Clone(data), side: g.side()} // the caller owns data
 		return data, nil
 	}
 	if err := g.moveOrigin(); err != nil {
@@ -130,10 +133,12 @@ func (g *Game) moveOrigin() error {
 	if err != nil {
 		return err
 	}
+	r.setSide(g.saved.side)
 	since := g.saved.since
 	if err = r.replaySteps(since[:g.saved.cleanAt]); err != nil {
 		return fmt.Errorf("save: %w", err)
 	}
+	side := r.side()
 	origin, err := json.Marshal(r)
 	if err != nil {
 		return fmt.Errorf("save: %w", err)
@@ -149,7 +154,7 @@ func (g *Game) moveOrigin() error {
 	if a != b {
 		return errors.New("save: the game changed outside Apply since its last clean state")
 	}
-	g.saved = tracking{origin: origin, since: slices.Clone(since[g.saved.cleanAt:])}
+	g.saved = tracking{origin: origin, since: slices.Clone(since[g.saved.cleanAt:]), side: side}
 	return nil
 }
 

@@ -222,7 +222,17 @@ A player gives ¢ to another player (ADR 041; rules R-BARTER-05 to R-BARTER-11 i
 * every step either opens a priority window, asks something, or moves to the next step;
 * a window step with no open window opens one again instead of returning;
 * priority given while actions are queued is deferred (`Priority.Deferred`) and opened once the queue is empty;
-* `maxRunSteps` turns an endless loop into a panic with a clear message, so tests and fuzzing fail instead of hanging.
+* `maxRunSteps` turns an endless loop into a panic with a clear message, so tests and fuzzing fail instead of hanging. `Apply` recovers it like any other panic (below). The bound is 10,000: the sims' longest loop is 32 iterations (3000 games and 1500 challenges), so ten times that is far below it (ADR 048, Decision 3); a server spends milliseconds on a stuck loop, not a second.
+
+## A panic costs one intent
+
+A panic inside `Apply` is an engine bug. `Apply` recovers it (ADR 048, Decision 2) and returns an `*InternalError`: the panic value, the stack and the intent; its text holds the stack, so a failing test or fuzz run shows where. The game is then as it was before the intent: `restore` (`panic.go`) decodes the save origin and replays the steps since it (`Game.saved`, see "Saving while a nested question waits"), the same data a nested-ask save uses. It costs nothing until a panic happens; a clone before every step would cost about 100 µs and 400 KB.
+
+The replay must rebuild the unsaved state too. So the origin keeps its unsaved side (`originSide`): the max HP cache, the forced rolls and the forced picks at that moment; `ForceRolls` after the origin adds to it. The rebuilt game must show the same cheap facts as before the step (`stepMark`: RNG, chain, step count, object count, ask number, log length, forced rolls left), or the restore counts as failed. A panic inside `check`, before the step changed anything, needs no restore.
+
+With no save log (an imagined world has tracking off) or a failed restore, the game is broken: `InternalError.Broken` is set and every later `Apply` and `Step` returns `ErrBroken`. The flag is not saved. A game changed outside `Apply` since its origin (a test's direct call without a `Save`) fails its restore the same way. The same move panics again after a restore, so players must pick another. Fuzzers and sims still fail on an `InternalError`: an offered intent must be accepted.
+
+`Step` computes its chain and the anchor's full checksum before it changes the save log, and puts `Chain` and `Applied` back if the checksum fails (EV-05).
 
 ## Max HP going down
 

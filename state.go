@@ -426,6 +426,9 @@ type Game struct {
 	// changes logs each move and shuffle since TakeSnapshot, for
 	// CheckEvents; nil (off) in games.
 	changes *changeLog
+	// broken: a recovered panic left the state half changed and it could
+	// not be rebuilt; Apply refuses with ErrBroken (ADR 048; not saved).
+	broken bool
 }
 
 // newObject adds a card as a new object and returns its ID.

@@ -24,6 +24,8 @@ import (
 // of moves since TakeSnapshot (fuzz only, nil in games), and it belongs
 // to the game that took the snapshot, so a copy starts with none.
 // tracking's origin! is shared: a save's bytes, never changed in place.
+// tracking's side! is shared too: the origin's unsaved state (ADR 048),
+// never changed in place (ForceRolls appends to a clipped copy).
 var CloneRules = map[string]string{
 	"Game": "RNG Players* Objects* Decks* Discards* Shop* Monsters* Rooms* " +
 		"Bosses* Minions* Outside* BonusSouls* Queue* Attack* Purchase " +
@@ -31,8 +33,8 @@ var CloneRules = map[string]string{
 		"FreeLoot PendingTriggers* Compost CompostSource ExtraTurn ExtraTurnSource ExtraTurnsMore Boosts* Shields* " +
 		"Lingering* Markers* RewardChanges* ManyDice* Stack* StackSeq Throws RollThrows* Turn* " +
 		"Priority Waiting* MaxHand WinSouls Over Winners* Challenge* Teams* Giving Sets* " +
-		"Banned* AskSeq asks! saved* maxHP* cards! events! forcedRolls! forcedPicks! pickCount! pickErr! changes!",
-	"tracking":   "origin! since* cleanAt off",
+		"Banned* AskSeq asks! saved* maxHP* cards! events! forcedRolls! forcedPicks! pickCount! pickErr! changes! broken",
+	"tracking":   "origin! since* cleanAt off side!",
 	"ReplayStep": "Intent* Apply",
 	"Intent":     "Player Kind Objects* Choice Amount",
 	"RNG":        "State Inc",

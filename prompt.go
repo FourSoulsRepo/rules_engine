@@ -2,6 +2,7 @@ package rulesengine
 
 import (
 	"fmt"
+	"runtime/debug"
 	"slices"
 	"strings"
 )
@@ -171,17 +172,31 @@ func (g *Game) PromptFor(p PlayerID) Prompt {
 
 // Apply checks an intent and, if allowed, runs the game until it needs
 // input again. It returns what happened, in order. On error the state is
-// unchanged.
+// unchanged. A panic inside is recovered as an *InternalError; the state
+// is then as before, or the game is broken and every later call returns
+// ErrBroken (ADR 048, Decision 2).
 //
 // It first clears the fields the intent's kind does not use (see
 // canonical); the check, the save log and Step's record and chain all
 // see only the clean intent (ADR 048, Decision 1). The caller's value is
 // not changed.
-func (g *Game) Apply(in Intent) ([]Event, error) {
-	in = in.canonical()
-	if err := g.check(in); err != nil {
-		return nil, err
+func (g *Game) Apply(in Intent) (ev []Event, err error) {
+	if g.broken {
+		return nil, ErrBroken
 	}
+	in = in.canonical()
+	// A panic is an engine bug: it costs this intent only (ADR 048,
+	// Decision 2). The state goes back to before the step.
+	before, changed := g.mark(), false
+	defer func() {
+		if v := recover(); v != nil {
+			ev, err = nil, g.recoverStep(in, v, debug.Stack(), before, changed)
+		}
+	}()
+	if refused := g.check(in); refused != nil {
+		return nil, refused
+	}
+	changed = true
 	g.beforeApply()
 	g.events = nil
 	g.checkMaxHP() // the last max HP, also after a load

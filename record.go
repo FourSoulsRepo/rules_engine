@@ -40,18 +40,22 @@ func (g *Game) Step(in Intent) (StepRecord, error) {
 	if err != nil {
 		return StepRecord{}, err
 	}
-	g.Chain = chain
-	g.Applied++
-	if n := len(g.saved.since); n > 0 {
-		g.saved.since[n-1].Apply = false // a step, not a bare Apply
-	}
+	// The anchor's full sum covers Chain and Applied, so they are set
+	// first; an error puts them back, before the save log is touched
+	// (EV-05).
+	oldChain, oldApplied := g.Chain, g.Applied
+	g.Chain, g.Applied = chain, g.Applied+1
 	sum := chain
 	if g.Applied%anchorEvery == 0 {
 		full, err := g.Checksum()
 		if err != nil {
+			g.Chain, g.Applied = oldChain, oldApplied
 			return StepRecord{}, err
 		}
 		sum = mixSums(chain, full)
+	}
+	if n := len(g.saved.since); n > 0 {
+		g.saved.since[n-1].Apply = false // a step, not a bare Apply
 	}
 	return StepRecord{Intent: in, Events: ev, Checksum: sum}, nil
 }

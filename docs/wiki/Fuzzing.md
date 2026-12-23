@@ -10,7 +10,7 @@ An input is a seed, a player count and a list of bytes. The game is set up from 
 * `CheckInvariants()` passes: every object is in exactly one place matching its zone, no negative cents or damage, slot tops are in play, and the game is waiting on someone;
 * no player's view contains another player's hand cards (A-07);
 * every object whose zone, damage or charge changed, and every player whose cents, damage or soul value changed, is named by one of the step's events (`CheckEvents`, 22.2 and 22.10; see below);
-* the engine does not panic, and the run loop settles (the `maxRunSteps` guard turns an endless loop into a panic).
+* the engine does not panic, and the run loop settles (the `maxRunSteps` guard turns an endless loop into a panic). `Apply` recovers a panic as an `*InternalError` (ADR 048), so it shows as a refused intent whose text holds the panic and its stack.
 
 At the end the recorded steps are replayed from the same setup and every checksum must match (A-08).
 
