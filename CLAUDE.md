@@ -61,6 +61,9 @@
       4. Put a shared rule in one place; cards use it.
    8. Card stubs and `docs/card-status.md` come from `cmd/cardgen`.
       1. It lives in the game repo; it reads card_db there.
+   9. Commits name no AI tool (owner, 2026-12-23).
+      1. No `Co-Authored-By` line for Claude or any agent.
+      2. No "Generated with" line in commits or pull requests.
 5. Developer pages
    1. `docs/wiki/Rules-engine.md`: how the engine works.
    2. `docs/wiki/Effect-blocks.md`: cardkit effect blocks.
