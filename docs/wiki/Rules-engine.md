@@ -121,7 +121,7 @@ Cards are Go values built from effect blocks; see [Effect blocks](Effect-blocks)
 
 Each set is a package under `cards/`, e.g. `cards/b2`, with one file per card. `cards.Sets()` lists every set and `cards.Find("b2")` returns one.
 
-`go run ./cmd/cardgen -set b2` (from the root of the [game repo](https://github.com/FourSoulsRepo/four_souls)) writes the files from `card_db` data:
+`mise exec -- go run ./cmd/cardgen -set b2` (from the root of the [game repo](https://github.com/FourSoulsRepo/four_souls), after `mise run engine-link` there, ADR 055) writes the files into this repo's clone from `card_db` data:
 
 * each card file holds the printed text as a comment, the game data (kind, copies, stats, soul, rewards, keywords) and a `TODO(card):` line;
 * a file with that line is a stub and is rewritten on every run;
@@ -133,7 +133,7 @@ The generator lives in the game repo's app module because the engine never impor
 
 ## Card status report
 
-`go run ./cmd/cardgen -report` (in the game repo) rewrites `docs/card-status.md`: progress per set, per engine kind, per printed type and per card.
+`mise exec -- go run ./cmd/cardgen -report` (in the game repo, linked as above) rewrites `docs/card-status.md`: progress per set, per engine kind, per printed type and per card.
 
 * Not started: the card file still has the `TODO(card):` line.
 * Implemented: the line is gone.
@@ -384,6 +384,6 @@ What stays a plain string: `Event.Text`, a code for the client and for card trig
 
 Tests and situation payloads answer prompts by an option's plain form (`Game.Plain`): a card's ref, `"player 2 (cain)"`, a number, a card's own words, `"card: words"` for an ability, else the key and its values (`"ask.yes"`, `"ask.slot_card 1 fly"`). `Msg.String()` is the same without the game, for logs and test failures.
 
-`TestServerKeys` (`keys_test.go` in the game repo's app module, which links the engine, every card set, the server and the app) writes the registry to the game repo's `frontend/src/locales/server-keys.json`; `go test . -run TestServerKeys -update` rewrites it, and the test fails while it is stale. `TestServerKeysInEnglish` fails on a declared key with no line in `en.json`; the client's `i18n.test.ts` reads the file for its unused-key check.
+`TestServerKeys` (`keys_test.go` in the game repo's app module, which links the engine, every card set, the server and the app) writes the registry to the game repo's `frontend/src/locales/server-keys.json`; `mise exec -- go test . -run TestServerKeys -update` rewrites it (linked, for a new key of this clone), and the test fails while it is stale. `TestServerKeysInEnglish` fails on a declared key with no line in `en.json`; the client's `i18n.test.ts` reads the file for its unused-key check.
 
 Engine 0.4.0 made this change; `StateMeaning` 2 ends games kept over a restart from before it. The engine keeps no old formats: it replays only records of its own `Version` (ADR 049).

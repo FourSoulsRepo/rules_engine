@@ -28,8 +28,8 @@ task.quiet = true
 task.run_auto_install = false
 
 [env]
-# Inside the game repo this folder is a submodule under its go.work; the
-# engine's checks build the engine on its own.
+# The game can build with this clone through a workspace file (GOWORK,
+# ADR 055); the engine's checks build the engine on its own.
 GOWORK = "off"
 
 # --- Checks ----------------------------------------------------------
