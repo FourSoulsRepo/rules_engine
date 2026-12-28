@@ -161,6 +161,12 @@ const (
 	// TextFromDiscard is the Text of EvLooted for a card taken from a
 	// discard pile into a hand, in sight of all.
 	TextFromDiscard = "from the discard"
+	// TextOutside is the Text of EvCardRevealed for a card that comes from
+	// outside the game (R-ZONE-13), not from a deck: The Harbingers, a
+	// final boss, the monster under Friendly Ball, whose Source is then
+	// the ball. On EvDiscarded the card left the game: no discard pile
+	// took it (R-ZONE-06, R-CARD-40).
+	TextOutside = "outside the game"
 	// DeckTextTop and DeckTextBottom follow "<deck> deck" in an
 	// event's Text for a card on the deck's top or bottom (EvTopChoice,
 	// and EvMovedToDeck to the bottom).

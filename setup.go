@@ -254,13 +254,15 @@ func (g *Game) fillSlots() error {
 
 // putInSlot puts a card on top of a slot, in play (R-ZONE-02).
 func (g *Game) putInSlot(id ObjectID, kind SlotKind, i int) ObjectID {
-	return g.putInSlotFrom(id, kind, i, 0)
+	return g.putInSlotFrom(id, kind, i, 0, 0, "")
 }
 
 // putInSlotFrom is putInSlot whose card_revealed names prev: the covered
 // object that left under a new ID. The client then shows no flight from
-// the deck for a card that was in the slot already (19.72).
-func (g *Game) putInSlotFrom(id ObjectID, kind SlotKind, i int, prev ObjectID) ObjectID {
+// the deck for a card that was in the slot already (19.72). text is
+// TextOutside for a card that comes from outside the game, source the
+// card it was under, if any.
+func (g *Game) putInSlotFrom(id ObjectID, kind SlotKind, i int, prev, source ObjectID, text string) ObjectID {
 	nid := g.move(id, Zone{Kind: ZoneInPlay, Slot: kind, Index: i}, NoPlayer)
 	o := g.Object(nid)
 	o.Charged = true
@@ -282,7 +284,7 @@ func (g *Game) putInSlotFrom(id ObjectID, kind SlotKind, i int, prev ObjectID) O
 		}
 		g.Rooms[i].Cards = append(g.Rooms[i].Cards, nid)
 	}
-	g.emit(Event{Kind: EvCardRevealed, Player: NoPlayer, Object: nid, Card: o.Card, Prev: prev})
+	g.emit(Event{Kind: EvCardRevealed, Player: NoPlayer, Object: nid, Card: o.Card, Prev: prev, Source: source, Text: text})
 	// A card entering a slot enters play; an event does so in
 	// enterMonsterSlot. Setup cards (turn 0) trigger nothing (19.25).
 	if g.Turn.Number > 0 && o.Role != RoleEvent {
@@ -526,7 +528,7 @@ func (g *Game) ReplaceCharacter(p PlayerID, card CardRef) {
 		if o.Role == RoleItem && (o.StartingItem || (oldItem != "" && o.Card == oldItem)) {
 			pl.InPlay = remove(pl.InPlay, id)
 			g.move(id, Zone{Kind: ZoneOutside}, NoPlayer)
-			g.emit(Event{Kind: EvDiscarded, Player: p, Card: o.Card, Prev: id, Text: "outside the game"})
+			g.emit(Event{Kind: EvDiscarded, Player: p, Card: o.Card, Prev: id, Text: TextOutside})
 		}
 	}
 	g.move(old, Zone{Kind: ZoneOutside}, NoPlayer)

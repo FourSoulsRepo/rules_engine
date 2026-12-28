@@ -86,6 +86,15 @@ func (g *Game) discard(id ObjectID, d DeckKind) ObjectID {
 	return nid
 }
 
+// discardText is the Text of the discarded event of a monster card that
+// discard moved to nid: TextOutside when it left the game.
+func (g *Game) discardText(nid ObjectID) string {
+	if g.Object(nid).Zone.Kind == ZoneOutside {
+		return TextOutside
+	}
+	return ""
+}
+
 // TopOf returns the object on top of a slot: the one in play (R-ZONE-02).
 func (s Slot) TopOf() (ObjectID, bool) {
 	if len(s.Cards) == 0 {
@@ -440,7 +449,7 @@ func (g *Game) DiscardMonster(id ObjectID) {
 	}
 	g.removeFromSlot(id)
 	nid := g.discard(id, MonsterDeck)
-	g.emit(Event{Kind: EvDiscarded, Player: NoPlayer, Object: nid, Card: g.Object(nid).Card, Prev: id})
+	g.emit(Event{Kind: EvDiscarded, Player: NoPlayer, Object: nid, Card: g.Object(nid).Card, Prev: id, Text: g.discardText(nid)})
 }
 
 // DiscardRoom puts a room in a room slot into discard; the slot is
@@ -733,7 +742,7 @@ func (g *Game) FromUnder(holder, id ObjectID, i int) ObjectID {
 		return 0
 	}
 	h.Extra().Under = remove(h.Under(), id)
-	nid := g.coverMonsterSlot(id, i)
+	nid := g.coverMonsterSlotFrom(id, i, holder, TextOutside)
 	g.enterMonsterSlot(nid)
 	return nid
 }
@@ -756,15 +765,21 @@ func (g *Game) TurnOrderFrom(p PlayerID) []PlayerID { return g.turnOrderFrom(p) 
 // card there (R-ZONE-10). An Indomitable card, or one that would cover
 // an Indomitable monster, goes into a new slot instead (R-ABIL-23).
 func (g *Game) coverMonsterSlot(id ObjectID, i int) ObjectID {
+	return g.coverMonsterSlotFrom(id, i, 0, "")
+}
+
+// coverMonsterSlotFrom is coverMonsterSlot whose card_revealed says where
+// the card comes from, as putInSlotFrom does.
+func (g *Game) coverMonsterSlotFrom(id ObjectID, i int, source ObjectID, text string) ObjectID {
 	top, had := g.Monsters[i].TopOf()
 	if g.def(id).Indomitable || (had && g.Object(top).Zone.Kind == ZoneInPlay && g.def(top).Indomitable) {
-		return g.putInSlot(id, MonsterSlot, g.newMonsterSlot())
+		return g.putInSlotFrom(id, MonsterSlot, g.newMonsterSlot(), 0, source, text)
 	}
 	if had {
 		o := g.Object(top)
 		o.Zone, o.Role = Zone{Kind: ZoneCovered, Slot: MonsterSlot, Index: i}, RoleNone
 	}
-	return g.putInSlot(id, MonsterSlot, i)
+	return g.putInSlotFrom(id, MonsterSlot, i, 0, source, text)
 }
 
 // newMonsterSlot expands monster slots by 1 and returns the new slot

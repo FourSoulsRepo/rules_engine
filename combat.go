@@ -129,7 +129,7 @@ func (g *Game) PlaceFromOutside(card CardRef, i int) ObjectID {
 		}
 	}
 	id := g.newObject(card, Zone{Kind: ZoneOutside}, NoPlayer)
-	nid := g.coverMonsterSlot(id, i)
+	nid := g.coverMonsterSlotFrom(id, i, 0, TextOutside)
 	g.enterMonsterSlot(nid)
 	return nid
 }
@@ -1176,7 +1176,7 @@ func (g *Game) uncover(z Zone) {
 	slot := g.slotAt(z)
 	if below, ok := slot.TopOf(); ok && g.Object(below).Zone.Kind == ZoneCovered {
 		slot.Cards = slot.Cards[:len(slot.Cards)-1]
-		g.putInSlotFrom(below, z.Slot, z.Index, below)
+		g.putInSlotFrom(below, z.Slot, z.Index, below, 0, "")
 	}
 }
 

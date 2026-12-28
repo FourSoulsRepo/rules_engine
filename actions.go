@@ -182,23 +182,49 @@ type ReplacementPreview struct {
 }
 
 // previewReplacement applies ref first on a copy of the game, then any
-// single replacement left, and reports the result. A copy keeps the
-// game untouched: a replacement may mark its card used (Poker Chip).
+// single replacement left, and reports the result. An optional one
+// (Replacement.May) is taken; the view adds what declining it gives.
 func (g *Game) previewReplacement(ref ReplacementRef, all []ReplacementRef) ReplacementPreview {
+	return g.previewOrder(ref, all, false).ReplacementPreview
+}
+
+// orderPreview is a preview and what the view says besides (37.26).
+type orderPreview struct {
+	ReplacementPreview
+	// offers are the optional replacements that were declined on the way.
+	offers []OfferView
+	// next orders the rest, when Again.
+	next PlayerID
+}
+
+// previewOrder is previewReplacement; with decline, every optional
+// replacement on the way is declined and listed in offers. A copy keeps
+// the game untouched: a replacement may mark its card used (Poker Chip).
+func (g *Game) previewOrder(ref ReplacementRef, all []ReplacementRef, decline bool) orderPreview {
 	c := g.Snapshot() // a preview never saves (EV-53)
 	c.Queue = c.Queue[:1]
-	c.applyReplacement(ref)
-	used := map[ReplacementRef]bool{ref: true}
-	var p ReplacementPreview
+	used := map[ReplacementRef]bool{}
+	var p orderPreview
+	apply := func(ref ReplacementRef) {
+		used[ref] = true
+		if !decline || c.replacement(ref).May == nil {
+			c.applyReplacement(ref)
+			return
+		}
+		a := c.Queue[0]
+		p.offers = append(p.offers, OfferView{Player: c.affected(a), Take: c.mayAnswers(ref, a)[0]})
+		c.declineReplacement(ref)
+	}
+	apply(ref)
 	for len(c.Queue) > 0 {
 		a := c.Queue[0]
 		refs := c.replacementsFor(a)
 		switch {
 		case len(refs) > 1:
-			return ReplacementPreview{Again: true}
+			p.ReplacementPreview, p.next = ReplacementPreview{Again: true}, c.affected(a)
+			return p
 		case len(refs) == 1:
-			used[refs[0]] = true
-			c.applyReplacement(refs[0])
+			apply(refs[0])
 		default:
 			p.Actions = append(p.Actions, a)
 			c.Queue = c.Queue[1:]
@@ -229,15 +255,21 @@ func (g *Game) takeReplacement(ref ReplacementRef) {
 		return
 	}
 	a := g.Queue[0]
-	labels := Options(AskYes, AskNo)
-	if r.Answers != nil {
-		take, decline := r.Answers(g, ref.Object, a)
-		labels = []Msg{take, decline}
-	}
 	g.ask(Choice{
 		Purpose: ChooseMayReplace, Player: g.affected(a), Rule: "R-ABIL-29", Replacements: []ReplacementRef{ref},
 		Objects: []ObjectID{ref.Object}, Question: r.May(g, ref.Object, a),
-	}, labels)
+	}, g.mayAnswers(ref, a))
+}
+
+// mayAnswers are the two answers to an optional replacement of a: take
+// it, then decline it.
+func (g *Game) mayAnswers(ref ReplacementRef, a Action) []Msg {
+	r := g.replacement(ref)
+	if r.Answers == nil {
+		return Options(AskYes, AskNo)
+	}
+	take, decline := r.Answers(g, ref.Object, a)
+	return []Msg{take, decline}
 }
 
 // declineReplacement: the affected player said no to an optional
@@ -309,7 +341,7 @@ func (g *Game) perform(a Action) {
 			// A dead card: Prev is its held object, so the client flies it
 			// from where it died (19.73).
 			nid := g.discard(a.Object, deck)
-			g.emit(Event{Kind: EvDiscarded, Player: NoPlayer, Object: nid, Card: g.Object(nid).Card, Prev: a.Object})
+			g.emit(Event{Kind: EvDiscarded, Player: NoPlayer, Object: nid, Card: g.Object(nid).Card, Prev: a.Object, Text: g.discardText(nid)})
 		}
 	case ActRefillSlots:
 		g.refillSlots()

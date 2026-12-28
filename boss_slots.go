@@ -68,7 +68,7 @@ func (g *Game) PutInFinalBossSlot(card CardRef) ObjectID {
 	}
 	g.Bosses = append(g.Bosses, Slot{})
 	id := g.newObject(card, Zone{Kind: ZoneOutside}, NoPlayer)
-	return g.putInSlot(id, FinalBossSlot, len(g.Bosses)-1)
+	return g.putInSlotFrom(id, FinalBossSlot, len(g.Bosses)-1, 0, 0, TextOutside)
 }
 
 // PutInMinionSlot takes a card out of the monster deck and puts it into

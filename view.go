@@ -209,6 +209,11 @@ type GameView struct {
 	// turn can't end before it. Public, as the turn's other duties
 	// (18.35, ADR 037 item 7).
 	RandomAttack bool `json:"random_attack,omitempty"`
+	// Owed is the attack the active player must still make this turn, as
+	// the engine enforces it (37.26, ADR 006). It is public. None when
+	// the turn holds no duty; empty when it holds one that can't be met
+	// now: a guarded boss, no attack left ("if able", R-ABIL-12).
+	Owed *OwedView `json:"owed,omitempty"`
 	// FirstRoll is the first-player roll before turn 1: who still rolls
 	// and this round's dice so far. It is public (GS-06, 15.43).
 	FirstRoll *FirstRoll `json:"first_roll,omitempty"`
@@ -256,6 +261,19 @@ type AttackView struct {
 	Share   []PlayerID `json:"share,omitempty"`
 }
 
+// OwedView is what the active player must attack this turn (R-ATK-03).
+type OwedView struct {
+	// Targets are the cards one attack must go to, any of them first:
+	// monsters, characters, items or rooms.
+	Targets []ObjectID `json:"targets,omitempty"`
+	// Deck: the next attack must be on the monster deck.
+	Deck bool `json:"deck,omitempty"`
+	// Left is how many more attacks they must make, deck ones too.
+	Left int `json:"left,omitempty"`
+	// Random: one attack goes to a random monster (Q-31).
+	Random bool `json:"random,omitempty"`
+}
+
 // OddsView is the attacker's next attack roll against the target
 // (15.94): its DC, the die faces that hit once every roll change counts
 // (R-DICE-06), and the ATK a hit deals, conditions such as "first
@@ -295,6 +313,21 @@ type OutcomeView struct {
 	Again   bool            `json:"again,omitempty"`
 	// Damage is the damage then taken (19.286).
 	Damage *int `json:"damage,omitempty"`
+	// AgainBy orders the rest, when that is not the chooser: another
+	// player's gain (Equality, 37.26).
+	AgainBy *PlayerID `json:"again_by,omitempty"`
+	// Offers are the optional replacements on the way ("you may instead
+	// …": Krampus's forgo, 37.26). The fields above take each of them;
+	// Declined is what happens when each is declined.
+	Offers   []OfferView  `json:"offers,omitempty"`
+	Declined *OutcomeView `json:"declined,omitempty"`
+}
+
+// OfferView is an optional replacement an outcome meets: who is asked,
+// and the answer that takes it, in words.
+type OfferView struct {
+	Player PlayerID `json:"player"`
+	Take   Msg      `json:"take"`
 }
 
 // OutcomeAction is one action of an outcome: its kind, player, amount,
@@ -423,6 +456,7 @@ func (g *Game) ViewBase() ViewBase {
 	out.Buying = g.Purchase.On
 	if a := g.Turn.Active; !g.Over && a >= 0 && int(a) < len(g.Players) {
 		out.RandomAttack = g.randomAttackDue(a)
+		out.Owed = g.owedView(out.RandomAttack)
 	}
 	if fr := g.FirstRoll; fr != nil {
 		out.FirstRoll = &FirstRoll{Round: fr.Round, Players: slices.Clone(fr.Players), Rolls: slices.Clone(fr.Rolls)}
@@ -661,12 +695,31 @@ func (g *Game) optionViewsOf(c *Choice, n int) []OptionView {
 	return out
 }
 
-// outcomeView is the preview of option i of a replacement choice.
+// outcomeView is the preview of option i of a replacement choice. What
+// a player may decline on the way, and who orders next, are worked out
+// here: the state keeps only Previews.
 func (g *Game) outcomeView(c *Choice, i int) *OutcomeView {
 	if i >= len(c.Previews) {
 		return nil
 	}
-	p := c.Previews[i]
+	out := g.previewView(c.Previews[i])
+	if c.Purpose != ChooseReplacement || len(g.Queue) == 0 {
+		return out
+	}
+	kept := g.previewOrder(c.Replacements[i], c.Replacements, true)
+	last := out
+	if len(kept.offers) > 0 {
+		out.Offers, out.Declined = kept.offers, g.previewView(kept.ReplacementPreview)
+		last = out.Declined
+	}
+	if kept.Again && kept.next != c.Player {
+		last.AgainBy = &kept.next
+	}
+	return out
+}
+
+// previewView is a preview as the chooser sees it.
+func (g *Game) previewView(p ReplacementPreview) *OutcomeView {
 	out := &OutcomeView{Again: p.Again, Damage: p.Damage}
 	for _, a := range p.Actions {
 		oa := OutcomeAction{Kind: a.Kind, Player: a.Player, Amount: a.Amount}

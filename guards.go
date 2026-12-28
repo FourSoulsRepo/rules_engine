@@ -70,6 +70,31 @@ func (g *Game) owedTargets() []ObjectID {
 	return out
 }
 
+// owedView is the owed attack every viewer sees, by the checks that
+// refuse the end of the turn (check) and list the attack's targets
+// (askAttackTarget). random: the random attack is due (Q-31).
+func (g *Game) owedView(random bool) *OwedView {
+	t := &g.Turn
+	if t.MustAttack == 0 && t.ManualAttack == 0 && t.MustAttacks == 0 && t.MustAttackDeck == 0 &&
+		len(t.MustAttackOneOfCards) == 0 && !random {
+		return nil
+	}
+	out := &OwedView{}
+	// An attack declared, its target not chosen yet, is the one owed: its
+	// cost is paid already.
+	aiming := g.Attack.On && !g.Attack.Started && !g.Attack.Deck
+	if !aiming && (t.EndDeclared || t.DeathEnd || t.Step > StepAction || !g.canAttack(t.Active)) {
+		return out // "if able" (R-ABIL-12)
+	}
+	out.Left = t.MustAttacks
+	if m := g.manualTargets(); len(m) > 0 {
+		out.Targets = m // Monster Manual first (Q-76)
+		return out
+	}
+	out.Targets, out.Deck, out.Random = g.owedTargets(), t.MustAttackDeck > 0, random
+	return out
+}
+
 // randomAttackTargets lists the monsters the active player must attack
 // one of at random (MustAttackRandom) that can be attacked now; nil once
 // the duty is met this turn (Q-31).

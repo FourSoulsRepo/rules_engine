@@ -362,6 +362,10 @@ In an open priority window, `GameView.Passed` lists the players who passed in a 
 
 `GameView.Attack` is the active player's attack while it lasts: its target once chosen, and `Deck` for an attack declared on the monster deck. `GameView.Buying` is a declared purchase. Both come from `Game.Attack` and `Game.Purchase`, are public, and let every seat say what the active player does (15.30).
 
+`GameView.Owed` is the attack the active player must still make this turn (R-ATK-03, step 37.26): `Targets`, `Deck`, `Left` and `Random`. `owedView` (`guards.go`) builds it from the same lists the engine enforces: `manualTargets`, `owedTargets`, `randomAttackDue` and `canAttack`. So a client draws it and works nothing out from the `Turn` fields. It is nil while the turn holds no duty, and empty while it holds one that can't be met now: a guarded boss, a card that can't be attacked, no attack left ("if able", R-ABIL-12), the end phase. An attack that is declared and has no target yet still owes its targets. Everyone sees it. The older `GameView.RandomAttack` and the `Turn` fields stay for older clients. `TestOwedViewIsWhatTheEngineEnforces` (`cards/owed_view_test.go`) plays seeded games and compares it with what refuses the end of the turn.
+
+An event of a card from outside the game (R-ZONE-13) says so with the text `TextOutside`. On `card_revealed` it means that no deck gave the card: Dogma's The Harbingers (`PlaceFromOutside`), a challenge's final boss, and the monster under Friendly Ball (`FromUnder`), whose event also names the ball as `Source`. On `discarded` it means that no pile took the card: The Clicker's old item, and The Harbingers put into discard (R-CARD-40). The Harbingers drawn from the monster deck (Emergency Contact, Q-79) has no such text. One case keeps its deck's name: The Harbingers milled off that deck, as a bot's memory reads the name.
+
 `GameView.WinSouls` is the soul value that wins (`Game.WinSouls`, R-WIN-01), so clients can show how close each player is (V-30).
 
 ## Private events

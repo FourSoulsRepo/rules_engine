@@ -231,7 +231,9 @@ A `Replacement` has a `When` (does it apply to this pending action?) and a `Do` 
 
 An "as" ability ("As your turn starts", "As each turn ends") is a replacement too, but on a turn moment, so it is an `AsAbility` with a `Trigger` that names the moment: `AtStartOfYourTurn()`, `AtEndOfYourTurn()` or `AtStartOfEachTurn()`. The turn step does it before that moment's triggers: its effects apply at once, an `Ask` among them asks as usual, and only then do the start- or end-of-turn triggers trigger and priority pass (`turnMoment`, the `ActTurnTriggers` action; R-ABIL-41, S-DCR #52, #55). Nobody gets priority before it, and nothing goes on the stack. What it gains is there for that moment's triggers, so Glitch's copied Goat Head works that turn (Q-66). Several at once go in R-ABIL-15 order without asking: the game's, then each player's from the active player.
 
-When it asks for that order, the engine plays each order on a copy of the game first (`previewReplacement`). The choice keeps the results as `Previews`; the view sends each as an option's `outcome`, so the dialog can say "Bum-Bo! levels up by 11" under the card (19.17).
+When it asks for that order, the engine plays each order on a copy of the game first (`previewReplacement`). The choice keeps the results as `Previews`; the view sends each as an option's `outcome`, so the dialog can say "Bum-Bo! levels up by 11" under the card (19.17). Each action names its player, as Equality gives every player a share. When another player orders the rest next, `outcome.again_by` names them.
+
+An optional replacement (`May`) on the way is a question of its own, so the outcome tells both answers (37.26): `offers` lists each one, with who is asked and the words of the answer that takes it, and `declined` is the outcome when each is declined. The other fields take every offer, as they always did. The view works `offers`, `declined` and `again_by` out when it is built (`previewOrder`), so they are not saved state.
 
 ## Testing a card
 
